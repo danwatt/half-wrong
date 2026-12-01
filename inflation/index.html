@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do prices rise 4% a year? · Checking the 8% rule</title>
+<link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
+<link rel="stylesheet" href="../style.css?v=25">
+<script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+  /* rolling-average lines: 5-year in paintbrush, 10-year in bluebonnet, 30-year in winecup, 40-year in ink */
+  :root { --r5: var(--series-2); --r10: var(--series-1); --r30: var(--series-3); --r40: var(--text-primary); }
+  [data-theme="dark"] { --r30: color-mix(in srgb, var(--series-3) 65%, white); }
+  svg.chart { min-width: 620px; }
+  .card-head .seg { flex: none; }
+  .legend i.line { border-top-width: 3px; }
+  .legend i.r5 { border-top-color: var(--r5); }
+  .legend i.r10 { border-top-color: var(--r10); }
+  .legend i.r30 { border-top-color: var(--r30); }
+  .legend i.r40 { border-top-color: var(--r40); }
+  svg.chart .avg { stroke: var(--text-primary); stroke-width: 3.5; }
+  svg.chart .leader { stroke: var(--text-primary); stroke-width: 1; }
+  svg.chart text.avg-label { fill: var(--text-primary); font-size: 13px; font-weight: 700; }
+  svg.chart .roll { stroke-width: 2.5; }
+  svg.chart .roll.r5 { stroke: var(--r5); }
+  svg.chart .roll.r10 { stroke: var(--r10); }
+  svg.chart .roll.r30 { stroke: var(--r30); stroke-width: 3; }
+  svg.chart .roll.r40 { stroke: var(--r40); stroke-width: 3; }
+  svg.chart .above { fill: color-mix(in srgb, var(--infl-high) 14%, transparent); }
+  svg.chart text.end-label { font-size: 12.5px; font-weight: 700; }
+  svg.chart text.end-label.r5 { fill: var(--r5); }
+  svg.chart text.end-label.r10 { fill: var(--r10); }
+  svg.chart text.end-label.r30 { fill: var(--r30); }
+  svg.chart text.end-label.r40 { fill: var(--r40); }
+  svg.chart .cursor { stroke: var(--text-secondary); stroke-width: 1; }
+  svg.chart .dot.r5 { fill: var(--r5); }
+  svg.chart .dot.r10 { fill: var(--r10); }
+  svg.chart .dot.r30 { fill: var(--r30); }
+  svg.chart .dot.r40 { fill: var(--r40); }
+  .tip .t-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .bb-table-wrap { margin-top: 14px; }
+  .bb-table caption { text-align: left; font-weight: 600; color: var(--text-primary); padding-bottom: 6px; }
+  .bb-table td small { display: block; color: var(--text-secondary); font-size: 12px; }
+</style>
+</head>
+<body>
+<main class="viz-root">
+  <header class="intro">
+    <div>
+      <p class="kicker"><a class="back" href="../">← Checking the 8% rule</a> · Claim 1 of 5</p>
+      <h1>Do prices rise 4% a year?</h1>
+      <p class="lede">Ramsey’s advice in <i>The Total Money Makeover</i> assumes inflation “steals 4 percent” a year, and the retiree’s check rises to match. Over a long stretch, prices have risen less than that. Over a single year, or five or ten in a row, they have sometimes risen much more. The charts below show every year and every five and ten-year stretch.</p>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="../wip.js?v=2"></script>
+
+  <section class="card" aria-labelledby="h-years">
+    <div class="card-head">
+      <h2 id="h-years">Every year since <span class="y0"></span></h2>
+      <div class="head-acts">
+        <div class="seg" role="radiogroup" aria-label="Years shown">
+          <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-from="1926" aria-checked="true">Last 100 years</button>
+          <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-from="1872" aria-checked="false">Since 1872</button>
+        </div>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-share="inflation" aria-label="Share this chart as a picture"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>
+      </div>
+    </div>
+    <p class="note" id="years-note"></p>
+    <div class="tiles" id="year-tiles"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--infl-high)"></i>Year above 4%</span>
+      <span><i style="background:var(--infl-low)"></i>Year at or below 4%</span>
+      <span><i class="line"></i>Average a year, before and since the book</span>
+      <span><i class="dash"></i>Ramsey’s 4%</span>
+      <span><i class="book"></i>Book published, 2003</span>
+    </div>
+    <div class="scroll"><svg class="chart" id="years" role="img"></svg></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-roll">
+    <div class="card-head">
+      <h2 id="h-roll">Five to forty years at a time</h2>
+      <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-share="stretches" aria-label="Share this chart as a picture"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>
+    </div>
+    <p class="note">Each point is the steady yearly rate that took prices from the start of a stretch to its end, plotted at the stretch’s last year. A retiree lives through stretches, not single years: five hot years in a row raise the check more than one bad year does. Thirty years is a retirement; forty is the book’s saving example, $625 a month from age 30 to 70. Shaded years end a 5 or 10-year stretch that ran above 4%.</p>
+    <div class="tiles" id="roll-tiles"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="line r5"></i>5 years ending that year</span>
+      <span><i class="line r10"></i>10 years ending that year</span>
+      <span><i class="line r30"></i>30 years</span>
+      <span><i class="line r40"></i>40 years</span>
+      <span><i class="dash"></i>Ramsey’s 4%</span>
+      <span><i class="book"></i>Book published, 2003</span>
+    </div>
+    <div class="scroll"><svg class="chart" id="roll" role="img"></svg></div>
+    <div class="bb-table-wrap">
+      <table class="bb-table bb-table--compact" id="windows"></table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-case">
+    <h2 id="h-case">The case for 4%</h2>
+    <ul class="case" id="case"></ul>
+    <div class="verdict verdict--good" role="note" aria-label="Verdict on the book's 4 percent inflation">
+      <p><span class="verdict__icon" aria-hidden="true">✓</span><b>Holds up, as a planning number.</b> Ten-year stretches have run above 4% only around the two world wars and from the 1970s into the late 1980s, none since 1990. Long stretches are the exception: since 1926, 29 of 71 thirty-year stretches and 36 of 61 forty-year ones ran above 4%, every one taking in the mid-1970s, and none ending after 2013. Planning on 4% is the safe side to miss on, but a saver or retiree whose decades included the 1970s saw more. Five-year stretches run above it more often, including the one that just ended, so a retiree’s check can still rise faster than planned for a while.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-src">
+    <h2 id="h-src">Where the numbers come from</h2>
+    <ul class="src">
+      <li>Inflation is the December to December change in the Consumer Price Index (CPI-U): <a href="https://shillerdata.com/">Robert Shiller’s data</a> to 1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>. Shiller’s early years use monthly average prices, which makes them slightly smoother.</li>
+      <li>Averages are compounded: the steady yearly rate that gets prices from the start of a stretch to its end. A stretch counts as above 4% when that rate is over 4.0%.</li>
+      <li>Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9. Published September 2003.</li>
+    </ul>
+  </section>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script src="../data.js?v=1"></script>
+<script src="../social/models.js?v=8"></script>
+<script src="../social/cards.js?v=32"></script>
+<script src="../social/share.js?v=1"></script>
+<script>
+(function () {
+  const H = window.HIST, LAST = H.last, CLAIM = 0.04, BOOK = 2003 + 8.5 / 12; // September 2003
+  const inf = (y) => H.infl[y - H.first];
+  const pct = (v, d = 1) => (v < 0 ? "−" : "") + Math.abs(100 * v).toFixed(d) + "%";
+  const cagr = (a, b) => { let p = 1; for (let y = a; y <= b; y++) p *= 1 + inf(y); return Math.pow(p, 1 / (b - a + 1)) - 1; };
+  const $ = (s) => document.querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
+  const tile = (label, value, sub) => `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+  const list = (ys) => ys.length <= 2 ? ys.join(" and ") : ys.slice(0, -1).join(", ") + " and " + ys[ys.length - 1];
+  // runs of consecutive years, e.g. [1943..1951, 1970..1985] → "1943–1951, 1970–1985"
+  const runs = (ys) => { const out = []; ys.forEach((y) => { const r = out[out.length - 1]; if (r && y === r[1] + 1) r[1] = y; else out.push([y, y]); }); return out.map(([a, b]) => a === b ? String(a) : `${a}–${b}`); };
+
+  // stretches of n years that lie inside [y0, LAST], keyed by their last year
+  const windows = (n, y0) => { const out = []; for (let y = y0 + n - 1; y <= LAST; y++) out.push({ end: y, start: y - n + 1, v: cagr(y - n + 1, y) }); return out; };
+
+  // ---------- tooltip
+  const tip = $("#tip");
+  const place = (e) => {
+    tip.hidden = false;
+    const tx = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+    const ty = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
+    tip.style.left = tx + "px"; tip.style.top = ty + "px";
+  };
+  const row = (k, v) => `<div class="t-row"><span>${k}</span><span>${v}</span></div>`;
+
+  function svgFor(id, W, Hh) {
+    const svg = $(id); svg.textContent = ""; svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+    const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+    return [svg, el];
+  }
+  // y range in whole steps that holds every value
+  const range = (vals, step) => [Math.floor(Math.min(0, ...vals) / step - 1e-9) * step, Math.ceil(Math.max(CLAIM, ...vals) / step + 1e-9) * step];
+
+  function draw(Y0) {
+    const years = Array.from({ length: LAST - Y0 + 1 }, (_, i) => Y0 + i);
+    const above = years.filter((y) => inf(y) > CLAIM);
+    const before = cagr(Y0, 2002), since = cagr(2003, LAST);
+    document.querySelectorAll(".y0").forEach((e) => (e.textContent = Y0));
+    const aboveSince = years.filter((y) => y >= 2003 && inf(y) > CLAIM);
+
+    // ---------- every year
+    $("#years-note").textContent = `Each bar is one year’s change in consumer prices. ${above.length} of the ${years.length} years ran above 4%; since the book, only ${list(aboveSince)}.` +
+      (Y0 < 1926 ? " Before the 1930s, prices fell almost as often as they rose." : "");
+    $("#year-tiles").innerHTML =
+      tile(`All ${years.length} years, ${Y0}–${LAST}`, pct(cagr(Y0, LAST)), "a year, compounded") +
+      tile(`Before the book, ${Y0}–2002`, pct(before), "the record a 2003 reader had") +
+      tile("The 30 years before it, 1973–2002", pct(cagr(1973, 2002)), "the 1970s and early ’80s ran hot") +
+      tile(`Since the book, 2003–${LAST}`, pct(since), `${aboveSince.length} of ${LAST - 2002} years above 4%`);
+
+    {
+      const W = 1040, Hh = 360, L = 44, R = 20, T = 44, B = 34;
+      const [svg, el] = svgFor("#years", W, Hh);
+      svg.setAttribute("aria-label", `US inflation each year from ${Y0} to ${LAST}, against Ramsey's 4%, with the average before and since the book`);
+      const [lo, hi] = range(years.map(inf), 0.04);
+      const step = (W - L - R) / years.length, bw = Math.max(1.5, step - (step > 6 ? 2 : 1));
+      const x = (y) => L + (y - Y0) * step, yv = (v) => T + ((hi - v) / (hi - lo)) * (Hh - T - B);
+      for (let v = lo; v <= hi + 1e-9; v += 0.04) {
+        el("line", { x1: L, x2: W - R, y1: yv(v), y2: yv(v), class: Math.abs(v) < 1e-9 ? "axis" : "grid" });
+        el("text", { x: L - 8, y: yv(v) + 4, "text-anchor": "end" }, pct(v, 0));
+      }
+      const tick = Y0 < 1900 ? 20 : 10;
+      for (let y = Math.ceil(Y0 / tick) * tick; y <= LAST; y += tick) el("text", { x: x(y) + step / 2, y: Hh - B + 18, "text-anchor": "middle" }, y);
+      const zero = yv(0), r = Math.min(3, bw / 2);
+      const bars = years.map((y) => {
+        const v = inf(y), x0 = x(y) + (step - bw) / 2, y1 = yv(v), rr = Math.min(r, Math.abs(y1 - zero));
+        const d = v >= 0
+          ? `M${x0},${zero}V${y1 + rr}Q${x0},${y1} ${x0 + rr},${y1}H${x0 + bw - rr}Q${x0 + bw},${y1} ${x0 + bw},${y1 + rr}V${zero}Z`
+          : `M${x0},${zero}V${y1 - rr}Q${x0},${y1} ${x0 + rr},${y1}H${x0 + bw - rr}Q${x0 + bw},${y1} ${x0 + bw},${y1 - rr}V${zero}Z`;
+        return el("path", { d, class: "bar " + (v > CLAIM ? "high" : "low") });
+      });
+      el("line", { x1: L, x2: W - R, y1: yv(CLAIM), y2: yv(CLAIM), class: "claim" });
+      // averages before and since the book, labeled up top with a leader
+      const seg = (a, b, v, label, lx) => {
+        el("line", { x1: x(a), x2: x(b) + step, y1: yv(v), y2: yv(v), class: "avg" });
+        el("line", { x1: lx, x2: lx, y1: T - 4, y2: yv(v) - 3, class: "leader" });
+        el("text", { x: lx + 6, y: T + 6, class: "avg-label" }, label);
+      };
+      seg(Y0, 2002, before, `${Y0}–2002: ${pct(before)} a year`, x(Y0 < 1900 ? 1935 : 1953));
+      seg(2003, LAST, since, `2003–${LAST}: ${pct(since)}`, x(2008));
+      const bx = x(Math.floor(BOOK)) + (BOOK % 1) * step;
+      el("line", { x1: bx, x2: bx, y1: T - 30, y2: Hh - B, class: "book" });
+      el("text", { x: bx - 6, y: T - 22, "text-anchor": "end", class: "book-label" }, "The Total Money Makeover, Sept 2003");
+      // hover: one full-height column per year
+      years.forEach((y, i) => {
+        const hit = el("rect", { x: x(y), y: T, width: step, height: Hh - T - B, class: "hit" });
+        hit.addEventListener("pointermove", (e) => {
+          bars.forEach((b, j) => b.classList.toggle("on", j === i));
+          const v = inf(y);
+          tip.innerHTML = `<b>${y}</b><br><span style="font-weight:600;color:var(${v > CLAIM ? "--infl-high" : "--infl-low"})">${v > CLAIM ? "Above" : "At or below"} Ramsey’s 4%</span>` +
+            row("Prices that year", pct(v)) +
+            (y - 4 >= Y0 ? row(`${y - 4}–${y}, a year`, pct(cagr(y - 4, y))) : "") +
+            (y - 9 >= Y0 ? row(`${y - 9}–${y}, a year`, pct(cagr(y - 9, y))) : "");
+          place(e);
+        });
+        hit.addEventListener("pointerleave", () => { bars[i].classList.remove("on"); tip.hidden = true; });
+      });
+    }
+
+    // ---------- rolling 5, 10, 30 and 40 years
+    const w5 = windows(5, Y0), w10 = windows(10, Y0), w30 = windows(30, Y0), w40 = windows(40, Y0);
+    const a5 = w5.filter((w) => w.v > CLAIM), a10 = w10.filter((w) => w.v > CLAIM);
+    const l5 = w5[w5.length - 1], l10 = w10[w10.length - 1];
+    $("#roll-tiles").innerHTML =
+      tile("5-year stretches above 4%", `${a5.length} of ${w5.length}`, `${Math.round((100 * a5.length) / w5.length)}% of them`) +
+      tile("10-year stretches above 4%", `${a10.length} of ${w10.length}`, `${Math.round((100 * a10.length) / w10.length)}%, none ending after ${a10.length ? a10[a10.length - 1].end : "—"}`) +
+      tile(`The last 5 years, ${l5.start}–${l5.end}`, pct(l5.v), "a year, compounded") +
+      tile(`The last 10 years, ${l10.start}–${l10.end}`, pct(l10.v), "a year, compounded");
+
+    {
+      const W = 1040, Hh = 320, L = 44, R = 92, T = 26, B = 34;
+      const [svg, el] = svgFor("#roll", W, Hh);
+      svg.setAttribute("aria-label", `Inflation over every 5, 10, 30 and 40-year stretch ending ${Y0 + 4} to ${LAST}, against Ramsey's 4%`);
+      const [lo, hi] = range([...w5, ...w10].map((w) => w.v), 0.02);
+      const LINES = [[5, w5], [10, w10], [30, w30], [40, w40]].map(([n, ws]) => ({ n, ws, cls: "r" + n, by: new Map(ws.map((w) => [w.end, w])), last: ws[ws.length - 1] }));
+      const step = (W - L - R) / (LAST - Y0 + 1);
+      const cx = (y) => L + (y - Y0 + 0.5) * step, yv = (v) => T + ((hi - v) / (hi - lo)) * (Hh - T - B);
+      // shade years that end a stretch above 4% (5 or 10 years)
+      const hot = new Set([...a5, ...a10].map((w) => w.end));
+      runs([...hot].sort((a, b) => a - b)).forEach((r) => {
+        const [a, b] = r.split("–").map(Number);
+        el("rect", { x: cx(a) - step / 2, y: T, width: ((b || a) - a + 1) * step, height: Hh - T - B, class: "above" });
+      });
+      for (let v = lo; v <= hi + 1e-9; v += 0.02) {
+        el("line", { x1: L, x2: W - R, y1: yv(v), y2: yv(v), class: Math.abs(v) < 1e-9 ? "axis" : "grid" });
+        el("text", { x: L - 8, y: yv(v) + 4, "text-anchor": "end" }, pct(v, 0));
+      }
+      const tick = Y0 < 1900 ? 20 : 10;
+      for (let y = Math.ceil(Y0 / tick) * tick; y <= LAST; y += tick) el("text", { x: cx(y), y: Hh - B + 18, "text-anchor": "middle" }, y);
+      el("line", { x1: L, x2: W - R, y1: yv(CLAIM), y2: yv(CLAIM), class: "claim" });
+      const line = (ws, cls) => el("path", { class: "roll " + cls, d: ws.map((w, i) => `${i ? "L" : "M"}${cx(w.end).toFixed(1)},${yv(w.v).toFixed(1)}`).join("") });
+      [...LINES].reverse().forEach((o) => line(o.ws, o.cls));
+      // end labels, sorted top to bottom and nudged apart
+      const labels = LINES.map((o) => ({ y: yv(o.last.v) + 4, cls: "end-label " + o.cls, text: `${o.n} yr ${pct(o.last.v)}` })).sort((a, b) => a.y - b.y);
+      labels.forEach((l, i) => { if (i && l.y - labels[i - 1].y < 14) l.y = labels[i - 1].y + 14; });
+      labels.forEach((l) => el("text", { x: cx(LAST) + 8, y: l.y, class: l.cls }, l.text));
+      const bx = L + (BOOK - Y0) * step;
+      el("line", { x1: bx, x2: bx, y1: T - 8, y2: Hh - B, class: "book" });
+      // hover: a cursor and a dot on each line
+      const cursor = el("line", { x1: 0, x2: 0, y1: T, y2: Hh - B, class: "cursor", visibility: "hidden" });
+      const dots = LINES.map((o) => el("circle", { r: 4.5, class: "dot " + o.cls, visibility: "hidden" }));
+      const hit = el("rect", { x: L, y: T, width: W - L - R, height: Hh - T - B, class: "hit" });
+      hit.addEventListener("pointermove", (e) => {
+        const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+        const sp = p.matrixTransform(svg.getScreenCTM().inverse());
+        const y = Math.max(Y0, Math.min(LAST, Y0 + Math.floor((sp.x - L) / step)));
+        cursor.setAttribute("x1", cx(y)); cursor.setAttribute("x2", cx(y)); cursor.setAttribute("visibility", "visible");
+        LINES.forEach((o, i) => { const dot = dots[i], w = o.by.get(y); if (w) { dot.setAttribute("cx", cx(y)); dot.setAttribute("cy", yv(w.v)); dot.setAttribute("visibility", "visible"); } else dot.setAttribute("visibility", "hidden"); });
+        const key = (c) => `<i class="t-key" style="background:var(${c})"></i>`;
+        tip.innerHTML = `<b>Stretches ending ${y}</b>` +
+          LINES.map((o) => { const w = o.by.get(y); return w ? row(`${key("--" + o.cls)}${o.n} years, ${w.start}–${w.end}`, pct(w.v)) : row(`${o.n} years`, "before the data"); }).join("") +
+          row("That year alone", pct(inf(y)));
+        place(e);
+      });
+      hit.addEventListener("pointerleave", () => { tip.hidden = true; [cursor, ...dots].forEach((n) => n.setAttribute("visibility", "hidden")); });
+    }
+
+    // ---------- every window length side by side
+    const lens = [[1, "1 year"], [5, "5 years"], [10, "10 years"], [30, "30 years, a retirement"], [40, "40 years, the book’s saving"]];
+    const body = lens.map(([n, label]) => {
+      const ws = windows(n, Y0), up = ws.filter((w) => w.v > CLAIM);
+      const pre = ws.filter((w) => w.end <= 2002), post = ws.filter((w) => w.start >= 2003);
+      const max = ws.reduce((a, b) => (b.v > a.v ? b : a)), min = ws.reduce((a, b) => (b.v < a.v ? b : a));
+      const span = (w) => n === 1 ? String(w.end) : `${w.start}–${w.end}`;
+      const share = (s) => s.length ? `${s.filter((w) => w.v > CLAIM).length} of ${s.length}` : "none yet";
+      return `<tr><td>${label}</td><td class="bb-num">${up.length} of ${ws.length}<small>${Math.round((100 * up.length) / ws.length)}%</small></td>` +
+        `<td class="bb-num">${share(pre)}</td><td class="bb-num">${share(post)}</td>` +
+        `<td class="bb-num">${pct(max.v)}<small>${span(max)}</small></td><td class="bb-num">${pct(min.v)}<small>${span(min)}</small></td></tr>`;
+    }).join("");
+    $("#windows").innerHTML = `<caption>How often prices beat 4%, by length of stretch, ${Y0}–${LAST}</caption>` +
+      `<thead><tr><th scope="col">Stretch</th><th scope="col" class="bb-num">Above 4%</th><th scope="col" class="bb-num">Ending by 2002</th><th scope="col" class="bb-num">All since 2003</th><th scope="col" class="bb-num">Highest</th><th scope="col" class="bb-num">Lowest</th></tr></thead><tbody>${body}</tbody>`;
+
+    // ---------- the case for 4%
+    const a30 = w30.filter((w) => w.v > CLAIM), a40 = w40.filter((w) => w.v > CLAIM), l40 = w40[w40.length - 1];
+    $("#case").innerHTML = [
+      `<li><b>A reader in 2003 had just lived through ${pct(cagr(1973, 2002))} a year.</b> That was the rate from 1973 to 2002. Every 30-year stretch ending ${runs(a30.map((w) => w.end)).join(", ")} ran above 4%, ${a30.length} in all. Assuming 4% was cautious against the record of the day, not careless.</li>`,
+      `<li><b>Five-year stretches run hot often.</b> ${a5.length} of ${w5.length} ran above 4%, in ${runs(a5.map((w) => w.end)).length} spells: stretches ending ${runs(a5.map((w) => w.end)).join(", ")}. The latest, ${l5.start}–${l5.end}, ran ${pct(l5.v)} a year. A retiree whose raises follow prices feels those spells in full.</li>`,
+      `<li><b>Over 40 years, 4% was often too low.</b> ${a40.length} of ${w40.length} forty-year stretches ran above 4%, every one ending ${runs(a40.map((w) => w.end)).join(", ")}. Each of those includes 1974 to 1978, when prices rose 5% to 12% a year. Forty years is the book’s saving example, $625 a month from age 30 to 70, so a saver in those years needed more than the book’s numbers to keep the same buying power. The latest, ${l40.start}–${l40.end}, ran ${pct(l40.v)} a year.</li>`,
+      `<li><b>Guessing high costs less than guessing low.</b> If prices rise slower than planned, the check needs smaller raises and the nest egg has room to spare. If they rise faster, the check falls behind or the nest egg drains faster. Of the book’s numbers, this is the one the record supports.</li>`,
+    ].join("");
+  }
+
+  // ---------- share buttons: the same picture as on the charts-to-share page, in a dialog
+  document.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", () => {
+    const card = window.CARDS.list.find((c) => c.id === b.dataset.share);
+    window.ShareKit.open(card, location.href.split("#")[0]);
+  }));
+
+  // ---------- years shown
+  const btns = [...document.querySelectorAll("[data-from]")];
+  const pick = (from) => { btns.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.from === String(from)))); draw(from); };
+  btns.forEach((b) => b.addEventListener("click", () => { const f = +b.dataset.from; history.replaceState(null, "", f === 1926 ? location.pathname : "#from=" + f); pick(f); }));
+  pick(/from=1872/.test(location.hash) ? 1872 : 1926);
+
+  // ---------- page theme, shared with the other pages
+  const root = document.documentElement, tb = $("#theme");
+  const sync = () => { const dark = root.dataset.theme === "dark"; tb.querySelector("span").textContent = dark ? "Light" : "Dark"; tb.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+  tb.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("retire-theme", root.dataset.theme); } catch (e) {} sync(); });
+  sync();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking the 8% rule · The Total Money Makeover against history</title>
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/bluebonnet.css">
+<link rel="stylesheet" href="style.css?v=24">
+<script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+  .quote-lead { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .author p, .intro-note { margin: 8px 0 0; max-width: 72ch; }
+  .author ol { margin: 8px 0 0; padding-left: 24px; max-width: 70ch; }
+  .author li { margin: 4px 0; }
+
+  .claims { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; max-width: none; }
+  .claim { display: grid; grid-template-columns: 92px minmax(0, 1fr) 260px; gap: 6px 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .claim:first-child { border-top: 0; padding-top: 4px; }
+  .claim .big { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--bluebonnet); }
+  .claim .big small { display: block; font-size: 14px; font-weight: 600; }
+  .claim h3 { margin: 0; font-size: 17px; color: var(--text-primary); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .claim p { margin: 6px 0 0; max-width: 64ch; color: var(--text-secondary); }
+  .verdict { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; line-height: 18px; font-weight: 600; font-family: var(--font-body); white-space: nowrap; }
+  .verdict.holds { background: var(--success-soft); color: var(--success); }
+  .claim .where { margin: 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 4px; align-content: start; }
+  .claim .where::before { content: "Where it’s checked"; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
+
+  @media (max-width: 900px) {
+    .claim { grid-template-columns: 76px minmax(0, 1fr); }
+    .claim .where { grid-column: 2; margin-top: 6px; }
+  }
+  @media (max-width: 560px) {
+    .claim { grid-template-columns: 1fr; }
+    .claim .big { font-size: 24px; }
+    .claim .big small { display: inline; }
+    .claim .where { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="viz-root">
+  <header class="intro">
+    <div>
+      <p class="kicker"><i>The Total Money Makeover</i>, checked against history</p>
+      <h1>Checking the 8% rule</h1>
+      <p class="lede">Ramsey Solutions’ retirement advice rests on a few round numbers: stocks earn 12%, prices rise 4%, so a retiree can spend 8% of their savings a year and still get a raise every year. Below is each claim being checked.</p>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="wip.js?v=2"></script>
+
+  <section class="card author" aria-labelledby="h-author">
+    <h2 id="h-author">A note from the author</h2>
+    <p>I was an avid acolyte to the Ramsey way of doing things from 2008 to 2020. I had read all the books, I had gone to the events, I was employed by the company for close to 10 years. During that time, even though I was a software engineer and data nerd, I did not bother to check the factual claims made in the books or on air. Any outside voices that were critical only pushed me to further defend the company narratives.</p>
+    <p>I also took to heart the company's mission statement:</p>
+    <blockquote>Ramsey Solutions provides biblically based, commonsense education and empowerment that give HOPE to everyone in every walk of life.</blockquote>
+    <p>It was a place that prided itself on providing advice to a Christian audience, from a Christian perspective. The Bible may not talk about the S&amp;P, or American Funds, CAGR, sequence of returns and the like, but rather talks about being &quot;good stewards&quot; and &quot;A good man leaves an inheritance to his children's children&quot;.</p>
+    <p>Now that I am years removed from this, I want to spend some time actually verifying the claims, and understanding the common objections. I also believe that if you are going to label something as &quot;biblically based&quot;, that does not somehow excuse you from factual, mathematical inaccuracies.</p>
+    <p>I can also look back and see the many times Ramsey has engaged in straw-man argumentation. I don’t want to be that way. I want to find the strongest versions of the arguments I can while breaking them down and seeing if they actually work in the real world.</p>
+    <p>I want to explore three areas where it makes sense to:</p>
+    <ol>
+      <li>Does the math in the book, under ideal situations, even work as explained?</li>
+      <li>What did the real-world numbers look like in timeframes before the book?</li>
+      <li>What do real-world numbers look like for timeframes that start or end after the book was published?</li>
+    </ol>
+    <p>If you see something wrong in the calculations here, please, I welcome the correction. Direct me to where I can learn more.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-book">
+    <h2 id="h-book">What the book says</h2>
+    <p class="intro-note">The Ramsey books devote many pages to inspiring readers to possible retirements. They provide examples and make claims about returns two phases: a period of building up a nest egg with regular contributions, and a period of maintaining a nest egg to retire with stability while also leaving an inheritance to one’s family.</p>
+    <p class="intro-note">Two such examples come from <cite>The Total Money Makeover</cite>:</p>
+    <p class="quote-lead">Saving for retirement: the $625 a month claim, and where “half wrong” comes from.</p>
+    <blockquote>
+      <p>“If Joe and Suzy invest <b>$625 per month</b> with no match into Roth IRAs from age thirty to age seventy, they will have <b>$7,588,545</b> tax-FREE! That is almost $8 million. <b>What if I’m half wrong?</b> What if you end up with only $4 million? <b>What if I’m six times wrong?</b> Sure beats the 97 out of 100 sixty-five-year-olds who can’t write a check for $600!”</p>
+      <footer>Ramsey, <cite>The Total Money Makeover</cite>. Bold added.</footer>
+    </blockquote>
+    <p class="quote-lead">Spending in retirement: the 12%, 4% and 8% claims, and the yearly raise.</p>
+    <blockquote>
+      <p>“How much do you need to retire with dignity and security? How long will it take you to get there? … You are secure and will leave a nice inheritance when you can live off of 8 percent of your nest egg per year. If you make <b>12 percent on your money [on] average</b> and <b>inflation steals 4 percent</b>, <b>8 percent is a dream number</b>. If you make <b>12 percent</b> and only <b>pull out 8 percent</b>, you <b>grow your nest egg by 4 percent per year</b>. That 4 percent <b>keeps your nest egg, and therefore your income, ahead of inflation</b> ’til death do you part. You get a <b>cost-of-living raise from your nest egg every year</b>. If you can live with dignity on $40,000, you need a nest egg of only $500,000.”</p>
+      <footer>Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). Bold added; the ellipsis marks a cut.</footer>
+    </blockquote>
+  </section>
+
+  <section class="card" aria-labelledby="h-claims">
+    <h2 id="h-claims">The claims being checked</h2>
+    <ol class="claims">
+      <li class="claim">
+        <span class="big">4%</span>
+        <div>
+          <h3>Prices rise 4% a year <span class="verdict holds">Holds up</span></h3>
+          <p>Inflation ran 2.9% a year from 1926 to 2025: 3.0% before the book, 2.6% since. A quarter of single years topped 4%. Longer stretches that took in the 1970s did too: 29 of 71 thirty-year stretches and 36 of 61 forty-year ones, none ending after 2013. Planning on 4% is the safe side to miss on, unless your decades include another stretch like the 1970s.</p>
+        </div>
+        <ul class="where">
+          <li><a href="inflation/">Every year, and every 5 and 10-year stretch</a></li>
+        </ul>
+      </li>
+      <li class="claim">
+        <span class="big">12%</span>
+        <div><h3>Stocks earn 12% a year</h3></div>
+      </li>
+      <li class="claim">
+        <span class="big">8%</span>
+        <div><h3>12% − 4% leaves 8% to spend</h3></div>
+        <ul class="where">
+          <li><a href="year-one/">The first two years, check by check</a></li>
+        </ul>
+      </li>
+      <li class="claim">
+        <span class="big">Raise <small>every year</small></span>
+        <div><h3>Your income keeps up for life</h3></div>
+      </li>
+      <li class="claim">
+        <span class="big">$7.6M</span>
+        <div><h3>$625 a month for 40 years makes $7,588,545</h3></div>
+      </li>
+    </ol>
+    <p class="note"><a href="social/">Charts to share</a>: pictures of the checked numbers, sized for a post, each with a caption.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-concepts">
+    <h2 id="h-concepts">Concept explainers</h2>
+    <p class="note">Ideas the claims lean on, each explained on its own page.</p>
+    <nav class="watch" aria-label="Concepts">
+      <a class="watch__item" href="averages/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8 9l4 6 4-9 5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--bluebonnet)" opacity=".45"/><path d="M3 19 21 7" fill="none" stroke-width="2.2" stroke-linecap="round" style="stroke: var(--bluebonnet)"/></svg><span><b>Simple average vs compound growth</b><small>Why four years that average 12% can grow money only 10.8% a year</small></span></a>
+      <a class="watch__item" href="sequence/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 8 9l5 2 8-7" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--bluebonnet)"/><path d="M3 16 8 19l5-3 8 0" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" style="stroke: var(--bluebonnet)" opacity=".55"/></svg><span><b>Sequence of returns</b><small>Same years in a different order, and why it matters once money comes out</small></span></a>
+      <a class="watch__item" href="saver-rate/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h4v-4H3zM8.5 20h4v-9h-4zM14 20h7V6h-7z" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke: var(--bluebonnet)"/></svg><span><b>Funds' rate vs saver's rate</b><small>Why $625 a month can earn more or less than the funds it's in</small></span></a>
+    </nav>
+  </section>
+
+  <footer class="ai-note">
+    <p class="note">Research and design was done with assistance from Claude Code running Opus 5.5. Real data sources are linked to wherever possible.</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("theme");
+  const sync = () => { const dark = root.dataset.theme === "dark"; btn.querySelector("span").textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+  btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("retire-theme", root.dataset.theme); } catch (e) {} sync(); });
+  sync();
+})();
+</script>
+</body>
+</html>

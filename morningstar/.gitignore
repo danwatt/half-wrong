@@ -1,0 +1,5 @@
+# Morningstar reports and their text: they carry names and account details
+*.pdf
+*.txt
+.cache/
+*.csv

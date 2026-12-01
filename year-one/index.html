@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The first two years, check by check · Checking the 8% rule</title>
+<link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
+<link rel="stylesheet" href="../style.css?v=24">
+<script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+  /* options */
+  .opt-stack { display: flex; flex-direction: column; gap: 12px; }
+  .opt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .opt > .lbl { font-size: 14px; font-weight: 600; color: var(--text-secondary); min-width: 110px; }
+  .opt .seg { flex-wrap: wrap; }
+  .opt .hint { font-size: 13px; color: var(--muted); }
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; }
+  .inputs .bb-field { gap: 4px; }
+  .inputs .bb-field__label { font-size: 13px; color: var(--text-secondary); }
+  .inputs .bb-field__control { min-height: 34px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+  .inputs .unit { position: relative; }
+  .inputs .unit span { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+  .inputs .unit.pre span { left: 10px; } .inputs .unit.pre input { padding-left: 22px; }
+  .inputs .unit.post span { right: 10px; } .inputs .unit.post input { padding-right: 26px; }
+  /* on a phone the choices become separate buttons, and the inputs go two across */
+  @media (max-width: 640px) {
+    .opt .seg { gap: 6px; }
+    .opt .seg button, .opt .seg button:first-child, .opt .seg button:last-child { border-radius: 8px; margin-left: 0; }
+    .inputs { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* the month table */
+  .bb-table-wrap { margin-top: 10px; }
+  .bb-table td, .bb-table th { white-space: nowrap; }
+  .bb-table th { vertical-align: bottom; white-space: normal; min-width: 64px; }
+  .bb-table th.bb-num { text-align: right; }
+  /* the month table: tight headers that wrap to the numbers' width. Column widths are locked from a pass with
+     every hover style on (bold, − + = signs, $0 for –), so pointing at a row never resizes the columns. */
+  #months { width: auto; }
+  #months th { min-width: 0; box-sizing: border-box; padding: 4px 6px; line-height: 13px; letter-spacing: 0.02em; }
+  #months.measure { width: 1px; }
+  #months.measure :is(td.c-start, td.c-out, td.c-grow, td.c-end, td.c-share, td.c-need, td.c-gap) { font-weight: 700; }
+  #months.measure :is(td.c-start, td.c-out, td.c-grow, td.c-end, td.c-share, td.c-need, td.c-gap)::before { content: "="; font-weight: 700; margin-right: 4px; }
+  #months.measure :is(td.c-out, td.c-gap) .dash { display: none; }
+  #months.measure :is(td.c-out, td.c-gap) .zero { display: inline; }
+  .bb-table td.behind { color: var(--danger); font-weight: 600; }
+  .bb-table td.ahead { color: var(--success); font-weight: 600; }
+  .bb-table td.even { color: var(--ink-muted); }
+  .bb-table td.out { font-weight: 600; }
+  .bb-table td.none { color: var(--ink-muted); }
+  .bb-table .grp { border-left: 1px solid var(--line); }
+  .bb-table tr.yr td { background: var(--surface-sunken); font-weight: 700; color: var(--ink); padding-top: 8px; }
+  .bb-table tr.yr td span { font-weight: 400; color: var(--ink-muted); margin-left: 8px; }
+  .bb-table tr.tot td { font-weight: 700; border-top: 2px solid var(--line-strong); border-bottom: 2px solid var(--line-strong); }
+  .bb-table :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface-raised); box-shadow: 1px 0 0 var(--line); }
+  .bb-table thead th:first-child, .bb-table tr.yr td:first-child { background: var(--surface-sunken); }
+  .bb-table tr.sel td { background: var(--bluebonnet-soft); }
+  /* the pinned first column keeps the selected row's top and bottom lines along with its own divider */
+  .bb-table tr.sel td:first-child { box-shadow: inset 0 1px 0 var(--bluebonnet), inset 0 -1px 0 var(--bluebonnet), 1px 0 0 var(--line); }
+  .bb-table tr.later td { font-weight: 600; }
+  /* hovering (or focusing) an End cell spells out the row's math: start − taken out + growth = end */
+  .bb-table td.c-end { cursor: help; }
+  .bb-table td.c-end:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: -2px; }
+  .bb-table td.c-out .zero { display: none; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-out .dash { display: none; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-out .zero { display: inline; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) :is(td.c-out, td.c-grow, td.c-end)::before { font-weight: 700; margin-right: 4px; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-start { background: color-mix(in srgb, var(--bluebonnet) 24%, var(--surface-raised)); color: var(--ink); font-weight: 700; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-out { background: var(--danger-soft); color: var(--danger); }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-out::before { content: "−"; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-grow { background: var(--success-soft); color: var(--success); }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-grow::before { content: "+"; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-end { background: var(--bluebonnet); color: var(--on-bluebonnet); font-weight: 700; }
+  .bb-table tr:has(> td.c-end:is(:hover, :focus-visible)) td.c-end::before { content: "="; }
+  /* the same for Needed to keep up (prior target + inflation's share) and Ahead or behind (end − needed) */
+  .bb-table :is(td.c-need, td.c-gap) { cursor: help; }
+  .bb-table :is(td.c-need, td.c-gap):focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: -2px; }
+  .bb-table td.even .zero { display: none; }
+  .bb-table tr:has(> td.c-need:is(:hover, :focus-visible)) td.c-share { background: var(--warning-soft); color: var(--ink); font-weight: 700; }
+  .bb-table tr:has(> td.c-need:is(:hover, :focus-visible)) td.c-share::before { content: "+"; font-weight: 700; margin-right: 4px; }
+  .bb-table tr:has(> td.c-need:is(:hover, :focus-visible)) td.c-need { background: var(--bluebonnet); color: var(--on-bluebonnet); font-weight: 700; }
+  .bb-table tr:has(> td.c-need:is(:hover, :focus-visible)) td.c-need::before { content: "="; font-weight: 700; margin-right: 4px; }
+  /* last month's target, when it sits in the row just above */
+  .bb-table tr:not(.tot):not(.later):has(+ tr:not(.tot):not(.later) > td.c-need:is(:hover, :focus-visible)) > td.c-need { background: color-mix(in srgb, var(--bluebonnet) 24%, var(--surface-raised)); font-weight: 700; }
+  .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-end { background: color-mix(in srgb, var(--bluebonnet) 24%, var(--surface-raised)); color: var(--ink); font-weight: 700; }
+  .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-need { background: var(--warning-soft); color: var(--ink); font-weight: 700; }
+  .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-need::before { content: "−"; font-weight: 700; margin-right: 4px; }
+  .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-gap { background: var(--bluebonnet); color: var(--on-bluebonnet); }
+  .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-gap::before { content: "="; font-weight: 700; margin-right: 4px; }
+  .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-gap .dash { display: none; }
+  .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-gap .zero { display: inline; }
+  .tip { position: absolute; z-index: 20; max-width: 300px; } /* the rest from style.css */
+  #compare tbody tr { cursor: pointer; }
+
+  /* summary */
+  .sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 10px 0 4px; }
+  .sum div { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .sum .big { font-family: var(--font-display); font-size: 28px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sum .big.bad { color: var(--danger); } .sum .big.good { color: var(--success); }
+  .sum span { font-size: 14px; color: var(--text-secondary); }
+  .sum.gaps { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 640px) { .sum.gaps { grid-template-columns: 1fr 1fr; } }
+  .sum.gaps .big { font-size: 24px; }
+  .sum .big.book { color: var(--ink-muted); }
+  .eq { font-variant-numeric: tabular-nums; font-size: 15px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main class="viz-root">
+  <header class="intro">
+    <div>
+      <p class="kicker"><i>The Total Money Makeover</i>, checked against history</p>
+      <h1>The first two years, check by check</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="../wip.js?v=2"></script>
+
+  <section class="card opt-stack" aria-label="Options">
+    <div class="opt"><span class="lbl" id="l-when">Withdrawals</span>
+      <div class="seg" role="radiogroup" aria-labelledby="l-when">
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-when="jan">Once a year, Jan 1</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-when="dec">Once a year, Dec 31</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-when="month">Monthly, on the 1st</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-when="semi">Twice a month, 1st and 16th</button>
+      </div>
+    </div>
+    <div class="opt"><span class="lbl" id="l-shape">Checks in a year</span>
+      <div class="seg" role="radiogroup" aria-labelledby="l-shape">
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-shape="even">Even</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-shape="rising">Rise with prices</button>
+      </div>
+      <span class="hint" id="shape-hint"></span>
+    </div>
+    <div class="inputs">
+      <label class="bb-field"><span class="bb-field__label">Starting balance</span><span class="unit pre"><span>$</span><input class="bb-field__control" id="in-start" type="number" min="1000" step="10000" value="500000" inputmode="numeric"></span></label>
+      <label class="bb-field"><span class="bb-field__label">Return a year</span><span class="unit post"><span>%</span><input class="bb-field__control" id="in-growth" type="number" min="0" max="50" step="0.01" value="12" inputmode="decimal"></span></label>
+      <label class="bb-field"><span class="bb-field__label">Inflation a year</span><span class="unit post"><span>%</span><input class="bb-field__control" id="in-infl" type="number" min="0" max="30" step="0.01" value="4" inputmode="decimal"></span></label>
+      <label class="bb-field"><span class="bb-field__label">First-year spending</span><span class="unit post"><span>%</span><input class="bb-field__control" id="in-draw" type="number" min="0" max="50" step="0.01" value="8" inputmode="decimal"></span></label>
+    </div>
+    <div class="opt"><button class="bb-btn bb-btn--secondary bb-btn--sm" id="reset" type="button">Back to the book’s numbers</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-gap">
+    <h2 id="h-gap">The monthly gap between growth and prices</h2>
+    <div class="sum gaps" id="gap"></div>
+    <p class="note" id="gap-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-table">
+    <h2 id="h-table">Month by month, then every five years</h2>
+    <p class="note" id="rule"></p>
+    <div class="bb-table-wrap">
+      <table class="bb-table bb-table--compact" id="months">
+        <thead><tr>
+          <th scope="col">Month</th>
+          <th scope="col" class="bb-num">Start</th>
+          <th scope="col" class="bb-num">Taken out</th>
+          <th scope="col" class="bb-num" id="h-growth">Growth</th>
+          <th scope="col" class="bb-num">End</th>
+          <th scope="col" class="bb-num grp">Prices up since the start</th>
+          <th scope="col" class="bb-num">Inflation’s share this month</th>
+          <th scope="col" class="bb-num">Needed to keep up</th>
+          <th scope="col" class="bb-num grp">Ahead or behind</th>
+        </tr></thead>
+      </table>
+    </div>
+    <p class="note" id="cols"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-sum">
+    <h2 id="h-sum">The two years, added up</h2>
+    <div class="sum" id="sum"></div>
+    <p class="eq" id="eq"></p>
+    <h3>Where year one’s growth went</h3>
+    <p class="note" id="where"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-cmp">
+    <h2 id="h-cmp">Every option at once</h2>
+    <p class="note" id="cmp-note"></p>
+    <div class="bb-table-wrap">
+      <table class="bb-table bb-table--compact" id="compare">
+        <thead><tr>
+          <th scope="col">Withdrawals</th>
+          <th scope="col">Checks</th>
+          <th scope="col" class="bb-num">End of year 1</th>
+          <th scope="col" class="bb-num">Ahead or behind</th>
+          <th scope="col" class="bb-num grp">Most you can spend and keep up</th>
+          <th scope="col" class="bb-num" id="h-lasts">The spending rate lasts</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-src">
+    <h2 id="h-src">Where the numbers come from</h2>
+    <ul class="src">
+      <li>Book figures: Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9: $500,000, 12% a year, 4% inflation, 8% to spend.</li>
+      <li>Rules: each year’s return and inflation are spread evenly over the year, so 12% a year is 0.9489% a month, or 0.4733% every half month. The year’s budget is raised by inflation each January. “Keeping up” means the balance grows as fast as prices.</li>
+      <li>“Most you can spend and keep up”: the first-year spending rate at which the balance ends every year exactly in step with prices, for that schedule of checks. “Lasts” runs the same schedule forward, up to 100 years.</li>
+    </ul>
+  </section>
+</main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script>
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const money = (v) => (v < 0 ? "−" : "") + "$" + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const pct = (v, d = 2) => (100 * v).toFixed(d) + "%";
+  const rate = (v) => pct(v, Math.abs(v * 100 - Math.round(v * 100)) < 1e-9 ? 0 : 2);
+  const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const BOOK = { start: 500000, growth: 12, infl: 4, draw: 8 };
+  const WHEN = {
+    jan: { name: "Once a year, Jan 1", steps: [0] },
+    dec: { name: "Once a year, Dec 31", steps: [24] },
+    month: { name: "Monthly, on the 1st", steps: Array.from({ length: 12 }, (_, k) => 2 * k) },
+    semi: { name: "Twice a month, 1st and 16th", steps: Array.from({ length: 24 }, (_, k) => k) },
+  };
+  const H = 24; // the year runs in half-month steps; a check at step s leaves at the start of it, step 24 is December 31 after the growth
+
+  // a year's checks: when each leaves (half-month step) and its share of the year's budget
+  function schedule(when, shape, infl) {
+    const steps = WHEN[when].steps, raw = steps.map((s) => (shape === "rising" ? Math.pow(1 + infl, s / H) : 1)), tot = raw.reduce((a, b) => a + b, 0);
+    return steps.map((s, i) => ({ s, w: raw[i] / tot }));
+  }
+  // the first-year rate at which the balance ends each year exactly 1 + inflation bigger
+  const safeRate = (sch, g, infl) => (g - infl) / sch.reduce((a, c) => a + c.w * Math.pow(1 + g, 1 - c.s / H), 0);
+  // the year the money runs out at this rate (null if it lasts 100 years)
+  function lasts(sch, P) {
+    const h = Math.pow(1 + P.g, 1 / H) - 1; let B = P.start;
+    for (let y = 0; y < 100; y++) {
+      const budget = P.start * P.draw * Math.pow(1 + P.infl, y);
+      for (let s = 0; s <= H; s++) {
+        for (const c of sch) if (c.s === s) { B -= budget * c.w; if (B <= 0) return y + 1; }
+        if (s < H) B *= 1 + h;
+      }
+    }
+    return null;
+  }
+  // the first years, month by month
+  function run(sch, P, years = 30) {
+    const h = Math.pow(1 + P.g, 1 / H) - 1, jm = Math.pow(1 + P.infl, 1 / 12) - 1;
+    let B = P.start, need = P.start, dry = null; const rows = [];
+    for (let y = 0; y < years; y++) {
+      const budget = P.start * P.draw * Math.pow(1 + P.infl, y);
+      for (let k = 0; k < 12; k++) {
+        const start = B; let out = 0, g = 0, n = 0;
+        for (const s of [2 * k, 2 * k + 1]) {
+          for (const c of sch) if (c.s === s) { const a = Math.min(budget * c.w, B); B -= a; out += a; n++; if (B <= 1e-6 && dry == null) dry = 12 * y + k; }
+          const gr = B * h; B += gr; g += gr;
+        }
+        if (k === 11) for (const c of sch) if (c.s === H) { const a = Math.min(budget * c.w, B); B -= a; out += a; n++; if (B <= 1e-6 && dry == null) dry = 12 * y + k; }
+        const needNext = P.start * Math.pow(1 + jm, 12 * y + k + 1);
+        rows.push({ y, k, start, out, n, g, end: B, up: needNext / P.start - 1, share: needNext - need, need: needNext, gap: B - needNext, dry, budget });
+        need = needNext;
+      }
+    }
+    return rows;
+  }
+  const yearOf = (rows, y) => { const r = rows.filter((o) => o.y === y); return { rows: r, g: r.reduce((a, o) => a + o.g, 0), out: r.reduce((a, o) => a + o.out, 0), infl: r.reduce((a, o) => a + o.share, 0), start: r[0].start, end: r[11].end, need: r[11].need, gap: r[11].gap, dry: r[11].dry, budget: r[0].budget }; };
+  const LATER = [5, 10, 15, 20, 25, 30];
+  // ahead/behind; in the month table it also carries the hover math (end − needed)
+  const gapCell = (gap, cls = "", math = false) => { const m = math ? ` c-gap" tabindex="0` : "";
+    return Math.abs(gap) < 0.5 ? `<td class="bb-num ${cls} even${m}"><span class="dash">even</span><span class="zero">$0</span></td>` : `<td class="bb-num ${cls} ${gap < 0 ? "behind" : "ahead"}${m}">${gap < 0 ? "−" : "+"}${money(Math.abs(gap))}</td>`; };
+  // needed to keep up; the hover math is the prior target plus this period's inflation
+  const needCell = (need, share, label) => `<td class="bb-num c-need" tabindex="0" data-tip="${label} ${money(need - share)} + inflation’s share ${money(share)} = ${money(need)}">${money(need)}</td>`;
+
+  // ---------- state: the choices live in the address so a link opens the same view
+  const state = { when: "month", shape: "even" };
+  (function () {
+    if (location.hash === "#rising") { state.shape = "rising"; return; }
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (WHEN[q.get("when")]) state.when = q.get("when");
+    if (q.get("checks") === "rising") state.shape = "rising";
+  })();
+  const inputs = { start: $("#in-start"), growth: $("#in-growth"), infl: $("#in-infl"), draw: $("#in-draw") };
+  function params() {
+    const v = (el, d) => { const x = parseFloat(el.value); return isFinite(x) ? x : d; };
+    return { start: Math.max(1, v(inputs.start, BOOK.start)), g: v(inputs.growth, BOOK.growth) / 100, infl: v(inputs.infl, BOOK.infl) / 100, draw: v(inputs.draw, BOOK.draw) / 100 };
+  }
+
+  // size each month-table column for its widest state (every hover style on), then pin it there
+  function lockCols(tbl) {
+    const ths = [...tbl.tHead.rows[0].cells];
+    ths.forEach((th) => { th.style.width = ""; });
+    tbl.classList.add("measure");
+    const ws = ths.map((th) => Math.ceil(th.getBoundingClientRect().width));
+    tbl.classList.remove("measure");
+    ths.forEach((th, i) => { th.style.width = ws[i] + "px"; });
+  }
+
+  function draw() {
+    const P = params(), once = state.when === "jan" || state.when === "dec", shape = once ? "even" : state.shape;
+    const sch = schedule(state.when, shape, P.infl), rows = run(sch, P), Y1 = yearOf(rows, 0), Y2 = yearOf(rows, 1);
+    const hm = Math.pow(1 + P.g, 1 / H) - 1, m = Math.pow(1 + P.g, 1 / 12) - 1, jm = Math.pow(1 + P.infl, 1 / 12) - 1, budget1 = P.start * P.draw, budget2 = budget1 * (1 + P.infl);
+    document.querySelectorAll("[data-when]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.when === state.when)));
+    document.querySelectorAll("[data-shape]").forEach((b) => { b.setAttribute("aria-checked", String(b.dataset.shape === shape)); b.disabled = once; });
+    $("#shape-hint").textContent = once ? "One check a year: nothing to spread." : shape === "rising" ? `Each check ${pct(Math.pow(1 + P.infl, 1 / sch.length) - 1, 3)} bigger than the last; the year still adds up to ${money(budget1)}.` : `Every check in a year the same.`;
+    history.replaceState(null, "", `#when=${state.when}${shape === "rising" ? "&checks=rising" : ""}`);
+
+    // words
+    const first = sch[0].w * budget1, last = sch[sch.length - 1].w * budget1;
+    const howOut = { jan: `all ${money(budget1)} on January 1, before any growth`, dec: `all ${money(budget1)} on December 31, after the year’s growth`,
+      month: shape === "rising" ? `twelve checks rising from ${money(first)} to ${money(last)}, on the 1st of each month` : `twelve checks of ${money(first)}, on the 1st of each month`,
+      semi: shape === "rising" ? `24 checks rising from ${money(first)} to ${money(last)}, on the 1st and 16th` : `24 checks of ${money(first)}, on the 1st and 16th` }[state.when];
+    $("#lede").textContent = `${money(P.start)} earning ${rate(P.g)} a year, with prices rising ${rate(P.infl)} a year. Year one’s budget is ${money(budget1)}, taken as ${howOut}. In year two the budget gets a ${rate(P.infl)} raise to ${money(budget2)}. To keep up, the balance has to grow as fast as prices.`;
+    $("#rule").textContent = `What stays invested earns ${pct(m, 4)} a month (${pct(hm, 4)} every half month), which compounds to ${rate(P.g)} a year. Prices rise ${pct(jm, 4)} a month, which compounds to ${rate(P.infl)}.` + (state.when === "dec" ? " The December check leaves after December’s growth." : "");
+    // the monthly gap, simple and compounded, against the real return and the book's subtraction
+    const gapM = m - jm, gapC = Math.pow(1 + gapM, 12) - 1, real = (1 + P.g) / (1 + P.infl) - 1;
+    $("#gap").innerHTML = [
+      ["Gap a month", pct(gapM, 4), `${pct(m, 4)} growth − ${pct(jm, 4)} prices`, ""],
+      ["Gap × 12", pct(12 * gapM), "twelve months added up", ""],
+      ["Gap compounded 12 months", pct(gapC), `(1 + ${pct(gapM, 4)})<sup>12</sup> − 1`, ""],
+      ["Real return", pct(real), `(1 + ${rate(P.g)}) ÷ (1 + ${rate(P.infl)}) − 1`, ""],
+      ["The book’s subtraction", pct(P.g - P.infl), `${rate(P.g)} − ${rate(P.infl)}, once a year`, "book"],
+    ].map(([l, v, sub, cls]) => `<div><span>${l}</span><b class="big ${cls}">${v}</b><span>${sub}</span></div>`).join("");
+    $("#gap-note").textContent = `Compounded over twelve months, the monthly gap comes to ${pct(gapC)}. That is close to the real return of ${pct(real)}, how fast money grows after inflation; the small difference is that dividing, not subtracting, is the exact way to take inflation out (${(1 + m).toFixed(6)} ÷ ${(1 + jm).toFixed(6)} = ${((1 + m) / (1 + jm)).toFixed(6)} a month). None of these is ${rate(P.g - P.infl)}. The book’s ${rate(P.g)} − ${rate(P.infl)} is a once-a-year subtraction that holds only when the year’s money leaves on December 31, after the growth.`;
+    $("#h-growth").textContent = `Growth (${pct(m, 4)} a month)`;
+
+    // the table: a header row and a total row for each year
+    const tbl = $("#months"); tbl.querySelectorAll("tbody").forEach((b) => b.remove());
+    [Y1, Y2].forEach((Y, y) => {
+      const tb = document.createElement("tbody");
+      tb.innerHTML = `<tr class="yr"><td colspan="9">Year ${y + 1}<span>budget ${money(y ? budget2 : budget1)}</span></td></tr>` +
+        Y.rows.map((r) => `<tr>
+          <td>${12 * y + r.k + 1} · ${MON[r.k]}</td>
+          <td class="bb-num c-start">${money(r.start)}</td>
+          <td class="bb-num c-out ${r.out ? "out" : "none"}">${r.out ? money(r.out) + (r.n > 1 ? ` <small class="muted">(${r.n})</small>` : "") : `<span class="dash">–</span><span class="zero">$0</span>`}</td>
+          <td class="bb-num c-grow">${money(r.g)}</td>
+          <td class="bb-num c-end" tabindex="0">${money(r.end)}</td>
+          <td class="bb-num grp">${pct(r.up)}</td>
+          <td class="bb-num c-share">${money(r.share)}</td>
+          ${needCell(r.need, r.share, 12 * y + r.k ? "Last month’s target" : "Starting balance")}
+          ${gapCell(r.gap, "grp", true)}</tr>`).join("") +
+        `<tr class="tot"><td>Year ${y + 1}</td><td class="bb-num c-start">${money(Y.start)}</td><td class="bb-num c-out">${money(Y.out)}</td><td class="bb-num c-grow">${money(Y.g)}</td><td class="bb-num c-end" tabindex="0">${money(Y.end)}</td>
+          <td class="bb-num grp">${pct(Y.rows[11].up)}</td><td class="bb-num c-share">${money(Y.infl)}</td>${needCell(Y.need, Y.infl, y ? `Target at the start of year ${y + 1}` : "Starting balance")}${gapCell(Y.gap, "grp", true)}</tr>`;
+      tbl.appendChild(tb);
+    });
+    const tbL = document.createElement("tbody");
+    tbL.innerHTML = `<tr class="yr"><td colspan="9">Later years<span>whole-year totals, no monthly detail</span></td></tr>` + LATER.map((n) => {
+      const Y = yearOf(rows, n - 1), dryNow = Y.dry != null && Y.dry < 12 * n, dryBefore = Y.dry != null && Y.dry < 12 * (n - 1);
+      const status = dryNow ? `<td class="bb-num grp behind">${dryBefore ? "ran out" : `runs out in ${MON[Y.dry % 12]}`} (year ${Math.floor(Y.dry / 12) + 1})</td>` : gapCell(Y.gap, "grp", true);
+      return `<tr class="later"><td>Year ${n}</td><td class="bb-num c-start">${money(Y.start)}</td><td class="bb-num c-out ${Y.out ? "out" : "none"}">${Y.out ? money(Y.out) : `<span class="dash">–</span><span class="zero">$0</span>`}${Y.out && Y.out < Y.budget - 0.5 ? ` <small class="muted">of ${money(Y.budget)}</small>` : ""}</td>
+        <td class="bb-num c-grow">${money(Y.g)}</td><td class="bb-num c-end" tabindex="0">${money(Y.end)}</td><td class="bb-num grp">${pct(Y.rows[11].up)}</td><td class="bb-num c-share">${money(Y.infl)}</td>${needCell(Y.need, Y.infl, `Target at the start of year ${n}`)}${status}</tr>`;
+    }).join("");
+    tbl.appendChild(tbL);
+    lockCols(tbl);
+    const r0 = Y1.rows[0];
+    $("#cols").textContent = `Inflation’s share is how much the balance has to rise that month just to keep up with prices. Growth minus inflation’s share is what the month leaves to spend: in January, ${money(r0.g)} − ${money(r0.share)} = ${money(r0.g - r0.share)}` + (r0.out ? `, against ${money(r0.out)} taken out.` : `, with nothing taken out yet.`) + (state.when === "semi" ? " (2) marks a month with two checks." : "");
+
+    // summary
+    const box = (label, v, sub, cls = "") => `<div><span>${label}</span><b class="big ${cls}">${v}</b><span>${sub}</span></div>`;
+    const gapBox = (Y, y) => Math.abs(Y.gap) < 0.5 ? box(`End of year ${y}`, "Even", `exactly ${money(Y.need)}, in step with prices`, "good")
+      : box(`End of year ${y}`, (Y.gap < 0 ? "−" : "+") + money(Math.abs(Y.gap)), `${money(Y.end)} against ${money(Y.need)} needed`, Y.gap < 0 ? "bad" : "good");
+    const safe = safeRate(sch, P.g, P.infl), gone = lasts(sch, P);
+    $("#sum").innerHTML = gapBox(Y1, 1) + gapBox(Y2, 2) +
+      box("Most you can spend and keep up", pct(safe), `${money(safe * P.start)} the first year, on this schedule`) +
+      box(`At ${rate(P.draw)}, the money`, gone ? `Runs out in year ${gone}` : "Lasts", gone ? `with the budget raised ${rate(P.infl)} a year` : (P.draw <= safe + 1e-9 ? "and keeps up for good" : "at least 100 years, but falls behind prices"), gone ? "bad" : "good");
+    $("#eq").innerHTML = `Year one: <b>${money(Y1.g)}</b> growth − <b>${money(Y1.infl)}</b> inflation = <b>${money(Y1.g - Y1.infl)}</b> to spend, against <b>${money(Y1.out)}</b> taken out. ` +
+      `Year two: <b>${money(Y2.g)}</b> − <b>${money(Y2.infl)}</b> = <b>${money(Y2.g - Y2.infl)}</b>, against <b>${money(Y2.out)}</b>.`;
+    const full = P.start * P.g, lost = full - Y1.g, firstGrow = first * (Math.pow(1 + P.g, 1 - sch[0].s / H) - 1), lastGrow = last * (Math.pow(1 + P.g, 1 - sch[sch.length - 1].s / H) - 1);
+    $("#where").textContent = Math.abs(lost) < 0.5
+      ? `Every dollar stays invested until December 31, so year one earns the full ${rate(P.g)}: ${money(full)}. Minus inflation’s ${money(Y1.infl)}, that leaves ${money(full - Y1.infl)} to spend` + (Math.abs(full - Y1.infl - Y1.out) < 0.5 ? `, exactly the budget. This is the only schedule where the book’s 12% − 4% = 8% works out.` : `, against ${money(Y1.out)} taken out.`)
+      : `Left invested until December 31, the whole ${money(P.start)} would earn the full ${rate(P.g)} in year one: ${money(full)}, and ${money(full)} − ${money(Y1.infl)} = ${money(full - Y1.infl)}. ` +
+        `This schedule earned ${money(Y1.g)}: each check took its own growth with it when it left, ${money(lost)} in all. ` +
+        (state.when === "jan" ? `The whole budget leaves on day one, so all of it misses the year’s growth.` : `The first check would have earned ${money(firstGrow)} by year end; the last, ${money(lastGrow)}.`) +
+        (Y1.gap < -0.5 ? ` Year two starts ${money(-Y1.gap)} behind, and the same gap opens again on a bigger budget.` : "");
+
+    // every option at once
+    $("#h-lasts").textContent = `At ${rate(P.draw)}, the money`;
+    $("#cmp-note").textContent = `The same ${money(P.start)}, return and inflation, for every way of taking the money out. Click a row to show it above.`;
+    const combos = [["jan", "even"], ["dec", "even"], ["month", "even"], ["month", "rising"], ["semi", "even"], ["semi", "rising"]];
+    $("#compare tbody").innerHTML = combos.map(([w, s]) => {
+      const sc = schedule(w, s, P.infl), Yc = yearOf(run(sc, P, 1), 0), sr = safeRate(sc, P.g, P.infl), gn = lasts(sc, P), sel = w === state.when && s === shape;
+      return `<tr data-w="${w}" data-s="${s}" class="${sel ? "sel" : ""}" ${sel ? 'aria-current="true"' : ""}><td>${WHEN[w].name}</td><td>${w === "jan" || w === "dec" ? "–" : s === "rising" ? "Rise with prices" : "Even"}</td>
+        <td class="bb-num">${money(Yc.end)}</td>${gapCell(Yc.gap)}<td class="bb-num grp">${pct(sr)} · ${money(sr * P.start)}</td>
+        <td class="bb-num ${gn ? "behind" : "ahead"}">${gn ? `runs out in year ${gn}` : "lasts"}</td></tr>`;
+    }).join("");
+  }
+
+  document.querySelectorAll("[data-when]").forEach((b) => b.addEventListener("click", () => { state.when = b.dataset.when; draw(); }));
+  document.querySelectorAll("[data-shape]").forEach((b) => b.addEventListener("click", () => { state.shape = b.dataset.shape; draw(); }));
+  $("#compare tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-w]"); if (!tr) return; state.when = tr.dataset.w; if (tr.dataset.w === "month" || tr.dataset.w === "semi") state.shape = tr.dataset.s; draw(); $("#months").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  Object.values(inputs).forEach((el) => el.addEventListener("input", draw));
+  if (document.fonts) document.fonts.ready.then(() => lockCols($("#months")));
+  // the prior target isn't always on screen (first month of a year, totals), so the Needed cell also spells it out
+  const tip = $("#tip");
+  const showTip = (td) => { tip.textContent = td.dataset.tip; tip.hidden = false; const r = td.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(8, Math.min(scrollX + r.right - w, scrollX + document.documentElement.clientWidth - w - 8)) + "px"; tip.style.top = scrollY + r.bottom + 6 + "px"; };
+  const hideTip = () => { tip.hidden = true; };
+  $("#months").addEventListener("mouseover", (e) => { const td = e.target.closest("td[data-tip]"); td ? showTip(td) : hideTip(); });
+  $("#months").addEventListener("mouseleave", hideTip);
+  $("#months").addEventListener("focusin", (e) => { const td = e.target.closest("td[data-tip]"); td ? showTip(td) : hideTip(); });
+  $("#months").addEventListener("focusout", hideTip);
+  $(".bb-table-wrap").addEventListener("scroll", hideTip);
+
+  $("#reset").addEventListener("click", () => { inputs.start.value = BOOK.start; inputs.growth.value = BOOK.growth; inputs.infl.value = BOOK.infl; inputs.draw.value = BOOK.draw; draw(); });
+  draw();
+
+  // page theme, shared with the other pages through the same saved setting
+  const root = document.documentElement, btn = $("#theme");
+  const sync = () => { const dark = root.dataset.theme === "dark"; btn.querySelector("span").textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+  btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("retire-theme", root.dataset.theme); } catch (e) {} sync(); });
+  sync();
+})();
+</script>
+</body>
+</html>

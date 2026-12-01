@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sequence of returns · Checking the 8% rule</title>
+<link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
+<link rel="stylesheet" href="../style.css?v=24">
+<script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+  svg.chart { min-width: 560px; }
+</style>
+</head>
+<body>
+<main class="viz-root">
+  <header class="intro">
+    <div>
+      <p class="kicker"><a class="back" href="../">← Checking the 8% rule</a> · A concept behind the claims</p>
+      <h1>Sequence of returns</h1>
+      <p class="lede">Two people can get the very same yearly returns and end up with very different amounts. When money is coming out, the order the good and bad years arrive in decides much of the outcome.</p>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="../wip.js?v=2"></script>
+
+  <section class="card" id="seq-made" aria-labelledby="h-seq">
+    <h2 id="h-seq">Same years, different order</h2>
+    <p class="note">Real markets don't hand out 12% every year. They mix good years and bad, and the <b>order</b> they come in is called the <b>sequence of returns</b>. Here is $100,000 over five made-up years that average 12%, like the book: +40%, +25%, +10%, 0% and −15%. One investor gets the good years first, the other gets the same years backward.</p>
+    <div class="opts">
+      <span class="ctl-label">Each January</span>
+      <div class="seg" role="radiogroup" aria-label="Money in or out each January">
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-flow="none">Nothing in or out</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-flow="out">Take out $8,000</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-flow="in">Put in $8,000</button>
+      </div>
+    </div>
+    <p class="note seq-note"></p>
+    <div class="legend" aria-hidden="true"></div>
+    <div class="scroll"><svg class="chart" role="img" aria-label="$100,000 over five years with the same returns in two orders, good years first and bad years first"></svg></div>
+    <div class="scroll"><table class="timing"></table></div>
+    <p class="note">Nobody gets to pick their order. Retirees hope for the good years first; savers are better off with the bad years early.</p>
+    <details class="more">
+      <summary>Why order only matters when money moves</summary>
+      <p class="note">With nothing in or out, the balance is just $100,000 × 1.40 × 1.25 × 1.10 × 1.00 × 0.85, and multiplying in any order gives the same answer. Take money out, and each withdrawal is sold at whatever the balance is worth that year. After a bad year, the same $8,000 is a bigger share of what's left, and that money never gets the good years that follow. Putting money in works the other way: deposits made after a fall buy in cheaply and ride the recovery. To keep the example simple, money moves on January 1 and the $8,000 never changes; the other pages use monthly amounts and yearly raises.</p>
+    </details>
+  </section>
+
+  <section class="card" id="seq-real" aria-labelledby="h-real">
+    <h2 id="h-real">A real example: 1998–2002 and 2007–2011</h2>
+    <p class="note">Two five-year stretches of the S&amp;P 500, nine years apart, with nearly the same average year and nearly the same compounded rate. Both held a crash. In 1998–2002 the good years came first and the dot-com bust came at the end. In 2007–2011 the financial crisis hit in year two and the recovery came after.</p>
+    <div class="opts">
+      <span class="ctl-label">Each January</span>
+      <div class="seg" role="radiogroup" aria-label="Money in or out each January, real example">
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-flow="none">Nothing in or out</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-flow="out">Take out $8,000</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-flow="in">Put in $8,000</button>
+      </div>
+    </div>
+    <p class="note seq-note"></p>
+    <div class="legend" aria-hidden="true"></div>
+    <div class="scroll"><svg class="chart" role="img" aria-label="$100,000 through the S&amp;P 500 in 1998–2002 and in 2007–2011"></svg></div>
+    <div class="scroll"><table class="timing"></table></div>
+    <p class="note">Five years is a short run. Over a 30-year retirement, the same effect often decides whether the money lasts.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-src">
+    <h2 id="h-src">Where the numbers come from</h2>
+    <ul class="src">
+      <li>The first example’s five years are made up to show the arithmetic: they average 12%, as the book assumes.</li>
+      <li>The real example uses S&amp;P 500 calendar-year total returns from <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern), built by <a href="../build-data.py">build-data.py</a>. The pair came from a search of every two non-overlapping five-year stretches since 1980 whose average years and compounded rates were within about a point of each other, for the widest gap once $8,000 comes out each January.</li>
+    </ul>
+  </section>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script src="../data.js?v=1"></script>
+<script src="sequence.js?v=6"></script>
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("theme");
+  const sync = () => { const dark = root.dataset.theme === "dark"; btn.querySelector("span").textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+  btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("retire-theme", root.dataset.theme); } catch (e) {} sync(); });
+  sync();
+})();
+</script>
+</body>
+</html>

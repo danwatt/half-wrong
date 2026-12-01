@@ -1,0 +1,440 @@
+/* Colors come from the Bluebonnet design system (../../design/bluebonnet-design-system), the same as the
+   explainers. These aliases keep the chart rules below readable. Bluebonnet switches them for dark. */
+:root {
+  --page: var(--surface);
+  --surface-1: var(--surface-raised);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-muted);
+  --muted: var(--ink-muted);
+  --grid: var(--line);
+  --axis: var(--line-strong);
+  --border: var(--line);
+  --ok: var(--bluebonnet);
+  --ok-wash: color-mix(in srgb, var(--bluebonnet) 14%, transparent);
+  --fail: var(--danger);
+  --running: color-mix(in srgb, var(--ink-muted) 55%, var(--surface));
+  /* the reversed-order line is gold, as in the explainers; darkened toward ink so it holds up on light */
+  --reverse: color-mix(in srgb, var(--firewheel) 80%, var(--ink));
+  --neutral-mid: var(--surface-sunken);
+  --accent-bg: var(--bluebonnet-soft);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.viz-root {
+  background: var(--page);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 32px 20px 64px;
+  display: flex; flex-direction: column; gap: 16px;
+  align-items: center;
+}
+.viz-root > * { width: 100%; max-width: 1080px; }
+a { color: var(--bluebonnet); }
+h1, h2 { font-family: var(--font-display); }
+h1 { font-size: 34px; line-height: 1.2; margin: 4px 0 12px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0; }
+h3 { font-size: 14px; margin: 14px 0 4px; color: var(--text-secondary); font-weight: 600; }
+.kicker { margin: 0; color: var(--bluebonnet); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.lede { margin: 0; max-width: 72ch; color: var(--text-secondary); font-size: 16px; }
+.note { margin: 4px 0 10px; color: var(--text-secondary); font-size: 14px; max-width: 80ch; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.card-head.sub { margin-top: 10px; }
+.card-head + .legend { margin-top: 6px; }
+.card-head.sub h3 { margin: 0; }
+
+/* controls */
+.controls { position: sticky; top: 8px; z-index: 5; box-shadow: 0 6px 20px rgba(0,0,0,0.08); padding: 12px 18px; }
+.controls .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 20px; margin: 8px 0 6px; }
+.controls .ctl small { display: none; }
+/* the hint hangs below the whole control and lets the pointer through, so it never covers a slider */
+.controls .ctl:focus-within small, .controls .ctl:hover small { display: block; position: absolute; top: calc(100% + 6px); left: 0; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; max-width: 220px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 2; }
+.ctl { position: relative; }
+.ctl { display: flex; flex-direction: column; gap: 2px; }
+.ctl small, .row small { color: var(--muted); font-size: 12px; }
+.ctl-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.ctl-label output { color: var(--text-primary); font-variant-numeric: tabular-nums; margin-left: 4px; }
+/* every control in a row lines up: name at the top, its value on a line of its own, and the
+   slider or menu along the bottom edge */
+.controls .grid { align-items: stretch; }
+.ctl > .ctl-label { display: flex; flex-direction: column; margin-bottom: auto; white-space: nowrap; }
+.ctl > .ctl-label output { margin-left: 0; font-size: 15px; font-weight: 700; }
+.ctl > input[type=range] { margin: 6px 0 2px; }
+input[type=range] { width: 100%; accent-color: var(--ok); }
+select { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 4px 6px; margin-top: 2px; width: 100%; }
+.presets, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+button {
+  font: inherit; font-size: 13px; color: var(--text-primary);
+  background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px;
+  padding: 5px 11px; cursor: pointer;
+}
+button:hover { border-color: var(--text-secondary); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button[aria-pressed="true"], button[aria-checked="true"] { background: var(--accent-bg); border-color: var(--ok); }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 8px 8px 0; }
+.seg button[aria-checked="true"] { position: relative; z-index: 1; }
+@media (max-width: 700px) {
+  .controls { position: static; }
+  h1 { font-size: 24px; }
+}
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 6px; }
+.tile { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.tile .label { font-size: 12.5px; color: var(--text-secondary); }
+.tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile .sub { font-size: 12.5px; color: var(--muted); }
+.tile .status { display: inline-flex; align-items: center; gap: 5px; }
+#verdict { margin: 12px 0 0; font-size: 15px; max-width: 80ch; }
+
+/* legend; a legend inside a card head sits flush with the title */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
+.card-head > .legend { margin: 0; }
+.legend span, .sw { display: inline-flex; align-items: center; gap: 6px; }
+.legend span span { display: inline; }
+.sw { white-space: nowrap; }
+/* the article pages' swatches are bare <i>s (the simulator's are .key, below). Zero specificity, so a page's
+   own color or width for one swatch always wins. */
+:where(.legend i:not(.key), .sw i) { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+:where(.legend i:is(.line, .dash):not(.key)) { height: 0; width: 18px; border-radius: 0; border-top: 2px solid var(--text-primary); }
+:where(.legend i.dash:not(.key)) { border-top-style: dashed; border-top-color: var(--infl-high); }
+:where(.legend i.book:not(.key)) { height: 14px; width: 0; border-radius: 0; border-left: 1.5px dashed var(--text-secondary); }
+.key { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.key.line { height: 2px; border-radius: 1px; }
+.key.dash { height: 0; border-top: 2px dashed var(--text-primary); background: none !important; }
+.key.dot { width: 9px; height: 9px; border-radius: 50%; }
+
+/* charts */
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { font: 11.5px var(--font-body); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart text.ink { fill: var(--text-primary); }
+.chart text.ink2 { fill: var(--text-secondary); }
+.chart text.strong { font-weight: 600; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .axisline { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.chart g.lines path.path { fill: none; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; opacity: 0.35; }
+.chart.has-focus g.lines path.path { opacity: 0.12; }
+.chart g.lines path.ok { stroke: var(--ok); }
+.chart g.lines path.fail { stroke: var(--fail); }
+.chart g.lines path.running { stroke: var(--running); }
+.chart.has-focus g.lines path.path.focus, .chart g.lines path.path.focus { opacity: 1; stroke-width: 2.5; }
+.chart .ok { stroke: var(--ok); }
+.chart .fail { stroke: var(--fail); }
+.chart .running { stroke: var(--running); }
+.chart rect.ok, .chart path.ok, .chart circle.ok { fill: var(--ok); stroke: none; }
+.chart rect.fail, .chart path.fail, .chart circle.fail { fill: var(--fail); stroke: none; }
+.chart rect.running, .chart path.running, .chart circle.running { fill: var(--running); stroke: none; }
+.chart .bar { cursor: pointer; }
+.chart .bar.dim { opacity: 0.35; }
+.chart .sel-mark { fill: none; stroke: var(--text-primary); stroke-width: 1.5; }
+.chart .dot { stroke: var(--surface-1); stroke-width: 2; cursor: pointer; }
+.chart .dot.focus { stroke: var(--text-primary); }
+.chart .ramsey { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-dasharray: 6 4; }
+.chart .retire-line { stroke: var(--text-secondary); stroke-width: 1; }
+.chart .hit { fill: transparent; }
+.chart .line-ok { fill: none; stroke: var(--ok); stroke-width: 2; stroke-linejoin: round; }
+.chart .line-rev { fill: none; stroke: var(--reverse); stroke-width: 2; stroke-linejoin: round; }
+.chart .area-ok { fill: var(--ok-wash); }
+.chart .end-dot { stroke: var(--surface-1); stroke-width: 2; }
+.chart .ret-pos { fill: var(--ok); }
+.chart .ret-neg { fill: var(--fail); }
+.chart .zone { fill: var(--neutral-mid); opacity: 0.6; }
+.chart .crosshair { stroke: var(--text-secondary); stroke-width: 1; }
+
+.tip {
+  position: fixed; z-index: 50; pointer-events: none;
+  background: var(--surface-1, #fcfcfb); color: var(--text-primary, #0b0b0b);
+  border: 1px solid var(--border, rgba(0,0,0,.1)); border-radius: 8px;
+  padding: 8px 10px; font-size: 12.5px; line-height: 1.45; max-width: 280px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+  font-variant-numeric: tabular-nums;
+}
+.tip b { font-weight: 600; }
+.tip .t-row { display: flex; justify-content: space-between; gap: 14px; }
+.tip .t-row span:first-child { color: var(--text-secondary); }
+
+/* table */
+details summary { cursor: pointer; list-style: revert; }
+details summary h2 { display: inline; }
+.table-wrap { max-height: 480px; overflow: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary); font-weight: 600; }
+th:first-child, td:first-child { text-align: left; }
+tr.sel td { background: var(--accent-bg); }
+
+.method ul { padding-left: 18px; margin: 8px 0; color: var(--text-secondary); }
+.method li { margin: 6px 0; max-width: 85ch; }
+.method li b { color: var(--text-primary); }
+code { font-size: 0.92em; }
+
+/* header with the theme switch, as on the explainers */
+.intro { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.intro > div { min-width: 0; }
+.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+#theme { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { button { transition: background-color 120ms, border-color 120ms; } }
+
+/* filters above the paths chart: one row, wraps on narrow screens */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 4px 0 10px; }
+.filters .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filters .key { margin-right: 6px; vertical-align: middle; }
+.filters .n { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.filters button[aria-pressed="false"] { color: var(--text-secondary); }
+.filters button[aria-pressed="false"] .key { opacity: 0.3; }
+.filters .count { font-size: 13px; color: var(--text-secondary); margin-left: auto; }
+
+/* the detailed settings fold away under the presets */
+.settings > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px; list-style: none; cursor: pointer; }
+.settings > summary::-webkit-details-marker { display: none; }
+.settings > summary .ctl-label::before { content: "▸"; display: inline-block; width: 1em; color: var(--text-secondary); transition: transform 120ms; }
+.settings[open] > summary .ctl-label::before { transform: rotate(90deg); }
+.settings > summary:hover .ctl-label { color: var(--bluebonnet); }
+.settings-sum { font-size: 13px; color: var(--text-secondary); }
+.settings[open] .settings-sum { display: none; }
+
+/* step through retirement years from the sticky bar */
+.year-step { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.year-step button { padding: 3px 10px; font-size: 15px; line-height: 1.2; }
+.year-step input[type=range] { width: 140px; }
+.year-out { display: inline-flex; align-items: baseline; gap: 8px; width: 16em; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.year-out .yo { overflow: hidden; text-overflow: ellipsis; }
+.year-out b { font-size: 16px; }
+.year-out .yo { font-size: 13px; color: var(--text-secondary); }
+.year-out .yo.fail { color: var(--danger); }
+@media (max-width: 900px) { .year-step { margin-left: 0; } .year-out { width: auto; } }
+
+/* the inheritance note under the bar chart's caption */
+.note.inherit { padding-left: 12px; border-left: 3px solid var(--bluebonnet); }
+.note.inherit:empty { display: none; }
+
+/* the American Funds fees checkbox sits in the grid like the other controls */
+.ctl-check .check { display: flex; align-items: center; gap: 8px; margin-top: auto; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ctl-check .check input { width: 18px; height: 18px; accent-color: var(--bluebonnet); margin: 0; }
+.ctl-check .check-link { font-size: 12.5px; }
+.ctl-check > .ctl-label { margin-bottom: 0; }
+
+/* the selected saver's deposits and balance before retirement */
+.saving { margin-top: 6px; }
+.saving[hidden] { display: none; }
+.chart .line-dep { fill: none; stroke: var(--text-secondary); stroke-width: 2; stroke-dasharray: 5 4; }
+
+/* table: failed retirements tinted red, unfinished ones muted */
+tr.row-fail td { background: color-mix(in srgb, var(--danger) 9%, transparent); }
+tr.row-fail td.lasted { color: var(--danger); font-weight: 600; }
+tr.row-running td { color: var(--text-secondary); }
+tr[data-r] { cursor: pointer; }
+tr[data-r]:hover td { background: var(--accent-bg); }
+th[title] { cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+tr.sel td, tr.row-fail.sel td { background: var(--accent-bg); box-shadow: inset 0 1px 0 var(--bluebonnet), inset 0 -1px 0 var(--bluebonnet); }
+
+/* a tile reporting a retirement that ran out: the same red as the table rows */
+.tile.tile-fail { background: color-mix(in srgb, var(--danger) 9%, transparent); border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.tile.tile-fail .value { color: var(--danger); }
+.note.detail-cape { margin-top: 12px; }
+
+/* terms link down to their definitions; the sticky settings bar shouldn't cover the landing spot */
+a.term { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--bluebonnet); text-underline-offset: 3px; }
+a.term:hover { color: var(--bluebonnet); text-decoration-style: solid; }
+.method li[id] { scroll-margin-top: 160px; border-radius: 6px; }
+.method li.flash { background: var(--bluebonnet-soft); box-shadow: 0 0 0 6px var(--bluebonnet-soft); transition: background-color 120ms; }
+
+/* the Dollars switch: bottom right of the sticky settings bar, level with the settings summary */
+.controls { position: sticky; }
+.dollars { position: absolute; right: 18px; bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.dollars button { padding: 3px 10px; font-size: 13px; }
+.settings > summary { padding-right: 200px; }
+.settings[open] > summary { padding-right: 0; }
+@media (max-width: 900px) { .dollars { position: static; margin-top: 8px; } .settings > summary { padding-right: 0; } }
+
+/* links to the narrated explainers, under the intro */
+.watch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+.watch .ctl-label { width: 100%; }
+.watch__item { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-1); color: var(--text-primary); text-decoration: none; transition: background-color 120ms, border-color 120ms; }
+.watch__item:hover { background: var(--bluebonnet-soft); border-color: var(--bluebonnet); }
+.watch__item .icon { width: 22px; height: 22px; fill: var(--bluebonnet); stroke: none; flex: none; }
+.watch__item span { display: grid; }
+.watch__item b { font-size: 14.5px; }
+.watch__item small { font-size: 12.5px; color: var(--text-secondary); }
+
+/* quotes (every page: the book, the mission statement) and the two readings of 8% */
+blockquote { margin: 10px 0 4px; padding: 12px 16px; border-left: 4px solid var(--firewheel); background: var(--surface-sunken); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 15.5px; line-height: 1.55; }
+blockquote p { margin: 0; }
+blockquote b { color: var(--text-primary); }
+blockquote footer { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.book h3 { margin-top: 16px; }
+.readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 6px 0 8px; }
+.reading { display: flex; flex-direction: column; gap: 6px; } /* box: with .def, below */
+.reading h4 { margin: 0; font-size: 15px; }
+.reading p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+.reading button { align-self: flex-start; margin-top: auto; }
+
+/* ---------- shared by the article pages (half-wrong, inflation, sequence, averages, twelve, year-one, share, social) ---------- */
+
+/* chart series, in Bluebonnet's order: bluebonnet, paintbrush, winecup, then firewheel gold. Light uses the
+   tokens as they are. Dark lightens the flowers for text (4.5:1), which is too light for fills, so the charts take
+   the same hues a step down. Gold is firewheel darkened so it reads as a mark on white. All validated per theme.
+   Inflation bars: above the 4% claim in gold, at or below in blue. */
+:root { --series-1: var(--bluebonnet); --series-2: var(--paintbrush); --series-3: var(--winecup); --series-gold: #bc7f00;
+  --infl-low: var(--series-1); --infl-high: var(--series-gold); }
+[data-theme="dark"] { --series-1: #7285dd; --series-2: #dd6c4e; --series-3: #a04c84; --series-gold: #b98a00; }
+
+.back { font-size: 13px; }
+.scroll { overflow-x: auto; }
+/* option rows above a chart */
+.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0; }
+
+/* bulleted notes: sources, fixes, the case for a claim */
+ul.src, ul.fixes, ul.case, .notes ul { padding-left: 20px; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
+:is(ul.src, ul.fixes, ul.case, .notes ul) li { margin: 4px 0; }
+:is(ul.fixes, ul.case, .notes ul) b { color: var(--text-primary); }
+ul.src { margin: 4px 0 0; }
+ul.fixes { margin: 4px 0 10px; }
+ul.case { margin: 8px 0 0; }
+.notes ul { margin: 6px 0 0; max-width: 90ch; }
+
+/* callouts: a colored edge on a tinted box. A verdict takes its status color (--v); the default is bluebonnet on
+   sunken. (div.verdict: the simulator's p#verdict and the landing page's span.verdict pills are other things.) */
+div.verdict, .costs { margin: 14px 0 2px; padding: 10px 14px; border-left: 4px solid var(--v, var(--bluebonnet)); background: var(--v-soft, var(--surface-sunken)); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 14px; color: var(--text-secondary); }
+:is(div.verdict, .costs) b { color: var(--text-primary); }
+.costs { margin: 4px 0 14px; }
+div.verdict p { margin: 0; }
+div.verdict p + p { margin-top: 4px; }
+.verdict__head { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.verdict__icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--v); color: var(--surface-raised); font-size: 12px; font-weight: 700; flex: none; align-self: center; margin-right: 6px; vertical-align: -4px; }
+.verdict__head .verdict__icon { margin-right: 0; }
+.verdict__claim { color: var(--text-secondary); font-size: 13.5px; }
+.verdict--good { --v: var(--success); --v-soft: var(--success-soft); }
+.verdict--mixed { --v: var(--warning); --v-soft: var(--warning-soft); }
+.verdict--bad { --v: var(--danger); --v-soft: var(--danger-soft); }
+
+/* share and social: the save status beside a button */
+.card.bar .status, .post .status { font-size: 13px; color: var(--muted); }
+
+/* expandable "more detail" blocks */
+details.more { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+details.more > summary { cursor: pointer; color: var(--bluebonnet); font-size: 14px; font-weight: 600; width: fit-content; }
+details.more[open] > summary { margin-bottom: 6px; }
+details.more + details.more { margin-top: 4px; border-top: 0; padding-top: 0; }
+
+/* definition cards and the small worked-example tables */
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 12px 0 4px; }
+.def, .math-box, .reading { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+.def h3, .math-box h3 { margin: 0 0 4px; font-size: 15px; color: var(--text-primary); }
+.math-box { margin: 10px 0; max-width: 80ch; font-size: 14px; color: var(--text-secondary); }
+.math-box p { margin: 6px 0 0; }
+.math-box .eq { font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.def h3 small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.def p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+.def p b { color: var(--text-primary); }
+/* small number tables: worked examples, the timing table, twelve's success rates, the inflation years */
+:is(table.ex, table.timing, table.rates, table.years) { width: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+:is(table.ex, table.timing, table.rates, table.years) :is(th, td) { text-align: right; border-bottom: 1px solid var(--border); }
+:is(table.ex, table.rates) :is(th, td):first-child, table.timing th:first-child { text-align: left; }
+:is(table.ex, table.timing, table.rates, table.years) thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+table.ex { margin: 6px 0 8px; background: var(--surface-1); border-radius: 8px; }
+table.ex th, table.ex td { padding: 5px 14px; }
+table.ex tfoot th, table.ex tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
+table.ex tfoot td[colspan] { font-weight: 400; color: var(--muted); text-align: left; font-size: 13px; }
+
+/* Bluebonnet tables: only number columns right-align */
+.bb-table td:not(.bb-num), .bb-table th:not(.bb-num) { text-align: left; }
+
+/* hand-drawn SVG charts (svg.chart; the simulator's charts are div.chart) */
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg.chart text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+svg.chart .grid { stroke: var(--grid); stroke-width: 1; }
+svg.chart .axis { stroke: var(--axis); stroke-width: 1; }
+svg.chart .hit { fill: transparent; }
+/* inflation by year against the book's 4% */
+svg.chart .bar.low { fill: var(--infl-low); }
+svg.chart .bar.high { fill: var(--infl-high); }
+svg.chart .bar.on { stroke: var(--text-primary); stroke-width: 1.5; }
+svg.chart .claim { stroke: var(--infl-high); stroke-width: 2; stroke-dasharray: 6 4; }
+svg.chart text.claim-label { fill: var(--text-primary); font-weight: 600; }
+svg.chart .book { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 4 4; }
+svg.chart text.book-label { fill: var(--text-primary); font-style: italic; }
+/* timing lines: the same returns in a different order */
+svg.chart .tline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+svg.chart text.tlabel { fill: var(--text-primary); font-weight: 600; }
+svg.chart .seq-dot { stroke: var(--surface-1); stroke-width: 2; pointer-events: none; }
+svg.chart .cross { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+svg.chart .leader { stroke: var(--text-secondary); stroke-width: 1; }
+/* rolling averages */
+svg.chart .roll { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linejoin: round; }
+/* rolling-window heatmaps (half-wrong's 12% section, twelve): a group title, a name per row, cells, hit counts */
+svg.chart text.group { fill: var(--text-primary); font-size: 13.5px; font-weight: 700; }
+svg.chart text.series { fill: var(--text-primary); font-size: 12.5px; }
+svg.chart text.series.fund { fill: var(--text-secondary); font-size: 12px; }
+svg.chart text.hits { fill: var(--text-primary); font-weight: 600; }
+svg.chart rect.cell.linked { cursor: pointer; }
+svg.chart rect.cell:hover, svg.chart rect.cell.on { stroke: var(--text-primary); stroke-width: 1.5; }
+svg.chart rect.cell:focus-visible, svg.chart a:focus-visible rect.cell { outline: none; stroke: var(--text-primary); stroke-width: 2.5; }
+
+/* line keys drawn as tiny SVGs, and the tooltip grid that uses them */
+svg.lkey { width: 22px; height: 10px; margin-right: 6px; vertical-align: middle; flex: none; }
+svg.lkey line[stroke-dasharray] { stroke-linecap: round; }
+.tip .t-grid { display: grid; grid-template-columns: auto auto auto; gap: 2px 14px; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.tip .t-grid span:nth-child(3n+2), .tip .t-grid span:nth-child(3n) { text-align: right; }
+.tip .t-grid span:nth-child(-n+3) { font-size: 12px; color: var(--text-secondary); }
+.tip .t-grid svg.lkey { width: 18px; }
+.tip .t-grid span { white-space: nowrap; }
+.tip:has(.t-grid) { max-width: none; }
+
+/* the timing table (good years first vs bad years first) */
+table.timing { margin: 10px 0 6px; background: var(--surface-1); }
+table.timing th, table.timing td { padding: 6px 14px; }
+table.timing thead th[rowspan] { vertical-align: bottom; }
+table.timing th svg.lkey { width: 18px; }
+table.timing th.seq-group { text-align: center; color: var(--text-primary); border-bottom: 0; }
+table.timing tbody th { font-weight: 600; color: var(--text-primary); }
+table.timing tbody th small { display: block; margin-left: 16px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+table.timing td.yr, table.timing th.yr { text-align: left; color: var(--text-secondary); padding-left: 22px; }
+table.timing tfoot th, table.timing tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
+table.timing tfoot th { text-align: left; }
+table.rates { width: 100%; max-width: 760px; }
+table.rates th, table.rates td { padding: 6px 10px; }
+table.rates td small { color: var(--muted); font-size: 12px; margin-left: 4px; }
+table.years { width: 100%; font-size: 13px; margin-top: 8px; }
+table.years th, table.years td { padding: 3px 8px; }
+table.years tbody th { text-align: left; color: var(--text-secondary); font-weight: 600; }
+table.years td.high { color: var(--text-primary); font-weight: 700; }
+
+/* share and social: the option bar and one post (picture, caption, actions) */
+.card.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 12px 18px; }
+.bar .grp { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.card.post { display: flex; flex-direction: column; gap: 10px; }
+.post .stage { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; line-height: 0; }
+.post .stage svg { width: 100%; height: auto; display: block; }
+.post .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.post textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; }
+.post h2 { font-size: 15px; color: var(--text-secondary); font-weight: 600; margin: 0; }
+
+/* share dialog (social/share.js), opened from a chart's Share button */
+.head-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.share-dialog { width: min(54rem, calc(100vw - 24px)); }
+.share-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.share-head .bb-dialog__title { font-size: 18px; line-height: 1.3; }
+.share-opts { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 12px; }
+.share-opts .grp { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.share-dialog .stage { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; line-height: 0; margin: 0 auto; }
+.share-dialog .stage svg { width: 100%; height: auto; display: block; }
+.share-dialog.square .stage { max-width: 440px; }
+.share-cap-label { display: block; margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.share-dialog textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; }
+.share-dialog .bb-dialog__foot { align-items: center; }
+.share-dialog .status { margin-right: auto; font-size: 13px; color: var(--muted); }

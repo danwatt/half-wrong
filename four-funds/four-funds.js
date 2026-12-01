@@ -55,44 +55,69 @@
   ];
   const fill = (r) => `var(${BUCKETS.find((b) => r < b.max || b.max === Infinity).c})`;
 
-  // ---- strip ----
-  const svg = document.getElementById("strip"), tip = document.getElementById("tip");
+  // ---- year grids: one square per fund per year ----
+  const tip = document.getElementById("tip");
   const L = 178, T = 46, CW = 18, CH = 36, GAP = 12, R = 18, B = 6;
-  const x = (i) => L + i * CW;
-  const bi = YEARS.indexOf(BOOK);
-  let ROWS = [], cls = "A", hot = [];
+  let cls = "A", ROWS = [];
 
-  function el(tag, attrs, text) {
-    const n = document.createElementNS(NS, tag);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    if (text != null) n.textContent = text;
-    svg.appendChild(n);
-    return n;
-  }
-  function drawStrip() {
+  // draws rows ({label, sub, r: returns aligned to years, null = no data, fade(i)}) into svg; hover shows every row's year
+  function grid(svg, rows, years, o) {
+    const x = (i) => L + i * CW;
+    const el = (tag, attrs, text) => {
+      const n = document.createElementNS(NS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (text != null) n.textContent = text;
+      svg.appendChild(n);
+      return n;
+    };
     svg.textContent = "";
     const rowY = [];
     let y = T;
-    ROWS.forEach((row) => { if (row.gap) y += GAP; rowY.push(y); y += CH; });
-    const W = L + YEARS.length * CW + R, H = y + B;
+    rows.forEach((row) => { if (row.gap) y += GAP; rowY.push(y); y += CH; });
+    const H = y + B;
+    const W = L + years.length * CW + R;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    YEARS.forEach((yr, i) => { if (yr % 5 === 0) el("text", { x: x(i) + CW / 2, y: T - 8, "text-anchor": "middle" }, yr); });
-    ROWS.forEach((row, j) => {
+    svg.style.maxWidth = W + "px";  // never scale a short grid up past its drawn size
+    svg.style.minWidth = Math.min(760, W) + "px";
+    years.forEach((yr, i) => { if (yr % 5 === 0) el("text", { x: x(i) + CW / 2, y: T - 8, "text-anchor": "middle" }, yr); });
+    rows.forEach((row, j) => {
       el("text", { class: "row-label", x: 0, y: rowY[j] + 15 }, row.label);
       el("text", { class: "row-label sub", x: 0, y: rowY[j] + 30 }, row.sub);
       row.r.forEach((r, i) => {
         const a = { x: x(i), y: rowY[j], width: CW, height: CH - 2, rx: 2, "data-i": i, "data-j": j };
         if (r == null) el("rect", { ...a, class: "cell none", x: x(i) + 0.5, y: rowY[j] + 0.5, width: CW - 1, height: CH - 3 });
-        else el("rect", { ...a, class: "cell" + (cls === "A" && standIn(row.key, YEARS[i]) ? " stand-in" : ""), fill: fill(r) });
+        else el("rect", { ...a, class: "cell" + (row.fade && row.fade(i) ? " stand-in" : ""), fill: fill(r) });
       });
     });
-    el("line", { class: "book", x1: x(bi), x2: x(bi), y1: T - 30, y2: H - 2 });
-    el("text", { x: x(bi) + 5, y: T - 28, "text-anchor": "start", style: "fill: var(--text-primary)" }, "The book, 2003");
-    const first = firstOf(cls);
-    document.getElementById("scale").innerHTML = BUCKETS.map((b) => `<span><i style="background: var(${b.c})"></i>${b.label}</span>`).join("") +
-      (cls === "A" ? `<span><i style="background: var(--chart-div-6); opacity: .45"></i>International before 1994: New Perspective stands in</span>`
-        : `<span><i class="none"></i>Before ${cls} shares had a full year (${first})</span>`);
+    const bi = years.indexOf(BOOK);
+    if (bi >= 0) {
+      el("line", { class: "book", x1: x(bi), x2: x(bi), y1: T - 30, y2: H - 2 });
+      el("text", { x: x(bi) + 5, y: T - 28, "text-anchor": "start", style: "fill: var(--text-primary)" }, "The book, 2003");
+    }
+    let hot = [];
+    const hide = () => { tip.hidden = true; hot.forEach((n) => n.classList.remove("hot")); hot = []; };
+    svg.onpointermove = (ev) => {
+      const c = ev.target.closest(".cell");
+      if (!c) return hide();
+      const i = +c.dataset.i, row = rows[+c.dataset.j];
+      hot.forEach((n) => n.classList.remove("hot"));
+      hot = [...svg.querySelectorAll(`.cell[data-i="${i}"]`)];
+      hot.forEach((n) => { n.classList.add("hot"); svg.appendChild(n); });  // last drawn = on top, so neighbors don't cover the outline
+      const s = row.r[i] != null && o.source ? o.source(row, i) : "";
+      tip.innerHTML = `<b>${years[i]}${o.title ? o.title : ""}</b>` + rows.map((r) =>
+        `<div class="t-row"><span>${r.label}${r.note ? r.note(i) : ""}</span><b>${r.r[i] == null ? "not yet" : pct1(r.r[i])}</b></div>`).join("") +
+        (s ? `<div class="t-row" style="margin-top:4px"><span>${o.srcName ? o.srcName(row) : row.sub} source: ${s}</span></div>` : "");
+      tip.hidden = false;
+      const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+      let tx = ev.clientX + pad, ty = ev.clientY + pad;
+      if (tx + w > innerWidth - 8) tx = ev.clientX - w - pad;
+      if (ty + h > innerHeight - 8) ty = ev.clientY - h - pad;
+      tip.style.left = tx + "px"; tip.style.top = ty + "px";
+    };
+    svg.onpointerleave = hide;
+    hide();
   }
+  const scaleHTML = (extra) => BUCKETS.map((b) => `<span><i style="background: var(${b.c})"></i>${b.label}</span>`).join("") + extra;
 
   const srcLabel = (k, i) => {
     if (cls !== "A" && k !== "SP") return "Yahoo Finance NAV and distributions";
@@ -102,28 +127,15 @@
     if (code.startsWith("CG:")) return "Capital Group fund page";
     return F.sources[code] ? F.sources[code].label : code;
   };
-  function show(ev, i, j) {
-    hot.forEach((n) => n.classList.remove("hot"));
-    hot = [...svg.querySelectorAll(`.cell[data-i="${i}"]`)];
-    hot.forEach((n) => n.classList.add("hot"));
-    const yr = YEARS[i], row = ROWS[j], s = row.r[i] == null ? "" : srcLabel(row.key, i);
-    tip.innerHTML = `<b>${yr}${cls === "A" ? "" : ", " + cls + " shares"}</b>` + ROWS.map((r) =>
-      `<div class="t-row"><span>${r.label}${cls === "A" && standIn(r.key, yr) ? " (New Perspective)" : ""}</span><b>${r.r[i] == null ? "not yet" : pct1(r.r[i])}</b></div>`).join("") +
-      (s ? `<div class="t-row" style="margin-top:4px"><span>${row.sub} source: ${s}</span></div>` : "");
-    tip.hidden = false;
-    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
-    let tx = ev.clientX + pad, ty = ev.clientY + pad;
-    if (tx + w > innerWidth - 8) tx = ev.clientX - w - pad;
-    if (ty + h > innerHeight - 8) ty = ev.clientY - h - pad;
-    tip.style.left = tx + "px"; tip.style.top = ty + "px";
+  function drawStrip() {
+    const rows = ROWS.map((row) => ({ ...row,
+      fade: (i) => cls === "A" && standIn(row.key, YEARS[i]),
+      note: (i) => (cls === "A" && standIn(row.key, YEARS[i]) ? " (New Perspective)" : "") }));
+    grid(document.getElementById("strip"), rows, YEARS, { title: cls === "A" ? "" : ", " + cls + " shares", source: (row, i) => srcLabel(row.key, i) });
+    document.getElementById("scale").innerHTML = scaleHTML(cls === "A"
+      ? `<span><i style="background: var(--chart-div-6); opacity: .45"></i>International before 1994: New Perspective stands in</span>`
+      : `<span><i class="none"></i>Before ${cls} shares had a full year (${firstOf(cls)})</span>`);
   }
-  function hide() { tip.hidden = true; hot.forEach((n) => n.classList.remove("hot")); hot = []; }
-  svg.addEventListener("pointermove", (ev) => {
-    const c = ev.target.closest(".cell");
-    if (!c) return hide();
-    show(ev, +c.dataset.i, +c.dataset.j);
-  });
-  svg.addEventListener("pointerleave", hide);
 
   // ---- rates table ----
   const worst = (a) => { const v = a.filter((r) => r != null), m = Math.min(...v); return [m, YEARS[a.indexOf(m)]]; };
@@ -169,6 +181,45 @@
       `<p class="note">The S&amp;P 500 index fund earned ${rate(sp)} a year over the same years. Returns are at NAV: fund expenses are taken out, sales charges are not, and plan-level fees a 401(k) may add on top are not either.</p>`;
   }
 
+  // ---- TSP: C, S and I Funds and Ramsey Solutions' two mixes ----
+  // Total expense ratios from tsp.gov's fund pages, as of December 31, 2025. Percent a year.
+  const TS = window.TSP, TSP_EXP = { C: 0.035, S: 0.051, I: 0.048 };
+  const TFIRST = Math.max(TS.first.S, TS.first.I), TLAST = Math.min(TS.last, F.last);
+  const TYEARS = Array.from({ length: TLAST - TFIRST + 1 }, (_, i) => TFIRST + i);
+  const tsp = (k, y) => TS.funds[k][y - TS.first[k]];
+  const TNAME = { C: "C Fund", S: "S Fund", I: "I Fund" };
+  const TSUB = { C: "S&P 500", S: "Smaller US companies", I: "International stocks" };
+  const mixTSP = (w) => TYEARS.map((y) => w.C * tsp("C", y) + w.S * tsp("S", y) + w.I * tsp("I", y));
+  const mixExp = (w) => w.C * TSP_EXP.C + w.S * TSP_EXP.S + w.I * TSP_EXP.I;
+  const at = (arr, years, y) => arr[years.indexOf(y)];
+
+  function tspRows() {
+    const fam = mixOf(cls);
+    return [
+      ...["C", "S", "I"].map((k) => ({ key: k, label: TNAME[k], sub: TSUB[k], r: TYEARS.map((y) => tsp(k, y)), exp: TSP_EXP[k] })),
+      ...Object.entries(TS.mixes).map(([n, w], j) => ({ key: n, label: "TSP " + n, sub: j ? "Ramsey’s alternative" : "Ramsey’s recommended mix", r: mixTSP(w), exp: mixExp(w), gap: j === 0, mix: true })),
+      { key: "FAM", label: "Four funds", sub: cls === "A" ? "Class A, 25% each" : cls + ", 25% each", r: TYEARS.map((y) => at(fam, YEARS, y)), exp: avg(EXPENSE[cls]), gap: true },
+    ];
+  }
+  function drawTSP() {
+    const rows = tspRows();
+    grid(document.getElementById("tsp-strip"), rows, TYEARS, { srcName: (row) => row.label, source: (row) => (row.key === "FAM" ? (cls === "A" ? "fund filings and Yahoo Finance" : "Yahoo Finance NAV and distributions") : "tsp.gov monthly and yearly returns") });
+    document.getElementById("tsp-scale").innerHTML = scaleHTML(cls === "R-6" ? `<span><i class="none"></i>Before R-6 shares had a full year (2010)</span>` : "");
+    const SPANS = [[TFIRST, TLAST], [BOOK, TLAST], [2010, TLAST]];
+    const head = `<thead><tr><th scope="col">Fund</th>${SPANS.map(([a, b]) => `<th scope="col">${a === BOOK ? "Since the book" : a + " on"}<small>${a}–${b}</small></th>`).join("")}` +
+      `<th scope="col">$10,000 in ${BOOK}<small>by the end of ${TLAST}</small></th><th scope="col">Yearly expenses</th></tr></thead>`;
+    const body = rows.map((row) => {
+      const part = (a, b) => row.r.slice(TYEARS.indexOf(a), TYEARS.indexOf(b) + 1);
+      const cell = (a, b) => { const p = part(a, b); return p.includes(null) ? "<td>—</td>" : `<td>${rate(cagr(p))}</td>`; };
+      const since = part(BOOK, TLAST);
+      return `<tr${row.mix ? ' class="mix"' : ""}><th scope="row">${row.label}<small>${row.sub}</small></th>` + SPANS.map(([a, b]) => cell(a, b)).join("") +
+        `<td>${since.includes(null) ? "—" : money(grow(since) * 1e4)}</td><td>${row.exp.toFixed(row.exp < 0.1 ? 3 : 2)}%</td></tr>`;
+    }).join("");
+    document.getElementById("tsp-rates").innerHTML = head + `<tbody>${body}</tbody>`;
+    const box = document.getElementById("tsp-strip").parentElement;
+    box.scrollLeft = box.scrollWidth;
+  }
+
   // ---- share-class switch ----
   const seg = document.getElementById("class-seg"), note = document.getElementById("class-note");
   seg.innerHTML = CLASSES.map((c) => `<button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-class="${c}">${c === "A" ? `<span class="long">Class </span>A` : c}</button>`).join("");
@@ -188,9 +239,9 @@
       : `${c}: no sales charge; ${Math.min(...e).toFixed(2)}–${Math.max(...e).toFixed(2)}% a year, ${TWELVE_B1[c] === "none" ? "with no 12b-1 fee" : `${TWELVE_B1[c]} of it a 12b-1 fee`}. First full year ${firstOf(c)}.${c === "R-6" ? ` The class <a href="#lampo">Ramsey Solutions’ own 401(k)</a> holds.` : ""}`;
     document.querySelectorAll("[data-fund-tick]").forEach((n) => { n.textContent = ticker(n.dataset.fundTick, c); });
     drawStrip();
-    hide();
+    drawTSP();
     // on a narrow screen the strip scrolls sideways: R classes only have recent years, so show those
-    const box = svg.parentElement;
+    const box = document.getElementById("strip").parentElement;
     box.scrollLeft = c === "A" ? 0 : box.scrollWidth;
     document.getElementById("rates").innerHTML = c === "A" ? tableA() : tableR();
     document.getElementById("rates-r").innerHTML = c === "A" ? "" : rText();

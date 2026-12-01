@@ -137,6 +137,36 @@
     <p class="note">R shares skip the sales charge and take their cost out every year instead. Over two decades, a yearly cost adds up to more than a one-time one: from 2003 through 2025, $10,000 in the mix did worse in R-1, R-2 and R-3 shares than in Class A even after Class A’s full 5.75% charge. R-4 came out about even with Class A before the charge. R-5 did better, and so has R-6 since its first full year, 2010. R-6, the cheapest class and the one Ramsey Solutions’ own 401(k) plan uses, has no sales charge and no 12b-1 fee. Use the switch above to see each one.</p>
   </section>
 
+  <section class="card" aria-labelledby="h-tsp">
+    <h2 id="h-tsp">In the TSP: 80% C, 10% S, 10% I</h2>
+    <p class="note">Federal employees and service members save in the Thrift Savings Plan. It has no American Funds and no fund labeled growth and income or aggressive growth: its stock choices are three index funds. <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">Ramsey Solutions’ guide to the TSP</a> (updated September 30, 2024) doesn’t use the four types there. It recommends:</p>
+    <blockquote>
+      <p>“80% in the C Fund, which is tied to the performance of the S&amp;P 500” … “10% in the S Fund” … “10% in the I Fund.”</p>
+      <footer>As “the ratio we recommend,” with 60% C, 20% S and 20% I as an alternative. The same guide says to “stay away from the G and F Funds,” the TSP’s bond funds, and recommends against its Lifecycle (L) funds.</footer>
+    </blockquote>
+    <div class="defs">
+      <div class="def">
+        <h3>C Fund <small>since 1988 · 0.035% a year</small></h3>
+        <p>Tracks the S&amp;P 500: 500 large US companies.</p>
+      </div>
+      <div class="def">
+        <h3>S Fund <small>since 2001 · 0.051% a year</small></h3>
+        <p>Tracks the Dow Jones U.S. Completion Total Stock Market Index: the small and medium US companies the S&amp;P 500 leaves out.</p>
+      </div>
+      <div class="def">
+        <h3>I Fund <small>since 2001 · 0.048% a year</small></h3>
+        <p>Tracks the MSCI ACWI IMI ex USA ex China ex Hong Kong Index: companies in developed and emerging markets outside the US. Earlier years tracked MSCI EAFE, developed markets only.</p>
+      </div>
+    </div>
+    <p class="note">Every year from 2002, the S and I Funds’ first full year. The last row is the four American Funds in the class chosen above.</p>
+    <div class="scroll"><svg class="strip" id="tsp-strip" role="img" aria-label="Yearly returns of the TSP C, S and I Funds, Ramsey Solutions' two TSP mixes and the four American Funds, 2002 to 2025"></svg></div>
+    <div class="scale" id="tsp-scale"></div>
+    <div class="scroll"><table class="rates" id="tsp-rates"></table></div>
+    <p class="note">Since the book, the recommended 80/10/10 compounded 11.1% a year: about the same as the four funds in Class A before the sales charge (11.2%), and ahead of them in R-2 shares (10.3%). The 60/20/20 alternative earned 10.8%, held back by the I Fund’s 8.0%. The C Fund alone earned 11.4%. From 2010 on, 80/10/10 earned 13.3% against 12.4% for the four funds in R-6, the class Ramsey Solutions’ own 401(k) uses.</p>
+    <p class="note">The mixes and the four funds rode the same market: their yearly returns from 2002 to 2025 correlate at 0.98, and in 2008 all three fell 37% to 38%. The difference is cost. The TSP’s stock funds charge 0.035% to 0.051% a year, about $4 on $10,000 for either mix, against $64 for the four funds in Class A and $34 in R-6, with no sales charge.</p>
+    <p class="note">TSP returns are as the TSP publishes them, after the funds’ expenses. The mixes here are reset to their percentages every January.</p>
+  </section>
+
   <section class="card" aria-labelledby="h-where">
     <h2 id="h-where">Where it comes up</h2>
     <ul class="src">
@@ -153,6 +183,7 @@
       <li>The S&amp;P 500 index fund is Vanguard 500 Index (VFINX), from the same script.</li>
       <li>R share returns, from each class’s first full year to 2025: Yahoo Finance daily NAVs and distributions, reinvested, built by <a href="build-r-shares.py">build-r-shares.py</a>. Five one-off distributions that only one class showed (Growth Fund R-6 in January–April 2019, New Perspective R-6 in March 2019) are left out as data errors; the script lists them.</li>
       <li>Ramsey Solutions’ 401(k): <a href="https://efast2-filings-public.s3.amazonaws.com/prd/2026/10/13/20261013135946NAL0003985697001.pdf#page=35">Form 5500 for The Lampo Group, LLC 401(k) Plan</a> (EIN 62-1593846, plan 001), plan year 2025, filed October 13, 2026 through the Department of Labor’s EFAST2 system. Fund holdings from the attached Schedule H, line 4i schedule of assets held at the end of the year (page 13 of the audit report); participant count from line 6g(2).</li>
+      <li>TSP returns, 1988–2025: the TSP’s own monthly and yearly returns, the <a href="https://www.tsp.gov/data/getMonthlyReturnsSummary.csv?Lfunds=1&amp;InvFunds=1&amp;IndexFunds=1&amp;Lifetime=1&amp;Inception=1&amp;Trailing=1">file behind tsp.gov’s rates-of-return page</a>, built by <a href="build-tsp.py">build-tsp.py</a>, which checks each year against its months. Expense ratios and indexes from the <a href="https://www.tsp.gov/c-fund/">C</a>, <a href="https://www.tsp.gov/s-fund/">S</a> and <a href="https://www.tsp.gov/i-fund/">I Fund</a> pages, as of December 31, 2025. Ramsey Solutions’ TSP mixes: <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">its guide to the Thrift Savings Plan</a>.</li>
       <li>Sales charges: <a href="https://www.capitalgroup.com/advisor/investments/share-class-information/share-class-pricing.html">Capital Group share-class pricing</a>. Ramsey Solutions on fees: <a href="https://www.daveramsey.com/blog/why-dave-prefers-up-front-fees">why Dave prefers up-front fees</a>, <a href="https://www.ramseysolutions.com/retirement/do-not-be-confused-by-mutual-fund-fees">mutual fund fees</a>, <a href="https://www.ramseysolutions.com/retirement/us/ga">SmartVestor</a>.</li>
     </ul>
   </section>
@@ -161,7 +192,8 @@
 
 <script src="../explainer-4/funds.js"></script>
 <script src="r-shares.js?v=1"></script>
-<script src="four-funds.js?v=7"></script>
+<script src="tsp.js?v=1"></script>
+<script src="four-funds.js?v=11"></script>
 <script>
 (() => {
   const root = document.documentElement, btn = document.getElementById("theme");

@@ -4,7 +4,7 @@
   const { list, render } = window.CARDS;
   const state = { square: false, theme: "light" };
   const $ = (s) => document.querySelector(s);
-  const LINK = new URL("../", location.href).href;
+  const LINK = new URL("../half-wrong/", location.href).href;
 
   // page theme, shared with the other pages through the same saved setting
   (function () {

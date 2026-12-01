@@ -1,0 +1,97 @@
+{
+  "voice": "Heart",
+  "scenes": [
+    {
+      "id": "four-funds",
+      "title": "Ramsey's four funds",
+      "lines": [
+        "Ramsey Solutions recommends spreading your investments across four kinds of mutual funds: growth and income, growth, international, and aggressive growth.",
+        "Say that after years of saving, you retire with a million dollars, a quarter of it in each, here in four American Funds that fit those labels."
+      ]
+    },
+    {
+      "id": "percent",
+      "title": "The book's way: 8% of what's left",
+      "lines": [
+        "Here's the plan as the book lays it out: take eight percent of whatever is there each January. The money can't run out, but the paycheck rises and falls with the market.",
+        "Say you retired in January 2000. The first check was eighty thousand. By 2003 it was forty-six thousand, and after 2008 it never again topped forty-five.",
+        "In its leanest year it paid thirty thousand dollars."
+      ]
+    },
+    {
+      "id": "claims",
+      "title": "Checking Ramsey's numbers",
+      "lines": [
+        "That quote rests on three numbers. Here's each one for every retirement in the four funds since 1977.",
+        "First, a twelve percent return. Across all forty-nine years, the four funds did average almost thirteen. But the typical thirty-year retirement got about eleven and a half, and only seven of the twenty reached twelve.",
+        "Second, inflation of four percent. That one mostly held up: inflation ran about three and a half percent since 1977, and only the two earliest retirements saw more than four.",
+        "Third, a nest egg growing four percent a year. Taking eight percent of what's left, the typical one grew under three percent, and only those same two, from 1977 and 1978, grew four, while prices rose faster still. The typical one barely kept pace, and retirees from 1997 to 2008 fell behind."
+      ]
+    },
+    {
+      "id": "leanest",
+      "title": "Every retiree's range of checks",
+      "lines": [
+        "Here's every retirement's range of checks so far, taking eight percent of what's left: the biggest year at the top, the leanest at the bottom, and the median year marked in between.",
+        "Among the twenty finished retirements, the typical leanest year paid about sixty-four thousand dollars. The worst, retiring in 1996, got by one year on forty-nine thousand.",
+        "Those who retired around 2000 have already had years between thirty and thirty-seven thousand, and their median year paid only forty to fifty."
+      ]
+    },
+    {
+      "id": "retire-2000",
+      "title": "Another way: never take a pay cut",
+      "lines": [
+        "Ramsey suggests a cost-of-living raise every year is possible. So try it the other way: take eighty thousand the first year, then raise it with inflation and never take a cut. Back to the 2000 retiree.",
+        "The dot-com crash came first. Then in 2008 all four funds lost between thirty-five and thirty-nine percent.",
+        "The money ran out in 2013, thirteen years in. An S&P 500 index fund on its own would have run out four years sooner."
+      ]
+    },
+    {
+      "id": "every",
+      "title": "Every retirement since 1977",
+      "lines": [
+        "Here's every retirement that started from 1977 on, each taking eighty thousand of today's dollars a year.",
+        "All twenty that have had a full thirty years made it, and seventeen of them ended with more than the million they started with.",
+        "But ten of the twelve that started from 1997 to 2008 have already run out, most within twenty years."
+      ]
+    },
+    {
+      "id": "book-years",
+      "title": "Retiring around the book: 2002 to 2005",
+      "lines": [
+        "Look closer at the four retirements around the book's release, from 2002 to 2005.",
+        "Retiring in 2003, the first year gained thirty-one percent, and by 2007 the million had grown to almost one point four. Even after 2008, it still has seven hundred thousand left.",
+        "Retiring one year earlier, in 2002, the first year lost seventeen percent. The money never got back to a million, and it ran out in 2019.",
+        "The 2004 and 2005 retirees went into 2008 with much smaller cushions, and both ran out in 2023."
+      ]
+    },
+    {
+      "id": "in-2003",
+      "title": "Where things stood in 2003",
+      "lines": [
+        "Now go back to when the book was written. Say its numbers stop at the start of 2003: twenty-six retirements had begun since 1977, each taking eighty thousand a year, and not one had run out.",
+        "Nineteen still had more than the million they started with, seven of them more than two million.",
+        "But the five that started from 1998 to 2002 were already down to between about five hundred fifty and eight hundred thousand. All five later ran out."
+      ]
+    },
+    {
+      "id": "horizon",
+      "title": "Thirty years or twenty?",
+      "lines": [
+        "So far, every retirement has had to last thirty years. What if it only had to last twenty, close to the average life expectancy at sixty-five?",
+        "At thirty years, all twenty finished retirements lasted. But ten others ran out before reaching thirty, and nineteen are too recent to tell.",
+        "At twenty years, thirty have finished, and only twenty-three of them lasted. Nearly the same retirements run out either way; twenty years just finishes more of them.",
+        "Taking eight percent of what's left, the money never runs out, but the worst leanest year falls from forty-nine thousand to thirty-four. And at forty thousand a year, every finished retirement lasted at both lengths."
+      ]
+    },
+    {
+      "id": "takeaway",
+      "title": "What the four funds show",
+      "lines": [
+        "Taking eight percent of what's left, as the book lays out, the money never ran out, but many years paid far less than the eighty thousand planned.",
+        "Taking eighty thousand with a raise every year lasted for every retirement that has had thirty years, and ran out for many that started near the 2000 peak.",
+        "At eight percent, the order of the years decides, over thirty years or twenty."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spending $80,000 a year from $1 million</title>
+  <meta name="description" content="A narrated motion explainer: Ramsey Solutions' 8% withdrawal rule on a $1 million nest egg, run through every retirement since 1945, and how the order of returns decides whether the money lasts.">
+  <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="../explainer.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="text-label" style="color: var(--bluebonnet)">Retirement explainer · Spending</span>
+      <h1>Spending $80,000 a year from $1 million</h1>
+      <p id="sub">Ramsey Solutions' 8% withdrawal rule, run through every retirement since 1945. You choose plain or inflation-adjusted dollars. About 5½ minutes.</p>
+      <a class="back-sim" href="../simulator/">Try any year yourself in the 8% or 4% simulator <span aria-hidden="true">→</span></a>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="../wip.js?v=2"></script>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Animated explainer. The caption below follows the narration."></canvas>
+    <div class="hover" id="hover" hidden></div>
+    <button class="start" id="start" type="button">
+      <span class="start__inner">
+        <span class="start__disc"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+        <span class="start__label">Play explainer</span>
+        <span class="start__hint" id="startHint">Sound on. Space pauses, arrow keys skip.</span>
+      </span>
+    </button>
+    <div class="choice end" id="end" hidden>
+      <div class="choice__inner">
+        <span class="choice__q">Now see it the other way?</span>
+        <div class="choice__row">
+          <button class="choice__btn" type="button" id="endOther"><b></b><span></span></button>
+          <a class="choice__btn choice__btn--link" href="../simulator/"><b>Try the simulator</b><span>Any start year, withdrawal rate, fees, or way of counting dollars</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="choice" id="choice" hidden>
+      <div class="choice__inner">
+        <span class="choice__q">How should we count the dollars?</span>
+        <div class="choice__row">
+          <button class="choice__btn choice__btn--fire" type="button" data-pick="nominal"><b>Plain dollars</b><span>The same $80,000 check every year, balances as the statement showed them</span></button>
+          <button class="choice__btn" type="button" data-pick="real"><b>Today's dollars</b><span>$80,000 of buying power every year, raised with inflation; balances at November 2026 prices</span></button>
+        </div>
+        <span class="choice__timer" id="choiceTimer" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="caption" id="caption">&nbsp;</p>
+
+  <div class="controls">
+    <button class="bb-btn bb-btn--primary" id="play" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 5v14l12-7z"/></svg><span id="playLabel">Play</span>
+    </button>
+    <div class="grow">
+      <div class="scrub">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Position">
+        <div class="scrub-tip" id="scrubTip" hidden></div>
+      </div>
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+    <div class="tracks" role="group" aria-label="Count in">
+      <span class="tracks__label">Dollars</span>
+      <button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" data-track="nominal" aria-pressed="false">Plain</button>
+      <button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" data-track="real" aria-pressed="true">Today's</button>
+    </div>
+    <button class="bb-btn bb-btn--quiet bb-btn--sm" id="mute" type="button" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" id="waves"/></svg><span id="muteLabel">Mute</span>
+    </button>
+    <button class="bb-btn bb-btn--quiet bb-btn--sm" id="cc" type="button" aria-pressed="true">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/></svg><span>Captions</span>
+    </button>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What the animation computes</h2>
+      <p>Each retiree starts with $1,000,000 in the S&amp;P 500 (dividends reinvested, no fees or taxes) on January 1 and withdraws 8% of that starting amount at the end of every year for 30 years. Returns are calendar-year total returns: Shiller's data before 1928, Damodaran's from 1928. Retirements start every year from 1945 to 2025; the 52 that began by 1996 have a full 30 years of history, and later ones are shown as far as the data goes.</p>
+      <p>After the second chapter you choose how to count. <b>Plain dollars</b>: the same $80,000 check every year, never raised, with balances as the statement showed them. <b>Today's dollars</b>: $80,000 of buying power every year (the check rises with inflation), with balances shown at November 2026 prices, the latest month of Shiller's price data.</p>
+    </div>
+    <div>
+      <h2>Caveats</h2>
+      <ul>
+        <li>A historical simulation, not a forecast or financial advice.</li>
+        <li>Ramsey's world (chapter 2) uses their own numbers: 12% returns, 4% inflation, an $80,000 first withdrawal raised 4% a year.</li>
+        <li>Ramsey's site quotes the 8% framework in terms of growth stock mutual funds averaging 10–12%; this page uses the S&amp;P 500 itself, with no fund fees.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>More</h2>
+      <p>Explainer 1 covers <a href="../explainer-1/">the 8% and 4% rules in more depth</a>, explainer 2 covers <a href="../explainer-2/">saving up to retirement</a>, and the <a href="../simulator/">simulator</a> runs any plan through the same history. The voice is Kokoro (Heart) rendered by a local Voicebox server; edit <code>narration.json</code> and run <code>python3 build_voice.py</code>.</p>
+    </div>
+  </section>
+</div>
+
+<script src="../data.js"></script>
+<script src="narration.js?v=3"></script>
+<script src="../kit/explainer-kit.js?v=6"></script>
+<script src="app.js?v=18"></script>
+</body>
+</html>

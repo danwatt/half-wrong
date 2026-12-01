@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The data · Checking the 8% rule</title>
+<link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
+<link rel="stylesheet" href="../style.css?v=24">
+<script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+  .dt-toc { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .dt-box { max-height: 560px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; }
+  .dt-box table { font-size: 13px; }
+  .dt-box th { z-index: 1; white-space: normal; vertical-align: bottom; }
+  .dt-box td, .dt-box tbody th { padding: 3px 8px; }
+  .dt-box th small { display: block; font-weight: 400; color: var(--muted); }
+  .dt-box tbody th { position: static; text-align: left; color: var(--text-primary); background: none; }
+  .dt-box td.stand { font-style: italic; color: var(--text-secondary); }
+  .dt-box td.calc { color: var(--text-secondary); }
+  a.src { font-size: 10.5px; vertical-align: super; margin-left: 3px; text-decoration: none; font-weight: 600; }
+  ol.keys { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 13.5px; color: var(--text-secondary); columns: 2 340px; column-gap: 28px; }
+  ol.keys li { break-inside: avoid; }
+  ol.keys li { margin: 4px 0; padding-left: 26px; text-indent: -26px; }
+  ol.keys li b { display: inline-block; width: 22px; text-indent: 0; color: var(--text-primary); }
+  table.plain { width: auto; margin-top: 8px; }
+  table.plain td, table.plain th { white-space: normal; vertical-align: top; }
+  table.plain td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table.plain td:nth-child(2), table.plain th:nth-child(2) { text-align: left; }
+  table.plain td:last-child, table.plain th:last-child { text-align: left; }
+  .dl { font-size: 14px; color: var(--text-secondary); margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main class="viz-root">
+  <header class="intro">
+    <div>
+      <p class="kicker"><a class="back" href="../">← Checking the 8% rule</a> · The data</p>
+      <h1>Every number these pages start from</h1>
+      <p class="lede">Each yearly return, inflation rate and valuation the pages compute with, and where it came from. The letter or name beside a number links to its source.</p>
+      <ul class="dt-toc">
+        <li><a href="#h-funds">Fund returns, 1977–2025</a></li>
+        <li><a href="#h-market">S&amp;P 500, bonds and inflation, 1872–2025</a></li>
+        <li><a href="#h-life">Fund lifetime figures</a></li>
+        <li><a href="#h-book">The book's numbers</a></li>
+        <li><a href="#h-costs">Fund costs</a></li>
+        <li><a href="#h-checks">Checked against, not published</a></li>
+        <li><a href="#h-rebuild">Rebuilding the data</a></li>
+      </ul>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="../wip.js?v=2"></script>
+
+  <section class="card" aria-labelledby="h-funds">
+    <h2 id="h-funds">Fund returns, 1977–2025</h2>
+    <p class="note">Calendar-year total returns at net asset value for Ramsey's four American Funds (Class A) and Vanguard's S&amp;P 500 index fund: each fund's yearly costs already taken out, no sales charge, every dividend and capital gain reinvested. The blend is the four averaged, 25% each, rebalanced every January; it's worked out here, not published anywhere. <i>Italic</i> Capital World Growth and Income years are New Perspective's returns standing in, because the fund began in 1993.</p>
+    <p class="note">Through the mid-1990s the figures are the funds' own published results. Yahoo Finance's price history misses most capital-gain payouts before then and would understate those years by 1 to 13 points, so it's used only from 1995–98 on, where it matches the published figures and Capital Group's 1- to 20-year returns to within 0.01%.</p>
+    <ol class="keys" id="fund-keys"></ol>
+    <div class="dt-box"><table id="fund-table"></table></div>
+    <p class="dl">The file the pages load: <a href="../explainer-4/funds.js">funds.js</a>, built by <a href="../explainer-4/build-funds.py">build-funds.py</a>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-market">
+    <h2 id="h-market">S&amp;P 500, bonds and inflation, 1872–2025</h2>
+    <p class="note">The S&amp;P 500 index with dividends reinvested and no costs, 10-year US Treasury bond total return, and inflation (consumer prices), one row per calendar year. From 1928, <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran's historical returns</a> (NYU Stern). Before 1928, <a href="https://shillerdata.com/">Robert Shiller's data</a> (Yale), monthly figures turned into December-to-December years; it uses monthly average prices, so those early years are a little smoother. CAPE (the price-to-earnings ratio on 10 years of earnings) and the consumer price level each January are Shiller's for every year.</p>
+    <div class="dt-box"><table id="market-table"></table></div>
+    <p class="dl">The file the pages load: <a href="../data.js">data.js</a>, built by <a href="../build-data.py">build-data.py</a> from <a href="https://pages.stern.nyu.edu/~adamodar/pc/datasets/histretSP.xls">histretSP.xls</a> and Shiller's <a href="https://shillerdata.com/">ie_data.xls</a>. Latest CAPE: <span id="cape-now"></span>.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-life">
+    <h2 id="h-life">Fund lifetime figures</h2>
+    <p class="note">The <a href="../twelve/#h-life">lifetime returns</a> on "Did stocks make 12%?" start from one figure each fund published, then move a year at a time with the yearly returns above.</p>
+    <div class="scroll"><table class="plain">
+      <thead><tr><th>Fund</th><th>Published figure</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>AIVSX</td><td>$10,000 invested Jan 1, 1934 became $45,258,581 by Dec 31, 2001, after the 5.75% sales charge</td><td><a href="https://www.sec.gov/Archives/edgar/data/51931/0000051931-02-000003.txt">ICA annual report for 2001</a></td></tr>
+        <tr><td>AGTHX</td><td>18.47% a year from Dec 1, 1973 to Dec 31, 1999, at net asset value</td><td><a href="https://www.sec.gov/Archives/edgar/data/44201/0000044201-00-000010.txt">Growth Fund of America prospectus, Oct 2000</a></td></tr>
+        <tr><td>CWGIX</td><td>16.29% a year from Mar 26, 1993 to Dec 31, 2000, at net asset value</td><td><a href="https://www.sec.gov/Archives/edgar/data/894005/0000894005-01-000005.txt">Capital World Growth and Income prospectus, Mar 2001</a></td></tr>
+        <tr><td>ANWPX</td><td>16.10% a year from Mar 13, 1973 to Dec 31, 1999, at net asset value</td><td><a href="https://www.sec.gov/Archives/edgar/data/71516/0000823620-00-000035.txt">New Perspective prospectus, Nov 2000</a></td></tr>
+        <tr><td>VFINX</td><td>$10,000 at the end of 1976 became $234,257 by Dec 31, 2001</td><td><a href="https://www.sec.gov/Archives/edgar/data/36405/0000932471-02-000460.txt">Vanguard 500 Index annual report for 2001</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-book">
+    <h2 id="h-book">The book's numbers</h2>
+    <p class="note">From Dave Ramsey, <cite>The Total Money Makeover</cite> (Thomas Nelson, first published September 2003), chapter 9. The pages test these as written.</p>
+    <div class="scroll"><table class="plain">
+      <thead><tr><th>Number</th><th>What the book says</th><th>Where it's tested</th></tr></thead>
+      <tbody>
+        <tr><td>12%</td><td>What you make on your money on average</td><td><a href="../twelve/">Did stocks make 12%?</a>, <a href="../averages/">Simple average vs compound growth</a></td></tr>
+        <tr><td>4%</td><td>What inflation takes each year</td><td><a href="../inflation/">Do prices rise 4% a year?</a></td></tr>
+        <tr><td>8%</td><td>What you can live on each year from your nest egg, with a cost-of-living raise every year</td><td><a href="../half-wrong/">What if I'm half wrong?</a>, <a href="../simulator/">8% or 4%? simulator</a></td></tr>
+        <tr><td>$40,000 from $500,000</td><td>Living with dignity on $40,000 takes a nest egg of only $500,000</td><td><a href="../half-wrong/">What if I'm half wrong?</a></td></tr>
+        <tr><td>$625 a month</td><td>Joe and Suzy's Roth IRA deposits, age 30 to 70, with no match</td><td><a href="../half-wrong/#h-saving">What if I'm half wrong?</a>, <a href="../saver-rate/">Funds' rate vs saver's rate</a></td></tr>
+        <tr><td>$7,588,545</td><td>What those deposits become, tax-free; "What if I'm half wrong?" ($4 million) and "six times wrong" ($1.26 million)</td><td><a href="../half-wrong/#h-saving">What if I'm half wrong?</a></td></tr>
+        <tr><td>Four fund types</td><td>Growth and income, growth, international and aggressive growth, 25% each. The book names no funds; these pages use the American Funds Class A shares that fit: AIVSX, AGTHX, CWGIX and ANWPX.</td><td>Every page with fund returns</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-costs">
+    <h2 id="h-costs">Fund costs</h2>
+    <ul class="src">
+      <li><b>Yearly expenses</b> are already inside every fund return above, because each fund pays them out of its own assets: 0.55% to 0.83% a year for the four American Funds' Class A shares and 0.14% to 0.18% for VFINX, per their prospectuses and annual reports from 1998 to 2025. The <a href="../simulator/">simulator</a>'s "Ramsey w/ fees" preset uses The Growth Fund of America's 0.58%.</li>
+      <li><b>Sales charge:</b> Class A shares charge up to 5.75% on each purchase, less for larger ones and nothing from $1 million, per Capital Group's schedule. It is not in the returns above; the simulator and the lifetime hovers add it where they say so. Each fund's current figures: <span id="cg-links"></span>.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-checks">
+    <h2 id="h-checks">Checked against, not published</h2>
+    <p class="note">These were used only to check the numbers above. Their terms allow personal use, so none of their figures appear on these pages.</p>
+    <ul class="src">
+      <li><b>Morningstar</b> annual return tables and three Hypothetical Portfolio Illustrations for AGTHX. From 1981, the fund returns above agree with Morningstar's within 0.01 point for New Perspective and VFINX, and Growth Fund's 1981–85 differ by 0.03 to 0.38 points. Growth Fund's and New Perspective's 1977–80 are within 0.16 point of it.</li>
+      <li><b>Portfolio Visualizer</b> backtests of the four funds, 1985–2025, which most likely use the same Morningstar data.</li>
+      <li><b>Ramsey Solutions' AI answers</b> pasted during the research (a 7.69% "real return" suggestion and a monthly-budget reading of 8%). Not independently sourced, and not used for any number.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-rebuild">
+    <h2 id="h-rebuild">Rebuilding the data</h2>
+    <ul class="src">
+      <li><a href="../build-data.py">build-data.py</a> downloads Damodaran's and Shiller's spreadsheets and writes <a href="../data.js">data.js</a>. Needs Python with pandas.</li>
+      <li><a href="../explainer-4/build-funds.py">build-funds.py</a> holds every published fund figure with its filing, fetches Yahoo Finance prices and distributions for the later years, and writes <a href="../explainer-4/funds.js">funds.js</a>. It prints its checks against the published figures and Capital Group's trailing returns. Standard library only.</li>
+      <li>Both run without an LLM. For a new year, rerun them after Damodaran's January update and Capital Group's year-end figures.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="../data.js"></script>
+<script src="../explainer-4/funds.js?v=7"></script>
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("theme");
+  const sync = () => { const dark = root.dataset.theme === "dark"; btn.querySelector("span").textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+  btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("retire-theme", root.dataset.theme); } catch (e) {} sync(); });
+  sync();
+})();
+
+(() => {
+  const F = window.FUNDS, H = window.HIST;
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const pct = (v, d = 2) => v == null ? "–" : (v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d) + "%";
+  const ext = (href, text, title) => `<a href="${esc(href)}"${title ? ` title="${esc(title)}"` : ""} target="_blank" rel="noopener">${text}</a>`;
+
+  // ---- fund returns: each value carries a letter linking to the document it came from
+  const FOUR = ["AIVSX", "AGTHX", "CWGIX", "ANWPX"];
+  const COLS = [["AIVSX", "Investment Company of America"], ["AGTHX", "Growth Fund of America"], ["CWGIX", "Capital World Growth and Income"], ["ANWPX", "New Perspective"]];
+  const ret = (t, i) => t === "VFINX" ? F.compare.SP[i] : F.returns[t][i];
+  const letter = {}, order = [];
+  for (let i = 0; i <= F.last - F.first; i++) for (const t of [...FOUR, "VFINX"]) {
+    const s = F.yearSource[t][i];
+    if (s && !(s in letter)) { letter[s] = String.fromCharCode(97 + order.length); order.push(s); }
+  }
+  const src = id => `<a class="src" href="${esc(F.sources[id].url)}" title="${esc(F.sources[id].label)}" target="_blank" rel="noopener">${letter[id]}</a>`;
+  document.getElementById("fund-keys").innerHTML = order.map(id => `<li><b>${letter[id]}</b>${ext(F.sources[id].url, esc(F.sources[id].label))}</li>`).join("");
+  const stand = F.standIn.CWGIX.years;
+  let rows = "";
+  for (let y = F.first; y <= F.last; y++) {
+    const i = y - F.first;
+    const cell = t => {
+      const st = t === "CWGIX" && stand.includes(y);
+      const id = F.yearSource[t][i];  // ICA's 1995 report prints one decimal; show what the source shows
+      return `<td${st ? ' class="stand" title="New Perspective stands in"' : ""}>${pct(ret(t, i), id === "AR95" ? 1 : 2)}${src(id)}</td>`;
+    };
+    const blend = FOUR.reduce((s, t) => s + F.returns[t][i], 0) / 4;
+    rows += `<tr><th scope="row">${y}</th>${FOUR.map(cell).join("")}<td class="calc">${pct(blend)}</td>${cell("VFINX")}</tr>`;
+  }
+  document.getElementById("fund-table").innerHTML =
+    `<thead><tr><th scope="col">Year</th>${COLS.map(([t, n]) => `<th scope="col">${t}<small>${n}</small></th>`).join("")}` +
+    `<th scope="col">Blend<small>25% each</small></th><th scope="col">VFINX<small>Vanguard 500 Index</small></th></tr></thead><tbody>${rows}</tbody>`;
+
+  // ---- market history: one source per row, except CAPE and January CPI, which are always Shiller's
+  const DAM = "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html", SHI = "https://shillerdata.com/";
+  let mrows = "";
+  for (let y = H.last; y >= H.first; y--) {
+    const i = y - H.first, dam = y >= H.damodaranFirst;
+    mrows += `<tr><th scope="row">${y}</th><td>${pct(H.stocks[i])}</td><td>${pct(H.bonds[i])}</td><td>${pct(H.infl[i])}</td>` +
+      `<td>${H.cape[i] == null ? "–" : H.cape[i].toFixed(1)}</td><td>${H.cpiJan[i] == null ? "–" : H.cpiJan[i].toFixed(2)}</td>` +
+      `<td>${dam ? ext(DAM, "Damodaran") : ext(SHI, "Shiller")}</td></tr>`;
+  }
+  document.getElementById("market-table").innerHTML =
+    `<thead><tr><th scope="col">Year</th><th scope="col">S&amp;P 500<small>with dividends</small></th><th scope="col">10-year Treasury<small>total return</small></th>` +
+    `<th scope="col">Inflation<small>consumer prices</small></th><th scope="col">CAPE<small>January, ${ext(SHI, "Shiller")}</small></th>` +
+    `<th scope="col">CPI level<small>January, ${ext(SHI, "Shiller")}</small></th><th scope="col">Returns and inflation from</th></tr></thead><tbody>${mrows}</tbody>`;
+  const n = H.capeNow, MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  document.getElementById("cape-now").textContent = `${n.cape} (${MON[n.month - 1]} ${n.year})`;
+
+  document.getElementById("cg-links").innerHTML = Object.entries(F.capitalGroup).map(([t, u]) => ext(u, t)).join(", ") +
+    ", " + ext("https://investor.vanguard.com/investment-products/mutual-funds/profile/vfinx", "VFINX");
+})();
+</script>
+</body>
+</html>

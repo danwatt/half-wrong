@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Charts to share · Checking the 8% rule</title>
+<title>Charts to share · What if I’m half wrong?</title>
 <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
 <link rel="stylesheet" href="../style.css?v=25">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
@@ -23,7 +23,7 @@
     <div>
     <p class="kicker"><i>The Total Money Makeover</i>, checked against history</p>
     <h1>Charts to share</h1>
-    <p class="lede">Eight pictures sized for a post, each with a caption, from <a href="../inflation/">Do prices rise 4% a year?</a>, <a href="../averages/">Simple average vs compound growth</a> and <a href="../year-one/">The first two years, check by check</a>. The last one stacks three of them into one tall picture. Every number is computed on this page from the same data and rules as those pages.</p>
+    <p class="lede"><span id="count">Sixteen</span> pictures from <a href="../half-wrong/">What if I’m half wrong?</a>, sized for a post, each with a caption. The last one stacks four of them into one tall picture. Every number is computed on this page from the same data and rules as that page.</p>
     </div>
     <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
@@ -54,14 +54,16 @@
     <h2 id="h-src">Where the numbers come from</h2>
     <ul class="src">
       <li>S&amp;P 500 total returns and US inflation (December to December CPI-U): Robert Shiller’s data to 1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>.</li>
-      <li>Book figures: Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9: $500,000, 12% a year, 4% inflation, 8% to spend.</li>
-      <li>Rules, as on <a href="../year-one/">the first two years</a>: monthly checks come out at the start of each month, and each year’s return and inflation are spread evenly over its months. The budget rises 4% each January. “Keeping up” means the balance grows as fast as prices. No taxes or fees.</li>
+      <li>Ramsey’s four American Funds (AIVSX, AGTHX, CWGIX, ANWPX, 25% each) and Vanguard’s VFINX: calendar-year returns after yearly costs, before sales charges, from fund filings, Capital Group and Yahoo Finance. Capital World Growth and Income began in 1993; New Perspective stands in before then.</li>
+      <li>Book figures: Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9 and the saving passage quoted on the <a href="../half-wrong/">half-wrong page</a>.</li>
+      <li>Rules: money is paid out or put in at the start of each month, and each year’s return is spread evenly over its months. Retirement checks rise each January by the past year’s actual inflation. A retirement “keeps up” if the balance at the end still buys what $500,000 did at the start. No taxes or sales charges.</li>
     </ul>
     <p class="note">Pictures save at twice their size. The first export fetches the page fonts to embed them in the picture.</p>
   </section>
 </main>
 
 <script src="../data.js?v=1"></script>
+<script src="../explainer-4/funds.js?v=7"></script>
 <script src="models.js?v=8"></script>
 <script src="cards.js?v=32"></script>
 <script src="share.js?v=1"></script>

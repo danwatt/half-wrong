@@ -1,0 +1,112 @@
+/* The narrated explainers (explainer-1 … explainer-4): the player, its controls and the notes under it.
+   Loaded after Bluebonnet; each explainer keeps only its own extras inline. */
+body { min-height: 100vh; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-12); }
+.back-sim { display: inline-block; margin-top: var(--space-2); font-size: 15px; font-weight: 600; color: var(--bluebonnet); text-decoration: none; }
+.back-sim:hover { text-decoration: underline; }
+header { display: flex; gap: var(--space-4); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+header h1 { margin: 0 0 var(--space-1); }
+header p { margin: 0; color: var(--ink-muted); }
+.icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+.bb-btn .icon { margin-right: 6px; }
+
+/* the picture */
+.stage {
+  position: relative; margin-top: var(--space-6); width: 100%; aspect-ratio: 16 / 9;
+  background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden;
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.start {
+  position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer;
+  color: var(--ink); font: inherit;
+}
+.start[hidden] { display: none; }
+.start__inner { display: grid; justify-items: center; gap: var(--space-3); }
+.start__disc {
+  width: 88px; height: 88px; border-radius: var(--radius-pill); background: var(--bluebonnet); color: var(--on-bluebonnet);
+  display: grid; place-items: center; box-shadow: var(--shadow-2); transition: background-color 120ms;
+}
+.start:hover .start__disc { background: var(--bluebonnet-deep); }
+.start__label { font-family: var(--font-display); font-weight: 600; font-size: 19px; }
+.start__hint { color: var(--ink-muted); font-size: 14px; }
+.caption {
+  min-height: 52px; margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4);
+  background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md);
+  font-size: 17px; line-height: 26px; max-width: none;
+}
+.caption[hidden] { display: none; }
+
+/* play controls and the scrubber with its chapter notches */
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-3); }
+.controls .grow { flex: 1 1 220px; display: flex; align-items: center; gap: var(--space-3); }
+.time { font-size: 14px; color: var(--ink-muted); white-space: nowrap; min-width: 92px; text-align: right; }
+input[type=range] { width: 100%; accent-color: var(--bluebonnet); }
+.scrub { position: relative; flex: 1 1 auto; display: flex; align-items: center; }
+.scrub input { position: relative; z-index: 1; margin: 0; background: transparent; }
+/* chapter markers: notches that show above and below the track, under the thumb */
+.ticks { position: absolute; left: 8px; right: 8px; top: 50%; height: 0; pointer-events: none; }
+.ticks i { position: absolute; top: -9px; width: 2px; height: 18px; margin-left: -1px; border-radius: 1px; background: var(--ink-muted); opacity: .7; }
+.scrub-tip {
+  position: absolute; bottom: calc(100% + 10px); transform: translateX(-50%); z-index: 3; pointer-events: none; white-space: nowrap;
+  display: flex; gap: 10px; align-items: baseline; padding: 6px 12px; font-size: 14px; line-height: 20px;
+  background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-2);
+}
+.scrub-tip[hidden] { display: none; }
+.scrub-tip span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.tracks { display: inline-flex; align-items: center; gap: 2px; }
+.tracks__label { font-size: 14px; color: var(--ink-muted); margin-right: 4px; }
+.tracks [aria-pressed="true"] { background: var(--bluebonnet-soft); color: var(--ink); }
+
+/* hover readout over the picture */
+.hover {
+  position: absolute; z-index: 3; pointer-events: none; min-width: 260px; max-width: 340px;
+  background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  padding: 10px 14px; font-size: 14px; line-height: 20px; box-shadow: var(--shadow-2); font-variant-numeric: tabular-nums;
+}
+.hover[hidden] { display: none; }
+.hover > b { font-size: 16px; }
+.hover .hv-unit { display: block; color: var(--ink-muted); font-size: 12px; margin-bottom: 6px; }
+.hover .hv-row { display: flex; justify-content: space-between; gap: 16px; }
+.hover .hv-row b { white-space: nowrap; }
+.hover .hv-row span { color: var(--ink-muted); }
+.hover .hv-total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 4px; }
+
+/* the choice that pauses the story, and the end screen */
+.choice { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 6%; background: color-mix(in srgb, var(--surface-sunken) 55%, transparent); }
+.choice[hidden] { display: none; }
+.choice__inner { display: grid; justify-items: center; gap: var(--space-3); }
+.choice__q { font-family: var(--font-display); font-weight: 600; font-size: 22px; }
+.choice__row { display: flex; gap: var(--space-4); flex-wrap: wrap; justify-content: center; }
+.choice__btn {
+  display: grid; gap: 4px; text-align: left; max-width: 300px; padding: var(--space-3) var(--space-4); cursor: pointer;
+  background: var(--surface-raised); color: var(--ink); font: inherit; border: 2px solid var(--bluebonnet); border-radius: var(--radius-md); box-shadow: var(--shadow-2);
+}
+.choice__btn b { font-size: 18px; color: var(--bluebonnet); }
+.choice__btn span { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.choice__btn--fire { border-color: var(--firewheel); }
+.choice__btn--fire b { color: var(--firewheel); }
+.choice__btn:hover { background: var(--bluebonnet-soft); }
+.choice__timer { min-height: 20px; font-size: 14px; color: var(--ink-muted); }
+.choice:not([hidden]) .choice__inner { animation: choice-in 0.45s ease-out; }
+@keyframes choice-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .choice:not([hidden]) .choice__inner { animation: none; } }
+/* end screen: the other way of counting, or the simulator */
+.choice__btn--link { text-decoration: none; }
+.choice__btn--link b { color: var(--ink); }
+
+/* notes under the player */
+.notes { margin-top: var(--space-8); display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.notes h2 { margin-top: 0; font-size: 19px; line-height: 26px; }
+.notes p, .notes li { color: var(--ink-muted); font-size: 15px; line-height: 24px; }
+.notes ul { padding-left: 18px; }
+
+@media (max-width: 640px) {
+  .wrap { padding: var(--space-4) var(--space-4) var(--space-12); }
+  .caption { font-size: 15px; line-height: 22px; }
+  .time { min-width: 0; }
+  .controls .grow { flex-basis: 100%; order: 3; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* the player (picture, caption, controls) shrinks to fit the window height, so on a wide but
+   short screen the caption and controls stay in view with the picture */
+.wrap .stage, .wrap .caption, .wrap .controls { max-width: max(560px, calc((100svh - 210px) * 16 / 9)); margin-inline: auto; }

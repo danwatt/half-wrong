@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ramsey's four funds: $1 million, 8% a year</title>
+  <meta name="description" content="A narrated motion explainer: $1 million split evenly across four American Funds that fit Ramsey Solutions' growth and income, growth, international and aggressive growth mix, drawn down at 8% a year in every retirement since 1977.">
+  <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="../explainer.css?v=1">
+  <style>
+    .matrix { margin-top: var(--space-8); }
+    .matrix h2 { margin: 0 0 var(--space-1); font-size: 22px; }
+    .matrix p { color: var(--ink-muted); font-size: 15px; line-height: 24px; max-width: 80ch; margin: 0 0 var(--space-3); }
+    .matrix .bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-bottom: var(--space-3); }
+    .matrix .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); overflow: hidden; }
+    .matrix .seg button { font: inherit; font-size: 14px; padding: 6px 14px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
+    .matrix .seg button[aria-pressed="true"] { background: var(--bluebonnet); color: var(--on-bluebonnet); }
+    .matrix .legend { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+    .matrix .legend .ramp { width: 260px; height: 12px; border-radius: 6px; }
+    .matrix .chart { position: relative; }
+    .matrix svg { display: block; width: 100%; height: auto; }
+    .matrix svg text { fill: var(--ink-muted); font-size: 12px; font-family: inherit; }
+    .matrix svg .title { fill: var(--ink); font-size: 13px; font-weight: 600; }
+    .matrix .tip { position: absolute; pointer-events: none; background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+      padding: 8px 12px; font-size: 13px; line-height: 19px; box-shadow: var(--shadow-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .matrix .tip[hidden] { display: none; }
+    .matrix .tip b { display: block; font-size: 14px; }
+    .matrix .tip span { color: var(--ink-muted); }
+    .data { margin-top: var(--space-6); border-top: 1px solid var(--line); padding-top: var(--space-4); }
+    .data summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 26px; }
+    .data p, .data li { color: var(--ink-muted); font-size: 14px; line-height: 22px; max-width: 72ch; }
+    .data .sources { padding-left: 0; list-style: none; columns: 2 360px; column-gap: var(--space-6); }
+    .data .sources li { break-inside: avoid; margin-bottom: 4px; }
+    .data .sources b { display: inline-block; min-width: 2.4em; color: var(--ink); }
+    .table-wrap { max-height: 560px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); margin-top: var(--space-3); }
+    .data table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .data th, .data td { padding: 6px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .data thead th { position: sticky; top: 0; background: var(--surface-raised); vertical-align: bottom; font-weight: 600; white-space: normal; min-width: 90px; }
+    .data thead th span { display: block; color: var(--ink-muted); font-weight: 400; font-size: 12px; }
+    .data tbody th { text-align: left; font-weight: 600; }
+    .data td.stand { font-style: italic; color: var(--ink-muted); }
+    .data a.src { font-size: 11px; vertical-align: super; margin-left: 3px; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="text-label" style="color: var(--bluebonnet)">Retirement explainer · Four funds</span>
+      <h1>Ramsey's four funds: $1 million, 8% a year</h1>
+      <p id="sub">A million dollars split evenly across four American Funds that match Ramsey Solutions' four-fund mix, spent at 8% a year, in every retirement since 1977. In today's dollars. About 5½ minutes.</p>
+      <a class="back-sim" href="../simulator/">Try any year yourself in the 8% or 4% simulator <span aria-hidden="true">→</span></a>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="../wip.js?v=2"></script>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Animated explainer. The caption below follows the narration."></canvas>
+    <div class="hover" id="hover" hidden></div>
+    <button class="start" id="start" type="button">
+      <span class="start__inner">
+        <span class="start__disc"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+        <span class="start__label">Play explainer</span>
+        <span class="start__hint" id="startHint">Sound on. Space pauses, arrow keys skip.</span>
+      </span>
+    </button>
+    <div class="choice end" id="end" hidden>
+      <div class="choice__inner">
+        <span class="choice__q">What next?</span>
+        <div class="choice__row">
+          <button class="choice__btn" type="button" id="endOther"><b></b><span></span></button>
+          <a class="choice__btn choice__btn--link" href="../simulator/"><b>Try the simulator</b><span>Any start year, withdrawal rate, fees, or way of counting dollars</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="caption" id="caption">&nbsp;</p>
+
+  <div class="controls">
+    <button class="bb-btn bb-btn--primary" id="play" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 5v14l12-7z"/></svg><span id="playLabel">Play</span>
+    </button>
+    <div class="grow">
+      <div class="scrub">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+        <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Position">
+        <div class="scrub-tip" id="scrubTip" hidden></div>
+      </div>
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+    <button class="bb-btn bb-btn--quiet bb-btn--sm" id="mute" type="button" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" id="waves"/></svg><span id="muteLabel">Mute</span>
+    </button>
+    <button class="bb-btn bb-btn--quiet bb-btn--sm" id="cc" type="button" aria-pressed="true">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/></svg><span>Captions</span>
+    </button>
+  </div>
+
+  <section class="matrix" aria-labelledby="matrixTitle">
+    <h2 id="matrixTitle">Every retirement, year by year</h2>
+    <p>Each row is a retirement that started that year with $1 million in the four funds; each square is one year of it, in today's dollars. Read across a row to follow one retiree, or down a diagonal to see one calendar year hit everyone at once: 2008 runs from the first square of the 2008 row up to the last square of the 1979 row, its 30th year. Hover a square for details.</p>
+    <div class="bar">
+      <div class="seg" role="group" aria-label="What the squares show">
+        <button type="button" data-matrix="pct8" aria-pressed="true">Check: 8% of what's left</button>
+        <button type="button" data-matrix="pct4" aria-pressed="false">Check: 4% of what's left</button>
+        <button type="button" data-matrix="fixed8" aria-pressed="false">Balance: $80,000 a year</button>
+        <button type="button" data-matrix="fixed4" aria-pressed="false">Balance: $40,000 a year</button>
+      </div>
+      <div class="legend" id="matrixLegend"></div>
+    </div>
+    <div class="chart">
+      <svg id="matrix" role="img" aria-label="Triangular matrix: retirement start year by years into retirement"></svg>
+      <div class="tip" id="matrixTip" hidden></div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div>
+      <h2>What the animation computes</h2>
+      <p>Each retiree starts retirement on January 1 with $1,000,000 already saved in four American Funds Class A shares, a quarter in each, in the order the book lists them: The Investment Company of America (AIVSX, growth and income), The Growth Fund of America (AGTHX, growth), Capital World Growth and Income Fund (CWGIX, international) and New Perspective Fund (ANWPX, aggressive growth). Withdrawals come out of the four evenly; if one fund can't cover its share, the others make it up. Nothing is rebalanced.</p>
+      <p>Two ways to spend 8%, in the order the explainer takes them. <b>8% of what's left</b>, as the book lays it out: 8% of the balance every January, so it never runs out but the check moves with the market. <b>Never a pay cut</b>, taking at its word the book's suggestion of a cost-of-living raise every year: $80,000 on the first day of retirement and every January 1 after, raised with inflation, for 30 years; like 8% of what's left, each year's money comes out as the year starts. Everything is in today's dollars (November 2026 prices). The book's own example is $40,000 a year from $500,000; doubling both changes nothing but the scale.</p>
+      <p>Rebalancing back to a quarter each every year would have changed little: every finished retirement still lasts, and the same 10 of 12 from 1997–2008 run out, a few months later at most. It leaves a little more at the end and lifts the leanest 8%-of-what's-left checks by one or two thousand dollars. All four are large-company stock funds that move together (each lost 35–39% in 2008), so there's little to rebalance between. That assumes rebalancing is free, as in an IRA; in a taxable account it can trigger capital-gains tax.</p>
+      <p>Where an S&amp;P 500 index fund appears (the 2000 retiree, and the hover on every retirement), it holds the same million instead, with the same withdrawals.</p>
+      <p>The "Thirty years or twenty?" slide judges the same retirements over 20 years instead of 30, close to the average remaining life expectancy at 65 in the Social Security Administration's <a href="https://www.ssa.gov/oact/STATS/table4c6.html">actuarial life table</a>. A retirement that ran out before the span ended counts as running out even if it hasn't had the whole span; one that reached it lasted; later starts are too soon to tell. Only 1998 changes sides: it ran out in its 25th year.</p>
+      <p>The aside on the first slide: Ramsey Solutions argues that a front-end sales charge pays for an advisor's help (<a href="https://www.daveramsey.com/blog/why-dave-prefers-up-front-fees">why Dave prefers up-front fees</a>, <a href="https://www.ramseysolutions.com/retirement/do-not-be-confused-by-mutual-fund-fees">mutual fund fees</a>); each SmartVestor Pro pays Ramsey Solutions a combination of fees (<a href="https://www.ramseysolutions.com/retirement/us/ga">SmartVestor</a>); and American Funds Class A shares carry a sales charge of up to 5.75%, less on larger purchases and none from $1 million (<a href="https://www.capitalgroup.com/advisor/investments/share-class-information/share-class-pricing.html">Capital Group share-class pricing</a>).</p>
+    </div>
+    <div>
+      <h2>The data</h2>
+      <ul>
+        <li>Calendar-year total returns at NAV, with every dividend and capital-gain distribution reinvested and fund expenses included. Through the mid-1990s they are the funds' published returns: the calendar-year results in their prospectuses and the year-by-year tables in ICA's and Vanguard 500's annual reports, filed with the SEC, and for Growth Fund and New Perspective in 1977–1985, Capital Group's own month-end figures, which match the prospectus to the hundredth where they overlap. Yahoo Finance's price history misses many of the distributions in those years and understates the funds by 1 to 13 points a year, so it is used only from 1995–98 on, where it matches the published figures and Capital Group's 1-, 3-, 5-, 10-, 15- and 20-year returns to within 0.01%. Sales charges paid while saving are in the past; only the balance on retirement day matters here. Inflation is the CPI series used across this project.</li>
+        <li>The quotes on the first slide and the "8% of what's left" slide are from chapter 9 of <i>The Total Money Makeover</i>. On the first, the book's parenthetical asides (other names for each kind of fund, such as Large Cap or Blue Chip) are cut, marked with ellipses; on the second, the bold is added for emphasis.</li>
+        <li>The first slide's note and the dotted line on the 2002–2005 slide mark when Ramsey's book <i>The Total Money Makeover</i>, which splits investments 25% each across growth and income, growth, international and aggressive growth funds, was published: September 2003, by Thomas Nelson (<a href="https://en.wikipedia.org/wiki/The_Total_Money_Makeover">Wikipedia</a>, <a href="https://www.bookreporter.com/reviews/the-total-money-makeover-a-proven-plan-for-financial-fitness">Bookreporter</a>).</li>
+        <li>Capital World Growth and Income began in March 1993, so for 1977–1993 its quarter uses New Perspective's returns instead, a global fund from the same family. Retirements start every year from 1977 to 2025; only 1977–1996 have a full 30 years, and 1977–2006 a full 20.</li>
+        <li>Every year's numbers, with a link to each source, are in the <a href="#data">data table</a> at the bottom of the page.</li>
+        <li>The S&amp;P 500 comparison uses Vanguard 500 Index Fund (VFINX), built the same way, so its fees are included too.</li>
+        <li>Rebuild with <code>python3 build-funds.py</code>, which writes this explainer's own <code>funds.js</code>.</li>
+        <li>A historical simulation, not a forecast or financial advice.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>More</h2>
+      <p>Explainer 3 runs <a href="../explainer-3/">the same 8% through the S&amp;P 500 since 1945</a>, and the <a href="../simulator/">simulator</a> runs any plan through the index's full history. The voice is Kokoro (Heart) rendered by a local Voicebox server; edit <code>narration.json</code> and run <code>python3 build_voice.py</code>.</p>
+    </div>
+  </section>
+
+  <details class="data" id="data">
+    <summary>Data table: every year's returns and where each came from</summary>
+    <div id="dataTable"></div>
+  </details>
+</div>
+
+<script src="../data.js"></script>
+<script src="funds.js?v=7"></script>
+<script src="narration.js?v=25"></script>
+<script src="../kit/explainer-kit.js?v=6"></script>
+<script src="app.js?v=66"></script>
+<script src="table.js?v=4"></script>
+<script src="matrix.js?v=4"></script>
+</body>
+</html>

@@ -247,10 +247,21 @@
     draw(g, box, p, sq) {
       const ls = sq ? 17 : 15, dark = p === PAL.dark;
       const col = { 5: p.s2, 10: p.s1, 30: dark ? mix(p.s3, "#ffffff", 0.35) : p.s3, 40: p.ink };
-      const ly = legend(g, [...RL.map((o) => ({ label: `${o.n} years`, color: col[o.n], line: true })), { label: "Ramsey’s 4%", color: p.gold, line: true, dash: "8 5" }], box.x, box.y + ls, p, ls, box.w);
+      const shade = mix(p.gold, p.bg, dark ? 0.86 : 0.84);
+      const ly = legend(g, [...RL.map((o) => ({ label: `${o.n} years`, color: col[o.n], line: true })), { label: "Ramsey’s 4%", color: p.gold, line: true, dash: "8 5" }, { label: "Ends a 5 or 10-year stretch above 4%", color: shade }], box.x, box.y + ls, p, ls, box.w);
       const c = { x: box.x + 50, y: ly + 22, w: box.w - 50 - (sq ? 96 : 112), h: 0 }; c.h = box.y + box.h - (ls * 2.4 + 16) - c.y;
-      const yv = yAxis(g, c, -0.06, 0.12, 0.02, (v) => pct(v, 0), p, ls);
       const Y0 = M.Y0, x = (y) => c.x + ((y - Y0) / (LAST - Y0)) * c.w;
+      // shade years that end a 5 or 10-year stretch above 4%, under the grid
+      const hot = [...new Set([...rl(5).up, ...rl(10).up].map((w) => w.end))].sort((a, b) => a - b);
+      runs(hot).split(", ").forEach((r) => {
+        const [a, b] = r.split("–").map(Number), x0 = Math.max(c.x, x(a - 0.5)), x1 = Math.min(c.x + c.w, x((b || a) + 0.5));
+        el(g, "rect", { x: x0, y: c.y, width: x1 - x0, height: c.h, fill: shade });
+      });
+      const yv = yAxis(g, c, -0.06, 0.12, 0.02, (v) => pct(v, 0), p, ls);
+      // the book's publication, between 2002 and 2003
+      const bx = x(B.year - 0.5);
+      el(g, "line", { x1: bx, x2: bx, y1: c.y - 6, y2: c.y + c.h, stroke: p.muted, "stroke-width": 1.5, "stroke-dasharray": "4 4" });
+      txt(g, bx - 8, c.y + ls, sq ? `Book, ${B.year}` : `Book published, ${B.year}`, { fill: p.ink, size: ls, anchor: "end" });
       for (let y = 1930; y <= LAST; y += sq ? 20 : 10) txt(g, x(y), c.y + c.h + ls + 8, String(y), { fill: p.muted, size: ls, anchor: "middle" });
       el(g, "line", { x1: c.x, x2: c.x + c.w, y1: yv(B.infl), y2: yv(B.infl), stroke: p.gold, "stroke-width": 2.5, "stroke-dasharray": "8 5" });
       [...RL].reverse().forEach((o) => el(g, "path", { d: path(o.ws.map((w) => [x(w.end), yv(w.v)])), fill: "none", stroke: col[o.n], "stroke-width": o.n >= 30 ? 3.5 : 2.5, "stroke-linejoin": "round" }));

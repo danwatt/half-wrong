@@ -13,27 +13,38 @@
   .author ol { margin: 8px 0 0; padding-left: 24px; max-width: 70ch; }
   .author li { margin: 4px 0; }
 
-  .claims { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; max-width: none; }
-  .claim { display: grid; grid-template-columns: 92px minmax(0, 1fr) 260px; gap: 6px 20px; padding: 16px 0; border-top: 1px solid var(--line); }
-  .claim:first-child { border-top: 0; padding-top: 4px; }
-  .claim .big { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--bluebonnet); }
-  .claim .big small { display: block; font-size: 14px; font-weight: 600; }
-  .claim h3 { margin: 0; font-size: 17px; color: var(--text-primary); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-  .claim p { margin: 6px 0 0; max-width: 64ch; color: var(--text-secondary); }
+  .claims { width: 100%; margin: 12px 0 0; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+  .claims :is(th, td) { white-space: normal; border-bottom: 0; position: static; background: none; }
+  .claims thead th { text-align: left; vertical-align: bottom; padding: 0 12px 8px 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--line); }
+  .claims thead th small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .claims thead th:first-child { width: 22%; }
+  .claims tbody + tbody .c-row > * { border-top: 1px solid var(--line); }
+  .claims .c-row > * { vertical-align: top; padding: 16px 12px 6px 0; text-align: left; font-weight: 400; color: var(--text-secondary); }
+  .claims .big { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--bluebonnet); }
+  .claims .big small { font-size: 14px; font-weight: 600; }
+  .claims h3 { margin: 4px 0 0; font-size: 17px; color: var(--text-primary); }
+  .claims .c-row td p { margin: 6px 0 0; }
+  .claims .c-story td { padding: 4px 0 18px; color: var(--text-secondary); }
+  .claims .c-story p { margin: 0; max-width: 92ch; }
+  .claims .where { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .claims .where::before { content: "Where it\2019s checked:"; font-weight: 600; color: var(--text-secondary); }
   .verdict { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; line-height: 18px; font-weight: 600; font-family: var(--font-body); white-space: nowrap; }
   .verdict.holds { background: var(--success-soft); color: var(--success); }
-  .claim .where { margin: 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 4px; align-content: start; }
-  .claim .where::before { content: "Where it’s checked"; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
+  .verdict.mixed { background: var(--warning-soft); color: var(--warning); }
+  .verdict.short { background: var(--danger-soft); color: var(--danger); }
+  .claims .pending { color: var(--text-secondary); }
+  .claims .c-story .where { margin-top: 0; }
+  .verdict.given { background: var(--surface-sunken); color: var(--text-secondary); }
 
-  @media (max-width: 900px) {
-    .claim { grid-template-columns: 76px minmax(0, 1fr); }
-    .claim .where { grid-column: 2; margin-top: 6px; }
-  }
-  @media (max-width: 560px) {
-    .claim { grid-template-columns: 1fr; }
-    .claim .big { font-size: 24px; }
-    .claim .big small { display: inline; }
-    .claim .where { grid-column: 1; }
+  @media (max-width: 760px) {
+    .claims, .claims tbody, .claims tr, .claims th, .claims td { display: block; }
+    .claims thead { display: none; }
+    .claims tbody { border-top: 1px solid var(--line); padding: 14px 0 6px; }
+    .claims tbody:first-of-type { border-top: 0; }
+    .claims .c-row > * { border: 0 !important; padding: 0 0 10px; }
+    .claims .c-row td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 3px; }
+    .claims .big { font-size: 24px; }
+    .claims .c-story td { padding: 0 0 8px; }
   }
 </style>
 </head>
@@ -86,37 +97,58 @@
 
   <section class="card" aria-labelledby="h-claims">
     <h2 id="h-claims">The claims being checked</h2>
-    <ol class="claims">
-      <li class="claim">
-        <span class="big">4%</span>
-        <div>
-          <h3>Prices rise 4% a year <span class="verdict holds">Holds up</span></h3>
-          <p>Inflation ran 2.9% a year from 1926 to 2025: 3.0% before the book, 2.6% since. A quarter of single years topped 4%. Longer stretches that took in the 1970s did too: 29 of 71 thirty-year stretches and 36 of 61 forty-year ones, none ending after 2013. Planning on 4% is the safe side to miss on, unless your decades include another stretch like the 1970s.</p>
-        </div>
-        <ul class="where">
-          <li><a href="inflation/">Every year, and every 5 and 10-year stretch</a></li>
-        </ul>
-      </li>
-      <li class="claim">
-        <span class="big">12%</span>
-        <div><h3>Stocks earn 12% a year</h3></div>
-      </li>
-      <li class="claim">
-        <span class="big">8%</span>
-        <div><h3>12% − 4% leaves 8% to spend</h3></div>
-        <ul class="where">
-          <li><a href="year-one/">The first two years, check by check</a></li>
-        </ul>
-      </li>
-      <li class="claim">
-        <span class="big">Raise <small>every year</small></span>
-        <div><h3>Your income keeps up for life</h3></div>
-      </li>
-      <li class="claim">
-        <span class="big">$7.6M</span>
-        <div><h3>$625 a month for 40 years makes $7,588,545</h3></div>
-      </li>
-    </ol>
+    <table class="claims">
+      <thead>
+        <tr><th scope="col">Claim</th><th scope="col">Ideal math<small>12% every year, 4% inflation</small></th><th scope="col">Before TMMO<small>Stretches ending by 2002</small></th><th scope="col">After TMMO<small>Stretches ending 2003 or later</small></th></tr>
+      </thead>
+      <tbody>
+        <tr class="c-row">
+          <th scope="row"><span class="big">4%</span><h3>Prices rise 4% a year</h3></th>
+          <td data-label="Ideal math"><span class="verdict given">Assumed</span><p>The book’s input; nothing to check in the math itself.</p></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="verdict holds">Holds up</span><p>3.0% a year from 1926 to 2002. The 1973–2002 stretch ran 4.9%.</p></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="verdict holds">Holds up</span><p>2.6% a year from 2003 to 2025. Only 2007, 2021 and 2022 topped 4%.</p></td>
+        </tr>
+        <tr class="c-story">
+          <td colspan="4"><p>Inflation ran 2.9% a year from 1926 to 2025. A quarter of single years topped 4%. Longer stretches that took in the 1970s did too: 29 of 71 thirty-year stretches and 36 of 61 forty-year ones, none ending after 2013. Planning on 4% is the safe side to miss on, unless your decades include another stretch like the 1970s.</p>
+          <ul class="where"><li><a href="inflation/">Every year, and every 5 to 40-year stretch</a></li></ul></td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr class="c-row">
+          <th scope="row"><span class="big">12%</span><h3>Stocks earn 12% a year</h3></th>
+          <td data-label="Ideal math"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr class="c-row">
+          <th scope="row"><span class="big">8%</span><h3>12% − 4% leaves 8% to spend</h3></th>
+          <td data-label="Ideal math"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+        </tr>
+        <tr class="c-story">
+          <td colspan="4"><ul class="where"><li><a href="year-one/">The first two years, check by check</a></li></ul></td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr class="c-row">
+          <th scope="row"><span class="big">Raise <small>every year</small></span><h3>Your income keeps up for life</h3></th>
+          <td data-label="Ideal math"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr class="c-row">
+          <th scope="row"><span class="big">$7.6M</span><h3>$625 a month for 40 years makes $7,588,545</h3></th>
+          <td data-label="Ideal math"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+        </tr>
+      </tbody>
+    </table>
     <p class="note"><a href="social/">Charts to share</a>: pictures of the checked numbers, sized for a post, each with a caption.</p>
   </section>
 

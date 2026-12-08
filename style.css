@@ -1,4 +1,4 @@
-/* Colors come from the Bluebonnet design system (../../design/bluebonnet-design-system), the same as the
+/* Colors come from the Bluebonnet design system (vendor/bluebonnet.css, copied from ai-experiments), the same as the
    explainers. These aliases keep the chart rules below readable. Bluebonnet switches them for dark. */
 :root {
   --page: var(--surface);

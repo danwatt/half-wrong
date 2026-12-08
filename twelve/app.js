@@ -1,6 +1,6 @@
 // Did stocks make 12%? Every rolling 5, 10, 20, 30 and 40-year window, for Ramsey's four American Funds, an S&P 500
-// index fund (1977-2025) and the S&P 500 itself (1872-2025), colored by whether it reached a target: 12% a year,
-// Ramsey's figure, unless the slider moves it (10% to 13%).
+// index fund (1977-2025) and the S&P 500 itself, colored by whether it reached a target: 12% a year,
+// Ramsey's figure, unless the slider moves it (10% to 18%).
 // Also each fund's lifetime (since-inception) return at every year-end from 1998, five before the book.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 (function () {
@@ -89,7 +89,7 @@
   function drawRow(svg, s, w, from, y, h, x, cw, dot) {
     const ws = windows(s, w, from);
     ws.forEach((win) => {
-      const g = cw < 8 ? 0.25 : 0.75; // narrow squares (the S&P since 1872) keep only a hairline between them
+      const g = cw < 8 ? 0.25 : 0.75; // narrow squares keep only a hairline between them
       const r = el("rect", { class: "cell", x: x(win.y1) + g, y, width: Math.max(1, cw - 2 * g), height: h, rx: Math.min(2, cw / 4), fill: color(win.v) });
       r.addEventListener("mousemove", (e) => showTip(e, s, win));
       r.addEventListener("mouseleave", hideTip);
@@ -134,26 +134,6 @@
     bookMark(svg, x(BOOK), 16, y - 12, "The Total Money Makeover, Sept 2003");
     axis(y + 2);
     svg.setAttribute("viewBox", `0 0 ${W} ${y + 10}`);
-  }
-
-  // ---------- the S&P 500 since 1872: a row per window length
-  function drawSP() {
-    const svg = document.getElementById("sp"); svg.innerHTML = "";
-    const L = 130, R = 250, W = 1040, n = H.last - H.first + 1, cw = (W - L - R) / n, h = 22, rowH = h + 8;
-    const x = (y) => L + (y - H.first) * cw;
-    let y = 34; // room above for the markers' labels, then the count header
-    svg.appendChild(el("text", { x: W - R + 14, y: y - 6 }, `reached ${tgt()}: from 1872 · 1928 · ${F.first}`));
-    WINDOWS.forEach((w) => {
-      svg.appendChild(el("text", { class: "series", x: 0, y: y + h / 2 + 4 }, `${w}-year windows`));
-      drawRow(svg, SP, w, null, y, h, x, cw, false);
-      const pctOf = (from) => { const ws = windows(SP, w, from); return Math.round((100 * ws.filter((v) => v.v >= state.target).length) / ws.length) + "%"; };
-      svg.appendChild(el("text", { class: "hits", x: W - R + 14, y: y + h / 2 + 4 }, `${pctOf(1872)} · ${pctOf(1928)} · ${pctOf(F.first)}`));
-      y += rowH;
-    });
-    bookMark(svg, x(BOOK), 6, y - 4, "TMMO, Sept 2003");
-    for (let yr = 1880; yr <= 2020; yr += 20) svg.appendChild(el("text", { x: x(yr) + cw / 2, y: y + 12, "text-anchor": "middle" }, String(yr)));
-    svg.appendChild(el("text", { x: L, y: y + 30 }, "Last year of the window"));
-    svg.setAttribute("viewBox", `0 0 ${W} ${y + 36}`);
   }
 
   // ---------- lifetime returns: since each fund began, through the end of each year either side of the book.
@@ -278,7 +258,7 @@
     svg.appendChild(el("text", { x: x(BOOK) - 5, y: y + 32, "text-anchor": "end" }, "← before the book"));
     svg.appendChild(el("text", { x: x(BOOK) + 5, y: y + 32 }, "after it came out →"));
     svg.setAttribute("viewBox", `0 0 ${W} ${y + 40}`);
-    document.getElementById("life-src").innerHTML = LIFE.map((L) => `<a href="${L.src}">${L.srcLabel}</a>`).join("; ") + ".";
+    document.getElementById("life-src").innerHTML = LIFE.map((L) => `<li><a href="${L.src}">${L.srcLabel}</a></li>`).join("");
   }
 
   // ---------- the summary table
@@ -377,7 +357,7 @@
     document.getElementById("hide-funds").checked = state.hideFunds;
     slider.value = (state.target * 100).toFixed(1); document.getElementById("o-target").textContent = tgt();
     document.querySelectorAll(".tgt").forEach((e) => (e.textContent = tgt()));
-    drawRamp(); drawFunds(); drawLife(); drawSP(); drawRates();
+    drawRamp(); drawFunds(); drawLife(); drawRates();
     history.replaceState(null, "", `#m=${state.measure}` + (state.target !== 0.12 ? `&t=${(state.target * 100).toFixed(1)}` : "") + (state.hideFunds ? "" : "&f=all") + (state.reach === 1 ? "" : `&r=${state.reach * 100}`));
   }
   // settings from the address, so a view can be shared

@@ -40,10 +40,10 @@
   const mix = (c1, c2, u) => { const a = hex(c1), b = hex(c2); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(",")})`; };
   let PAL;
   const readPalette = () => (PAL = { surface: css("surface-raised"), hit: css("bluebonnet"), miss: css("danger"), ink: css("ink") });
-  // ±12 points from the line spans the full ramp; a floor of 0.4 keeps squares near the target clearly one side or the other.
+  // 12 points below the line and 6 above (0% to 18% at a 12% target) span the full ramp; a floor of 0.4 keeps squares near the target clearly one side or the other.
   // A span is [points below the target, points above] for full color. The lifetime chart uses a tighter one
   // (LIFE_SPAN, 9% to 18% at a 12% target): lifetime returns only run from about 10% to 19%.
-  const SPAN = [0.12, 0.12], LIFE_SPAN = [0.03, 0.06];
+  const SPAN = [0.12, 0.06], LIFE_SPAN = [0.03, 0.06];
   function color(v, span = SPAN) {
     const T = state.target;
     if (v >= T) return mix(PAL.surface, PAL.hit, 0.4 + 0.6 * Math.min(1, (v - T) / span[1]));
@@ -61,18 +61,22 @@
 
   // The Total Money Makeover came out in September 2003. The line sits at the start of 2003's column: every
   // window to its left had already ended, the record a reader of the book could have checked.
-  const BOOK = 2003;
-  function bookMark(svg, X, y1, y2, label) {
-    svg.appendChild(el("line", { x1: X, x2: X, y1, y2, stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "4 3", "pointer-events": "none" }));
-    svg.appendChild(el("text", { x: X + 5, y: 12, "font-size": 11.5, style: "fill: var(--text-primary); font-weight: 700" }, label));
+  const BOOK = 2003, FIRST_BOOK = 1992; // The Total Money Makeover; Financial Peace, Ramsey's first book
+  // faint: a lighter, thinner line for a book other than the one being checked
+  function bookMark(svg, X, y1, y2, label, faint) {
+    svg.appendChild(el("line", { x1: X, x2: X, y1, y2, stroke: PAL.ink, "stroke-width": faint ? 1.25 : 1.75, "stroke-dasharray": "4 3", opacity: faint ? 0.55 : 1, "pointer-events": "none" }));
+    svg.appendChild(el("text", { x: X + 5, y: 12, "font-size": 11.5, style: `fill: var(--text-${faint ? "secondary" : "primary"}); font-weight: 700` }, label));
   }
 
   // ---------- tooltip
   const tip = document.getElementById("tip");
   function showTip(e, s, win) {
-    const rows = [["Simple average", pct(win.avg), state.measure === "avg"], ["Compound (CAGR)", pct(win.cagr), state.measure === "cagr"],
+    // a single year has one return: average, compound, best and worst are all the same number
+    const rows = win.w === 1 ? [["Return", spct(win.avg), true], ["$10,000 became", money(10000 * win.grow)]] :
+      [["Simple average", pct(win.avg), state.measure === "avg"], ["Compound (CAGR)", pct(win.cagr), state.measure === "cagr"],
       ["$10,000 became", money(10000 * win.grow)], ["Best year", `${spct(win.best)} (${win.y0 + win.r.indexOf(win.best)})`], ["Worst year", `${spct(win.worst)} (${win.y0 + win.r.indexOf(win.worst)})`]];
-    tip.innerHTML = `<b>${s.name}, ${win.y0}–${win.y1}</b> (${win.w} years)<br><span style="color:${win.v >= state.target ? "var(--bluebonnet)" : "var(--danger)"};font-weight:600">${win.v >= state.target ? "Reached " + tgt() : "Short of " + tgt()}</span>` +
+    tip.innerHTML = `<b>${s.name}, ${win.w === 1 ? win.y0 : `${win.y0}–${win.y1}`}</b>${win.w === 1 ? "" : ` (${win.w} years)`}<br><span style="color:${win.v >= state.target ? "var(--bluebonnet)" : "var(--danger)"};font-weight:600">${win.v >= state.target ? "Reached " + tgt() : "Short of " + tgt()}</span>` +
+      (win.grow < 1 ? ` · <span style="color:var(--danger);font-weight:600">lost money</span>` : "") +
       rows.map(([k, v, b]) => `<div class="t-row"><span>${k}</span><span>${b ? `<b>${v}</b>` : v}</span></div>`).join("");
     tip.hidden = false;
     const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
@@ -80,6 +84,7 @@
   }
   const hideTip = () => (tip.hidden = true);
 
+  const lostW = (cw, g) => Math.max(1, Math.min(7, cw - 2 * g - 2));
   // one row of squares: x(year) places each window by its first year
   function drawRow(svg, s, w, from, y, h, x, cw, dot) {
     const ws = windows(s, w, from);
@@ -89,8 +94,10 @@
       r.addEventListener("mousemove", (e) => showTip(e, s, win));
       r.addEventListener("mouseleave", hideTip);
       svg.appendChild(r);
+      // a dash on squares where the money ended lower than it started, whichever measure is showing
+      if (win.grow < 1) svg.appendChild(el("rect", { x: x(win.y1) + cw / 2 - lostW(cw, g) / 2, y: y + h / 2 - 1, width: lostW(cw, g), height: 2, fill: PAL.surface, "pointer-events": "none" }));
       // a mark on squares that reached the target, so it doesn't rest on color alone
-      if (dot && win.v >= state.target) svg.appendChild(el("circle", { cx: x(win.y1) + cw / 2, cy: y + h / 2, r: 1.8, fill: PAL.surface, "pointer-events": "none" }));
+      else if (dot && win.v >= state.target) svg.appendChild(el("circle", { cx: x(win.y1) + cw / 2, cy: y + h / 2, r: 1.8, fill: PAL.surface, "pointer-events": "none" }));
     });
     return { hits: ws.filter((win) => win.v >= state.target).length, n: ws.length };
   }
@@ -105,8 +112,9 @@
     const axis = (yy) => [F.first, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025].forEach((yr) => svg.appendChild(el("text", { x: x(yr) + cw / 2, y: yy, "text-anchor": "middle" }, String(yr))));
     svg.appendChild(el("text", { x: L, y: 12 }, "Last year of the window"));
     axis(y + 4); y += 18;
-    WINDOWS.forEach((w) => {
-      svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, `${w}-year windows`));
+    // single years first, so each year's own return sits above the windows built from it
+    [1, ...WINDOWS].forEach((w) => {
+      svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, w === 1 ? "Single years" : `${w}-year windows`));
       svg.appendChild(el("text", { x: W - R + 12, y: y + 14 }, `reached ${tgt()}`));
       y += 22;
       shownFunds().forEach((s) => {
@@ -122,6 +130,7 @@
       svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText(sc)));
       y += rowH + 14;
     });
+    bookMark(svg, x(FIRST_BOOK), 16, y - 12, "Financial Peace, 1992", true);
     bookMark(svg, x(BOOK), 16, y - 12, "The Total Money Makeover, Sept 2003");
     axis(y + 2);
     svg.setAttribute("viewBox", `0 0 ${W} ${y + 10}`);
@@ -291,7 +300,7 @@
   }
 
   // the color key: span is how far from the target the ramp reaches full color
-  function rampHTML(span, hitLabel) {
+  function rampHTML(span, hitLabel, lost) {
     const T = state.target, [b, a] = span, lo = T - b, hi = T + a, at = (v) => ((v - lo) / (hi - lo)) * 100;
     const stops = [lo, T - b / 2, T - 0.0001, T, T + a / 2, hi].map((v) => `${color(v, span)} ${at(v)}%`).join(", ");
     // ticks sit at their real place on the bar, since the two sides can differ in length
@@ -301,7 +310,8 @@
       .map((v) => `<span style="left:${at(v)}%">${fmt(v)}</span>`).join("") + `<span style="left:100%">${fmt(hi)}+</span>`;
     return `<span class="sw"><i style="background:${color(T - b / 2, span)}"></i>Short of ${tgt()}</span>` +
       `<span class="scale"><span class="bar" style="background:linear-gradient(90deg, ${stops})"></span><span class="ticks">${ticks}</span></span>` +
-      `<span class="sw"><i style="background:${color(T + a / 2, span)}"></i>${tgt()} or more ${hitLabel}</span>`;
+      `<span class="sw"><i style="background:${color(T + a / 2, span)}"></i>${tgt()} or more ${hitLabel}</span>` +
+      (lost ? `<span class="sw"><i style="background:linear-gradient(${PAL.surface}, ${PAL.surface}) center / 7px 2px no-repeat, ${color(-1, span)}"></i>Lost money (dash)</span>` : "");
   }
 
   // ---------- the safe rate: the most that every window of a length reached (its worst window's rate),
@@ -316,7 +326,7 @@
   }
   function drawSafe(rows) {
     // shaded against the target like the charts, but lighter so the numbers stay readable
-    const shade = (v) => mix(PAL.surface, v >= state.target ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(v - state.target) / 0.12));
+    const shade = (v) => mix(PAL.surface, v >= state.target ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(v - state.target) / (v >= state.target ? SPAN[1] : SPAN[0])));
     SAFE = [];
     const cell = (s, from, w, name) => {
       const ws = windows(s, w, from), { sorted, pick } = rankOf(ws);
@@ -353,7 +363,7 @@
   }
 
   function drawRamp() {
-    document.getElementById("ramp").innerHTML = rampHTML(SPAN, "(dotted in the fund rows)");
+    document.getElementById("ramp").innerHTML = rampHTML(SPAN, "(dotted in the fund rows)", true);
     document.getElementById("life-ramp").innerHTML = rampHTML(LIFE_SPAN, "(dotted)");
     document.getElementById("measure-note").innerHTML = state.measure === "avg"
       ? "<b>Simple average:</b> add up the years' returns and divide by the number of years. This is the way Ramsey states the 12%."
@@ -374,7 +384,7 @@
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.get("m") === "cagr") state.measure = "cagr";
   const t = +p.get("t");
-  if (t >= 10 && t <= 13) state.target = Math.round(t * 10) / 1000;
+  if (t >= 10 && t <= 18) state.target = Math.round(t * 10) / 1000;
   if (p.get("f") === "all") state.hideFunds = false;
   if (REACH[+p.get("r") / 100]) state.reach = +p.get("r") / 100;
   document.querySelectorAll("[data-reach]").forEach((b) => b.addEventListener("click", () => { state.reach = +b.dataset.reach; render(); }));

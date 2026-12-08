@@ -79,7 +79,7 @@
       </div>
       <label class="row target">
         <span class="ctl-label">Target <output id="o-target">12%</output></span>
-        <input type="range" id="target" min="10" max="13" step="0.1" value="12" aria-label="Target return a year">
+        <input type="range" id="target" min="10" max="18" step="0.1" value="12" aria-label="Target return a year">
         <small>Ramsey's figure is 12%</small>
       </label>
       <label class="row solo"><input type="checkbox" id="hide-funds" checked> Hide the four individual funds</label>
@@ -92,7 +92,7 @@
 
   <section class="card" aria-labelledby="h-funds">
     <h2 id="h-funds">Ramsey's four funds and an S&amp;P 500 index fund, 1977–2025</h2>
-    <p class="note">Each fund gets one row, and each window gets one square, placed at <b>the year it ended</b>. That is why the longer windows start further to the right: the first 30-year window (1977–2006) ends in 2006, and the first 40-year window (1977–2016) ends in 2016. The count on the right is how many windows reached <span class="tgt">12%</span>. The S&amp;P 500 index row is the exception. The index goes back to 1872, so its windows can start before 1977 (a 40-year window ending in 1977 started in 1938), and it gets a square for every year. The dashed line marks September 2003, when <i>The Total Money Makeover</i> came out. Everything to the left of it had already happened, so a reader of the book could have checked it. Hover over a square to see its numbers.</p>
+    <p class="note">Each fund gets one row, and each window gets one square, placed at <b>the year it ended</b>. That is why the longer windows start further to the right: the first 30-year window (1977–2006) ends in 2006, and the first 40-year window (1977–2016) ends in 2016. The count on the right is how many windows reached <span class="tgt">12%</span>. The S&amp;P 500 index row is the exception. The index goes back to 1872, so its windows can start before 1977 (a 40-year window ending in 1977 started in 1938), and it gets a square for every year. The dashed line marks September 2003, when <i>The Total Money Makeover</i> came out. Everything to the left of it had already happened, so a reader of the book could have checked it. The fainter line marks 1992, when Ramsey first published <i>Financial Peace</i>. A dash marks a window where the money ended up lower than it started. Hover over a square to see its numbers.</p>
     <details class="costs">
       <summary><b>These returns already have the yearly fund costs taken out.</b> <span class="open-hint">How much</span></summary>
       <p>Funds pay their expenses out of their own assets, so every fund number on this page is after those costs. Per their prospectuses and annual reports from 1998 to 2025, that was 0.55% to 0.83% a year for the American Funds Class A shares (about 0.24 of that is a 12b-1 fee that pays the broker who sold them), and 0.14% to 0.18% for VFINX. What is not taken out is the sales charge of up to 5.75% you pay when buying Class A shares, except in the lifetime hover, which shows it. The S&amp;P 500 index rows further down have no costs at all.</p>
@@ -155,7 +155,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="app.js?v=33"></script>
+<script src="app.js?v=38"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting
   (function () {

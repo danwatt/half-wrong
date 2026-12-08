@@ -32,6 +32,7 @@
   .verdict.holds { background: var(--success-soft); color: var(--success); }
   .verdict.mixed { background: var(--warning-soft); color: var(--warning); }
   .verdict.short { background: var(--danger-soft); color: var(--danger); }
+  .verdict.half { background: var(--danger-soft); color: var(--danger); }
   .claims .pending { color: var(--text-secondary); }
   .claims .c-story .where { margin-top: 0; }
   .verdict.given { background: var(--surface-sunken); color: var(--text-secondary); }
@@ -118,9 +119,9 @@
       <tbody>
         <tr class="c-row">
           <th scope="row"><span class="big">12%</span><h3>Stocks earn 12% a year</h3></th>
-          <td data-label="Ideal math"><span class="verdict given">Assumed</span><p>The book’s input. Ramsey means a simple average, but the math grows the money at 12% every year, which is the compound rate.</p></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="verdict mixed">Mixed</span><p>The S&amp;P 500 averaged 11.9% a year from 1926 to 2002, but the money grew at 10.0%. The four funds grew 14.4% a year from 1977 to 2002.</p></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="verdict mixed">Mixed</span><p>From 2003 to 2025, the S&amp;P 500 averaged 12.7% a year but grew at 11.3%, and the four funds 12.8% and 11.2%. Only 2 of 23 twenty-year stretches of the S&amp;P 500 ending since 2003 grew at 12%.</p></td>
+          <td data-label="Ideal math"><span class="verdict given">Assumed</span><p>$10,000 growing 12% every year for 40 years becomes $930,510 ($299,599 over 30 years). Ramsey means a simple average, but the math grows the money at 12% every year, which is the compound rate.</p></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="verdict half">Half wrong</span><p>$10,000 in the S&amp;P 500 <em>grew</em> to at least that in 30% of thirty-year stretches (14 of 46) and 14% of forty-year ones (5 of 36). Most got past the half-way mark ($149,799 and $465,255): 91% (42 of 46) and 78% (28 of 36).</p></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="verdict half">Half wrong</span><p>The S&amp;P 500 got there in 22% of thirty-year stretches (5 of 23) and 9% of forty-year ones (2 of 23), but past the half-way mark in 100% (23 of 23) and 83% (19 of 23). The four funds did better: 35% (7 of 20) and 70% (7 of 10) got there, and all of them got past half.</p></td>
         </tr>
         <tr class="c-story">
           <td colspan="4"><p>Ramsey’s 12% is a simple average, and as one it’s about right over long stretches. What the money actually grows at is lower: the typical thirty-year stretch of the S&amp;P 500 since 1928 grew at 10.8% a year, and the typical forty-year one at 11.2%. Ramsey’s four funds came closer: the typical forty-year stretch grew at about 12% a year, before sales charges. No thirty or forty-year stretch even averaged the 18% that the 1992 <i>Financial Peace</i> put forward.</p>

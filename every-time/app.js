@@ -1,0 +1,202 @@
+// $50 a month at 12%, every time? The Complete Guide to Money's promise, run against every stretch of history:
+// a fixed amount every month for some years, then left to grow until a later year, next to the book's 1%-a-month math.
+// Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). Choices live in the address (#amt=50&pay=50&total=50).
+(function () {
+  "use strict";
+  const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
+  const BOOK = 2011, BOOK_NAME = "The Complete Guide to Money, 2011";
+  const DEF = { amt: 50, pay: 50, total: 50, s: "sp1928", sort: "year" };
+  const state = { ...DEF };
+
+  const SERIES = [
+    { key: "sp1928", name: "S&P 500, 1928–2025", first: 1928, r: H.stocks.slice(1928 - H.first) },
+    { key: "sp1872", name: "S&P 500, 1872–2025", first: H.first, r: H.stocks },
+    { key: "four", name: "Ramsey’s four funds, 1977–2025", first: F.first, r: F.returns[T[0]].map((_, i) => T.reduce((a, t) => a + F.returns[t][i], 0) / T.length) },
+    { key: "vfinx", name: "VFINX index fund, 1977–2025", first: F.first, r: F.compare.SP },
+  ];
+  const series = () => SERIES.find((s) => s.key === state.s) || SERIES[0];
+
+  // ---------- the math
+  // a steady monthly rate i: deposits at the end of each month for pay years, then growth alone until total years
+  const steady = (i) => state.amt * (Math.pow(1 + i, 12 * state.pay) - 1) / i * Math.pow(1 + i, 12 * (state.total - state.pay));
+  const promise = () => steady(0.01);
+  const yearly12 = () => steady(Math.pow(1.12, 1 / 12) - 1);
+  const putIn = () => state.amt * 12 * state.pay;
+  // one stretch of history: each year's return spread evenly over its months
+  function stretch(s, i) {
+    let bal = 0, avg = 0, grow = 1;
+    for (let y = 0; y < state.total; y++) {
+      const r = s.r[i + y], m = Math.pow(1 + r, 1 / 12) - 1;
+      for (let k = 0; k < 12; k++) bal = bal * (1 + m) + (y < state.pay ? state.amt : 0);
+      avg += r; grow *= 1 + r;
+    }
+    return { y0: s.first + i, y1: s.first + i + state.total - 1, bal, avg: avg / state.total, cagr: Math.pow(grow, 1 / state.total) - 1 };
+  }
+  const stretches = (s) => { const out = []; for (let i = 0; i + state.total <= s.r.length; i++) out.push(stretch(s, i)); return out; };
+
+  // ---------- formatting
+  const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  const shortMoney = (v) => (v >= 1e6 ? "$" + +(v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + Math.round(v / 1e3) + "K" : money(v));
+  const pct = (v, d = 1) => (v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d) + "%";
+  const share = (v) => Math.round(v * 100) + "%";
+  const years = (n) => `${n} year${n === 1 ? "" : "s"}`;
+  const niceStep = (span) => { const p = Math.pow(10, Math.floor(Math.log10(span / 5))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((st) => span / st <= 6); };
+
+  // ---------- color: at or above the promise toward bluebonnet, below toward danger
+  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
+  const hex = (h) => { const n = parseInt(h.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const mix = (c1, c2, u) => { const a = hex(c1), b = hex(c2); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(",")})`; };
+  let PAL;
+  const readPalette = () => (PAL = { surface: css("surface-raised"), hit: css("bluebonnet"), miss: css("danger"), ink: css("ink") });
+  // full color at a quarter of the promise below it, or half again above it
+  const color = (ratio) => ratio >= 1 ? mix(PAL.surface, PAL.hit, 0.4 + 0.6 * Math.min(1, (ratio - 1) / 0.5)) : mix(PAL.surface, PAL.miss, 0.4 + 0.6 * Math.min(1, (1 - ratio) / 0.75));
+
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  const tip = document.getElementById("tip");
+  const hideTip = () => (tip.hidden = true);
+  function placeTip(e) {
+    tip.hidden = false;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+
+  // ---------- the promise, in words
+  function drawPromise() {
+    const after = state.total - state.pay;
+    document.querySelectorAll(".h-amt").forEach((e) => (e.textContent = money(state.amt)));
+    document.getElementById("promise-note").innerHTML =
+      `${money(state.amt)} a month for ${years(state.pay)} is ${(12 * state.pay).toLocaleString("en-US")} deposits, ${money(putIn())} in all` +
+      (after > 0 ? `, then left alone for ${after} more year${after === 1 ? "" : "s"}, ${years(state.total)} from the first deposit.` : ".") +
+      ` At 1% every month, the book’s math, that becomes <b>${money(promise())}</b>. At 12% a year it becomes ${money(yearly12())}.`;
+  }
+
+  // ---------- the stretches
+  function drawReal() {
+    const s = series(), ws = stretches(s), n = ws.length, P = promise();
+    const svg = document.getElementById("chart"), dist = document.getElementById("dist"), count = document.getElementById("count");
+    svg.innerHTML = ""; dist.innerHTML = "";
+    document.querySelectorAll("[data-series]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.series === s.key)));
+    document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.sort === state.sort)));
+    if (!n) { count.innerHTML = `There’s no ${state.total}-year stretch in ${s.name}. Try fewer years, or the S&amp;P 500 back to 1872.`; svg.setAttribute("viewBox", "0 0 1040 1"); return; }
+
+    const sorted = ws.slice().sort((a, b) => a.bal - b.bal), mid = sorted[Math.floor(n / 2)];
+    const at = (q) => sorted[Math.min(n - 1, Math.max(0, Math.round(q * (n - 1))))];
+    const reached = ws.filter((o) => o.bal >= P).length, half = ws.filter((o) => o.bal >= P / 2).length;
+    count.innerHTML = `<b>${reached} of the ${n}</b> stretches of ${years(state.total)} reached the promised ${money(P)}. ` +
+      `<b>${half} of ${n}</b> reached half of it (${money(P / 2)}). The middle one, ${mid.y0}–${mid.y1}, ended with ${money(mid.bal)}, ${share(mid.bal / P)} of the promise.`;
+
+    // chart
+    const W = 1040, Hh = 320, L = 70, R = 210, Tp = 40, B = 40;
+    const top = Math.max(P, sorted[n - 1].bal) * 1.06, y = (v) => Tp + (Hh - Tp - B) * (1 - v / top), bw = (W - L - R) / n, gap = bw > 6 ? 1 : 0.4;
+    const step = niceStep(top);
+    for (let v = 0; v <= top; v += step) {
+      svg.appendChild(el("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      svg.appendChild(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, shortMoney(v)));
+    }
+    const byYear = state.sort === "year", order = byYear ? ws : sorted;
+    order.forEach((o, i) => {
+      const x = L + i * bw;
+      const r = el("rect", { class: "cell" + (o === mid ? " on" : ""), x: x + gap / 2, y: y(o.bal), width: Math.max(0.5, bw - gap), height: Math.max(1, y(0) - y(o.bal)), fill: color(o.bal / P) });
+      if (o === mid) r.setAttribute("style", "stroke: var(--text-primary); stroke-width: 1.5");
+      r.addEventListener("mousemove", (e) => {
+        tip.innerHTML = `<b>${s.name.split(",")[0]}, ${o.y0}–${o.y1}</b>${o === mid ? " (the middle stretch)" : ""}<br>` +
+          `<div class="t-row"><span>Ended with</span><span><b>${money(o.bal)}</b></span></div>` +
+          `<div class="t-row"><span>The promise</span><span>${money(P)}</span></div>` +
+          `<div class="t-row"><span>Share of the promise</span><span>${share(o.bal / P)}</span></div>` +
+          `<div class="t-row"><span>Put in</span><span>${money(putIn())}</span></div>` +
+          `<div class="t-row"><span>Years averaged</span><span>${pct(o.avg)} a year</span></div>` +
+          `<div class="t-row"><span>Years grew</span><span>${pct(o.cagr)} a year</span></div>`;
+        placeTip(e);
+      });
+      r.addEventListener("mouseleave", hideTip);
+      svg.appendChild(r);
+    });
+    // the middle one, labeled above its bar
+    const mx = L + order.indexOf(mid) * bw + bw / 2;
+    // (moved up past any reference line it would sit on)
+    let my = y(mid.bal) - 8;
+    [P, P / 2, yearly12()].map(y).sort((a, b) => b - a).forEach((ry) => { if (ry > my - 13 && ry < my + 4) my = ry - 5; });
+    svg.appendChild(el("text", { class: "tlabel", x: mx, y: my, "text-anchor": "middle", style: "paint-order: stroke; stroke: var(--surface-raised); stroke-width: 4px; stroke-linejoin: round" }, `Middle: ${money(mid.bal)}`));
+
+    // reference lines across, labeled in the right margin; labels pushed apart when the lines sit close
+    const lines = [
+      { v: P, title: "The promise, 1% a month", sub: `${money(P)} · ${reached} of ${n} got there`, stroke: PAL.ink, w: 1.75, dash: "6 4" },
+      { v: P / 2, title: "Half wrong", sub: `${money(P / 2)} · ${n - half} of ${n} fell below`, stroke: PAL.miss, w: 1.75, dash: "6 4" },
+      { v: yearly12(), title: "12% a year", sub: money(yearly12()), stroke: PAL.ink, w: 1, dash: "3 3", faint: true },
+      { v: putIn(), title: "Put in", sub: money(putIn()), stroke: PAL.ink, w: 1, dash: "2 3", faint: true },
+    ].filter((l) => y(0) - y(l.v) > 4).map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
+    lines.forEach((l, k) => { if (k && l.ly < lines[k - 1].ly + 30) l.ly = lines[k - 1].ly + 30; });
+    lines.forEach((l) => {
+      svg.appendChild(el("line", { x1: L, x2: W - R + 6, y1: y(l.v), y2: y(l.v), stroke: l.stroke, "stroke-width": l.w, "stroke-dasharray": l.dash, opacity: l.faint ? 0.6 : 1, "pointer-events": "none" }));
+      svg.appendChild(el("text", { class: l.faint ? "" : "tlabel", x: W - R + 12, y: l.ly - 4 }, l.title));
+      svg.appendChild(el("text", { x: W - R + 12, y: l.ly + 12 }, l.sub));
+    });
+
+    svg.appendChild(el("text", { class: "tlabel", x: L, y: 16 }, `Every ${state.total}-year stretch of ${s.name.split(",")[0]}, ${money(state.amt)} a month for ${years(state.pay)}, ${byYear ? "by the year it ended" : "from least money to most"}`));
+    if (byYear) {
+      if (BOOK >= ws[0].y1 && BOOK <= ws[n - 1].y1) {
+        const X = L + (BOOK - ws[0].y1) * bw + bw / 2, left = X > W - R - 240;
+        svg.appendChild(el("line", { x1: X, x2: X, y1: Tp - 12, y2: y(0), stroke: PAL.ink, "stroke-width": 1.5, "stroke-dasharray": "4 3", "pointer-events": "none" }));
+        svg.appendChild(el("text", { x: left ? X - 5 : X + 5, y: Tp - 4, "text-anchor": left ? "end" : "start", "font-size": 11.5, style: "fill: var(--text-primary); font-weight: 700" }, BOOK_NAME));
+      }
+      const every = n > 30 ? 10 : n > 12 ? 5 : 1;
+      ws.forEach((o, i) => { if (o.y1 % every === 0) svg.appendChild(el("text", { x: L + i * bw + bw / 2, y: Hh - 22, "text-anchor": "middle" }, String(o.y1))); });
+      svg.appendChild(el("text", { x: L, y: Hh - 4 }, "Year the stretch ended"));
+    } else {
+      svg.appendChild(el("text", { x: L, y: Hh - 12 }, `${sorted[0].y0}–${sorted[0].y1}: the least`));
+      svg.appendChild(el("text", { x: W - R, y: Hh - 12, "text-anchor": "end" }, `${sorted[n - 1].y0}–${sorted[n - 1].y1}: the most`));
+    }
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+
+    // the spread, in a table
+    const span = (o) => `<small>${o.y0}–${o.y1}</small>`;
+    const row = (label, v, o, cls = "") => `<tr class="${cls}"><th scope="row">${label}${o ? span(o) : ""}</th><td>${money(v)}</td><td>${share(v / P)}</td></tr>`;
+    const rows = [
+      row("The promise<small>1% every month</small>", P, null, "promise"),
+      row("12% a year<small>about 0.95% a month</small>", yearly12()),
+      row("Best", sorted[n - 1].bal, sorted[n - 1]),
+    ];
+    if (n >= 10) rows.push(row("1 in 10 did better than", at(0.9).bal), row("1 in 4 did better than", at(0.75).bal));
+    rows.push(row("Middle", mid.bal, mid));
+    if (n >= 10) rows.push(row("1 in 4 did worse than", at(0.25).bal), row("1 in 10 did worse than", at(0.1).bal));
+    rows.push(row("Worst", sorted[0].bal, sorted[0]), row("Put in<small>no growth at all</small>", putIn()));
+    dist.innerHTML = `<thead><tr><th scope="col"></th><th scope="col">Ending balance</th><th scope="col">Share of the promise</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  }
+
+  // ---------- state, inputs and the address
+  const inputs = { amt: document.getElementById("in-amt"), pay: document.getElementById("in-pay"), total: document.getElementById("in-total") };
+  const LIM = { amt: [1, 100000], pay: [1, 80], total: [1, 80] };
+  const clampTo = (k, v) => Math.min(LIM[k][1], Math.max(LIM[k][0], Math.round(v)));
+  // putting money in can't run past the end, so whichever was changed pulls the other along
+  function setFrom(k, raw) {
+    const v = +raw; if (!Number.isFinite(v) || raw === "") return false;
+    state[k] = clampTo(k, v);
+    if (k === "pay" && state.pay > state.total) state.total = state.pay;
+    if (k === "total" && state.total < state.pay) state.pay = state.total;
+    return true;
+  }
+  function render() {
+    readPalette(); drawPromise(); drawReal();
+    const p = new URLSearchParams();
+    for (const k of ["amt", "pay", "total", "s", "sort"]) if (state[k] !== DEF[k]) p.set(k, state[k]);
+    history.replaceState(null, "", p.toString() ? "#" + p : location.pathname);
+  }
+  const syncInputs = (skip) => { for (const k in inputs) if (k !== skip) inputs[k].value = state[k]; };
+
+  const p = new URLSearchParams(location.hash.slice(1));
+  for (const k of ["amt", "pay", "total"]) if (p.has(k)) setFrom(k, p.get(k));
+  if (SERIES.some((s) => s.key === p.get("s"))) state.s = p.get("s");
+  if (p.get("sort") === "growth") state.sort = "growth";
+  syncInputs();
+
+  for (const k in inputs) {
+    inputs[k].addEventListener("input", () => { if (setFrom(k, inputs[k].value)) { syncInputs(k); render(); } });
+    inputs[k].addEventListener("change", () => { syncInputs(); });
+  }
+  document.getElementById("series").innerHTML = SERIES.map((s) => `<button role="radio" data-series="${s.key}">${s.name}</button>`).join("");
+  document.getElementById("series").addEventListener("click", (e) => { const b = e.target.closest("[data-series]"); if (b) { state.s = b.dataset.series; render(); } });
+  document.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => { state.sort = b.dataset.sort; render(); }));
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  render();
+})();

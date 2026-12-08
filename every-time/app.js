@@ -35,13 +35,14 @@
     return { y0: s.first + i, y1: s.first + i + state.total - 1, bal, avg: avg / state.total, cagr: Math.pow(grow, 1 / state.total) - 1 };
   }
   const stretches = (s) => { const out = []; for (let i = 0; i + state.total <= s.r.length; i++) out.push(stretch(s, i)); return out; };
-  // the same stretch month by month: what the money held, what the book's 1% a month would hold, and what went in
+  // the same stretch month by month: what the money held, what the book's 1% a month and a true 12% a year would hold, and what went in
+  const M12 = Math.pow(1.12, 1 / 12) - 1;
   function path(s, i) {
-    const pts = [{ bal: 0, prom: 0, put: 0 }];
-    let bal = 0, prom = 0, put = 0;
+    const pts = [{ bal: 0, prom: 0, y12: 0, put: 0 }];
+    let bal = 0, prom = 0, y12 = 0, put = 0;
     for (let y = 0; y < state.total; y++) {
       const m = Math.pow(1 + s.r[i + y], 1 / 12) - 1, dep = y < state.pay ? state.amt : 0;
-      for (let k = 0; k < 12; k++) { bal = bal * (1 + m) + dep; prom = prom * 1.01 + dep; put += dep; pts.push({ bal, prom, put }); }
+      for (let k = 0; k < 12; k++) { bal = bal * (1 + m) + dep; prom = prom * 1.01 + dep; y12 = y12 * (1 + M12) + dep; put += dep; pts.push({ bal, prom, y12, put }); }
     }
     return pts;
   }
@@ -220,12 +221,14 @@
     }
     const line = (key, attrs) => svg.appendChild(el("path", { d: pts.map((p, m) => (m ? "L" : "M") + x(m).toFixed(1) + "," + y(p[key]).toFixed(1)).join(""), fill: "none", "stroke-linejoin": "round", "pointer-events": "none", ...attrs }));
     line("put", { stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "2 3", opacity: 0.6 });
+    line("y12", { stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0.6 });
     line("prom", { stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "6 4" });
     const hitColor = o.bal >= P ? PAL.hit : PAL.miss;
     line("bal", { stroke: hitColor, "stroke-width": 2.5 });
     // end values in the right margin, pushed apart when close
     const labels = [
       { v: last.prom, title: "The promise, 1% a month", sub: money(last.prom), cls: "tlabel" },
+      { v: last.y12, title: "12% a year", sub: money(last.y12), cls: "" },
       { v: last.bal, title: "What it actually held", sub: `${money(last.bal)} · ${share(last.bal / P)}`, cls: "tlabel", color: hitColor },
       { v: last.put, title: "Put in", sub: money(last.put), cls: "" },
     ].map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
@@ -251,6 +254,7 @@
         `<div class="t-row"><span>Held</span><span><b>${money(p.bal)}</b></span></div>` +
         `<div class="t-row"><span>At 1% a month</span><span>${money(p.prom)}</span></div>` +
         `<div class="t-row"><span>Share of that</span><span>${share(p.bal / p.prom)}</span></div>` +
+        `<div class="t-row"><span>At 12% a year</span><span>${money(p.y12)}</span></div>` +
         `<div class="t-row"><span>Put in so far</span><span>${money(p.put)}</span></div>`;
       placeTip(e);
     });

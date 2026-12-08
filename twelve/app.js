@@ -98,14 +98,12 @@
       // a mark on squares that reached the target, so it doesn't rest on color alone
       else if (dot && win.v >= state.target) svg.appendChild(el("circle", { cx: x(win.y1) + cw / 2, cy: y + h / 2, r: 1.8, fill: PAL.surface, "pointer-events": "none" }));
     });
-    return { hits: ws.filter((win) => win.v >= state.target).length, n: ws.length };
   }
-  const hitText = (c) => `${c.hits} of ${c.n} · ${Math.round((100 * c.hits) / c.n)}%`;
 
   // ---------- the funds, F.first-2025: a block per window length, a row per fund
   function drawFunds() {
     const svg = document.getElementById("funds"); svg.innerHTML = "";
-    const L = 250, R = 120, W = 1040, n = F.last - F.first + 1, cw = (W - L - R) / n, h = 15, gap = 3, rowH = h + gap;
+    const L = 250, R = 12, W = 1040, n = F.last - F.first + 1, cw = (W - L - R) / n, h = 15, gap = 3, rowH = h + gap;
     const x = (y) => L + (y - F.first) * cw;
     let y = 22;
     const axis = (yy) => [F.first, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025].forEach((yr) => svg.appendChild(el("text", { x: x(yr) + cw / 2, y: yy, "text-anchor": "middle" }, String(yr))));
@@ -114,22 +112,19 @@
     // single years first, so each year's own return sits above the windows built from it
     [1, ...WINDOWS].forEach((w) => {
       svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, w === 1 ? "Single years" : `${w}-year windows`));
-      svg.appendChild(el("text", { x: W - R + 12, y: y + 14 }, `reached ${tgt()}`));
       y += 22;
       shownFunds().forEach((s) => {
         const name = el("text", { class: "series", x: 0, y: y + h - 3 }, s.name);
         name.appendChild(el("title", {}, s.sub)); svg.appendChild(name);
-        const c = drawRow(svg, s, w, null, y, h, x, cw, true);
-        svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText(c)));
+        drawRow(svg, s, w, null, y, h, x, cw, true);
         y += rowH;
       });
       const spName = el("text", { class: "series", x: 0, y: y + h - 3 }, SP_ROW.name);
       spName.appendChild(el("title", {}, SP_ROW.sub)); svg.appendChild(spName);
-      const sc = drawRow(svg, SP_ROW, w, F.first - w + 1, y, h, x, cw, true);
-      svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText(sc)));
+      drawRow(svg, SP_ROW, w, F.first - w + 1, y, h, x, cw, true);
       y += rowH + 14;
     });
-    y = drawLife(svg, y, h, rowH, x, cw, W, R);
+    y = drawLife(svg, y, h, rowH, x, cw);
     bookMark(svg, x(FIRST_BOOK), 16, y - 12, "Financial Peace, 1992", true);
     bookMark(svg, x(BOOK), 16, y - 12, "The Total Money Makeover, Sept 2003");
     axis(y + 2);
@@ -217,18 +212,15 @@
   }
   // the lifetime block at the bottom of the funds chart: a row per fund, a square per year-end from 1998,
   // always compound, since that's how funds report it. Squares with a published figure open the filing.
-  function drawLife(svg, y, h, rowH, x, cw, W, R) {
-    const nameOf = (t) => FUND_ROWS.find((r) => r.name.startsWith(t + " ")).name, n = LIFE_YEARS.length, g = 0.75;
+  function drawLife(svg, y, h, rowH, x, cw) {
+    const nameOf = (t) => FUND_ROWS.find((r) => r.name.startsWith(t + " ")).name, g = 0.75;
     svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, "Lifetime, since each fund began (compound)"));
-    svg.appendChild(el("text", { x: W - R + 12, y: y + 14 }, `reached ${tgt()}`));
     y += 22;
     LIFE.forEach((L) => {
       svg.appendChild(el("text", { class: "series", x: 0, y: y + h - 3 }, nameOf(L.t)));
       svg.appendChild(el("text", { x: x(LIFE_YEARS[0]) - 8, y: y + h - 3, "font-size": 11.5, "text-anchor": "end" }, `since ${L.since.slice(-4)}`));
-      let hits = 0;
       LIFE_YEARS.forEach((Y) => {
         const o = lifetime(L, Y), hit = o.v >= state.target;
-        if (hit) hits++;
         const pub = pubOf(L.t, Y), host = pub ? el("a", { href: pub.url, target: "_blank", rel: "noopener", "aria-label": `${L.t} lifetime to ${Y}: ${pct(o.v, 2)}. Open the fund's ${pub.doc}, ${pub.filed}` }) : svg;
         if (pub) svg.appendChild(host);
         const r = el("rect", { class: "cell" + (pub ? " linked" : ""), x: x(Y) + g, y, width: cw - 2 * g, height: h, rx: 2, fill: color(o.v) });
@@ -246,7 +238,6 @@
         host.appendChild(r);
         if (hit) host.appendChild(el("circle", { cx: x(Y) + cw / 2, cy: y + h / 2, r: 1.8, fill: PAL.surface, "pointer-events": "none" }));
       });
-      svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText({ hits, n })));
       y += rowH;
     });
     return y + 14;
@@ -264,8 +255,15 @@
     // shaded by the share that reached the target: blue past half, red short of it, deeper the further from half
     const shade = (q) => mix(PAL.surface, q >= 0.5 ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(q - 0.5) / 0.5));
     const cell = (s, from, w) => { const ws = windows(s, w, from), k = ws.filter((v) => v.v >= state.target).length, q = k / ws.length; return `<td style="background:${shade(q)}">${Math.round(100 * q)}%<small>${k}/${ws.length}</small></td>`; };
-    document.getElementById("rates").innerHTML = `<thead><tr><th>Reached ${tgt()} a year, ${label()}</th>${WINDOWS.map((w) => `<th>${w} years</th>`).join("")}</tr></thead><tbody>` +
-      rows.map(([s, from, name]) => `<tr><td>${name}</td>${WINDOWS.map((w) => cell(s, from, w)).join("")}</tr>`).join("") + "</tbody>";
+    // lifetime: the year-ends since 1998 where a single fund's return since it began was at the target; only single funds have one
+    const lifeCell = (s) => {
+      const L = LIFE.find((L) => s.name.startsWith(L.t + " "));
+      if (!L) return `<td style="color:var(--muted)">—</td>`;
+      const k = LIFE_YEARS.filter((Y) => lifetime(L, Y).v >= state.target).length, q = k / LIFE_YEARS.length;
+      return `<td style="background:${shade(q)}">${Math.round(100 * q)}%<small>${k}/${LIFE_YEARS.length}</small></td>`;
+    };
+    document.getElementById("rates").innerHTML = `<thead><tr><th>Reached ${tgt()} a year, ${label()}</th>${WINDOWS.map((w) => `<th>${w} years</th>`).join("")}<th>Lifetime</th></tr></thead><tbody>` +
+      rows.map(([s, from, name]) => `<tr><td>${name}</td>${WINDOWS.map((w) => cell(s, from, w)).join("")}${lifeCell(s)}</tr>`).join("") + "</tbody>";
     const whole = (s, from) => windows(s, s.r.length - (from - s.first), from)[0];
     const sp28 = whole(SP, 1928), sp81 = whole(SP, F.first), four = whole(FUND_ROWS[0], F.first);
     drawSafe(rows);

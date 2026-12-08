@@ -1,4 +1,4 @@
-// Did stocks make 12%? Every rolling 5, 10, 20, 30 and 40-year window, for Ramsey's four American Funds, an S&P 500
+// Did stocks grow 12%? Every rolling 5, 10, 20, 30 and 40-year window, for Ramsey's four American Funds, an S&P 500
 // index fund (1977-2025) and the S&P 500 itself, colored by whether it reached a target: 12% a year,
 // Ramsey's figure, unless the slider moves it (10% to 18%).
 // Also each fund's lifetime (since-inception) return at every year-end from 1998, five before the book.
@@ -12,7 +12,7 @@
   const byYear = (first, r) => ({ first, r });
   const T = F.funds.map((f) => f.ticker);
   const FUND_ROWS = [
-    { name: "Four funds · 25% each", sub: "the four averaged each year, as if rebalanced every January", ...byYear(F.first, F.returns[T[0]].map((_, i) => T.reduce((a, t) => a + F.returns[t][i], 0) / T.length)) },
+    { name: "Four funds · 25% each", sub: "a quarter of the money in each, rebalanced every January", ...byYear(F.first, F.returns[T[0]].map((_, i) => T.reduce((a, t) => a + F.returns[t][i], 0) / T.length)) },
     ...F.funds.map((f) => ({ name: `${f.ticker} · ${f.role}`, sub: f.name, ...byYear(F.first, F.returns[f.ticker]) })),
     { name: "VFINX · S&P 500 index fund", sub: "Vanguard 500 Index Fund", ...byYear(F.first, F.compare.SP) },
   ];
@@ -267,7 +267,7 @@
     const whole = (s, from) => windows(s, s.r.length - (from - s.first), from)[0];
     const sp28 = whole(SP, 1928), sp81 = whole(SP, F.first), four = whole(FUND_ROWS[0], F.first);
     drawSafe(rows);
-    document.getElementById("rates-note").textContent = `Over each whole stretch, the S&P 500 averaged ${pct(sp28.avg)} a year from 1928 (${pct(sp28.cagr)} compounded), and ${pct(sp81.avg)} from ${F.first} (${pct(sp81.cagr)} compounded). The four funds averaged ${pct(four.avg)} from ${F.first} (${pct(four.cagr)} compounded).`;
+    document.getElementById("rates-note").innerHTML = `Over each whole stretch, the S&amp;P 500 <em>averaged</em> ${pct(sp28.avg)} a year from 1928 and <em>grew</em> at ${pct(sp28.cagr)}, and from ${F.first} it <em>averaged</em> ${pct(sp81.avg)} and <em>grew</em> at ${pct(sp81.cagr)}. The four funds <em>averaged</em> ${pct(four.avg)} from ${F.first} and <em>grew</em> at ${pct(four.cagr)}.`;
   }
 
   // the color key: span is how far from the target the ramp reaches full color
@@ -337,7 +337,7 @@
     document.getElementById("ramp").innerHTML = rampHTML(SPAN, "(dotted in the fund rows)", true);
     document.getElementById("measure-note").innerHTML = state.measure === "avg"
       ? "<b>Simple average:</b> add up the years' returns and divide by the number of years. This is the way Ramsey states the 12%."
-      : "<b>Compound (CAGR):</b> the steady rate that turns the starting balance into the ending balance. It's what the money actually grew at.";
+      : "<b>Compound (CAGR):</b> the steady rate that turns the starting balance into the ending balance. It's what the money actually <em>grew</em> at.";
   }
 
   function render() {

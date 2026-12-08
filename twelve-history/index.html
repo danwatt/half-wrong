@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the 12% has been stated over time · What if I am Half-Wrong?</title>
+<link rel="stylesheet" href="../vendor/bluebonnet.css">
+<link rel="stylesheet" href="../style.css?v=24">
+<script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+  table.hist { width: 100%; font-size: 14px; margin: 6px 0 8px; }
+  table.hist :is(th, td) { text-align: left; vertical-align: top; white-space: normal; padding: 8px 14px 8px 0; border-bottom: 1px solid var(--border); }
+  table.hist thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; position: static; }
+  table.hist td.when { white-space: nowrap; color: var(--text-primary); }
+  table.hist td.when small { display: block; color: var(--muted); font-size: 12.5px; }
+  table.hist td.fig { white-space: nowrap; font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--bluebonnet); font-variant-numeric: tabular-nums; }
+  table.hist td.fig small { display: block; font-family: var(--font-body); font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  table.hist td p { margin: 0 0 4px; color: var(--text-secondary); max-width: 70ch; }
+  table.hist td p:last-child { margin-bottom: 0; }
+  table.hist td .links { font-size: 13px; color: var(--muted); }
+  table.hist td .links a { white-space: nowrap; }
+  table.hist tr.gap td { color: var(--muted); font-style: italic; }
+  @media (max-width: 760px) {
+    table.hist, table.hist tbody, table.hist tr, table.hist td { display: block; }
+    table.hist thead { display: none; }
+    table.hist tr { border-bottom: 1px solid var(--border); padding: 10px 0; }
+    table.hist td { border: 0; padding: 2px 0; }
+  }
+</style>
+</head>
+<body>
+<main class="viz-root">
+  <header class="intro">
+    <div>
+      <p class="kicker"><a class="back" href="../">← What if I am Half-Wrong?</a> · Where the 12% comes from</p>
+      <h1>How the 12% has been stated over time</h1>
+      <p class="lede">The 12% has been part of Ramsey's advice since <i>Financial Peace</i> in 1992. The number itself has barely moved, but the figures offered to back it up have. Below is each version I could find, with the date, the rate used and a link to a copy of the page as it read at the time.</p>
+      <p class="lede">The web pages come from the Internet Archive's Wayback Machine. I looked at about one saved copy per quarter for each page, so a change could have happened up to a few months before the date I first saw it. Where a page carried its own “updated” date, that's listed too.</p>
+    </div>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
+    </button>
+  </header>
+  <script src="../wip.js?v=2"></script>
+
+  <section class="card" aria-labelledby="h-books">
+    <h2 id="h-books">In the books</h2>
+    <div class="scroll"><table class="hist">
+      <thead><tr><th scope="col">When</th><th scope="col">Figure</th><th scope="col">What it says</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="when">1992<small><cite>Financial Peace</cite>, p. 68</small></td>
+          <td class="fig">12%, 18%</td>
+          <td><p>$1,000 left alone from age 25 to 65 grows to just over $93,000 at 12%, and to $750,378 at 18%, “which many good solid mutual funds have.” The full quote is on <a href="../twelve/">Did stocks make 12%?</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">1995<small><cite>Financial Peace</cite>, revised</small></td>
+          <td class="fig">12%, 18%</td>
+          <td><p>The same example. Two asides are removed, including the one saying many good solid mutual funds have 18%, but the 18% figure stays.</p></td>
+        </tr>
+        <tr>
+          <td class="when">2003<small><cite>The Total Money Makeover</cite>, ch. 9</small></td>
+          <td class="fig">12%</td>
+          <td><p>“If you make 12 percent on your money [on] average and inflation steals 4 percent, 8 percent is a dream number.”</p></td>
+        </tr>
+        <tr>
+          <td class="when">Through 2012<small><cite>Financial Peace University</cite></small></td>
+          <td class="fig">18%</td>
+          <td><p>The 18% figure appears in every edition of the course materials at least through 2012.</p></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-reality">
+    <h2 id="h-reality">“The 12% Reality”</h2>
+    <p class="note">This is the article Ramsey Solutions uses to back up the 12%. Its own metadata says it was first published in April 2012. The earliest saved copy is from April 2015. It moved from daveramsey.com to ramseysolutions.com in 2021, and in May 2022 it was retitled “Can You Really Get a 12% Return on Your Investments?” Every version argues that 12% is “a real number that's based on the historical average annual return of the S&amp;P 500.” What changes is the long-run average it quotes, and which other stretches of years it picks to show alongside it.</p>
+    <div class="scroll"><table class="hist">
+      <thead><tr><th scope="col">Seen</th><th scope="col">Long-run S&amp;P figure</th><th scope="col">What it says</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="when">Apr 2015 – Nov 2017<small>page dated Apr 2012, updated Jul 2016</small></td>
+          <td class="fig">11.69%<small>1926–2011</small></td>
+          <td><p>“The current average annual return from 1926, the year of the S&amp;P's inception, through 2011 is 11.69%.” Also: 1992–2011 averaged 9.07%.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20150422211606/http://www.daveramsey.com/blog/the-12-reality">Apr 22, 2015</a> · <a href="https://web.archive.org/web/20171107221559/https://www.daveramsey.com/blog/the-12-reality">Nov 7, 2017</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">Feb 2018 – Apr 2021<small>updated Dec 21, 2017</small></td>
+          <td class="fig">12.25%<small>1923–2016</small></td>
+          <td><p>“The current average annual return from 1923 (the year of the S&amp;P's inception) through 2016 is 12.25%.” The start year moves from 1926 to 1923. Also: 1992–2016 averaged 10.72%, and 1987–2016 averaged 11.66%.</p>
+          <p>The page was re-dated five more times through February 2021 without these figures changing. It moved to ramseysolutions.com in April 2021.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20180210142812/https://www.daveramsey.com/blog/the-12-reality">Feb 10, 2018</a> · <a href="https://web.archive.org/web/20210127193132/https://www.daveramsey.com/blog/the-12-reality">Jan 27, 2021</a> · <a href="https://web.archive.org/web/20210416132946/https://www.ramseysolutions.com/retirement/the-12-reality">Apr 16, 2021 (new address)</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">Sep 2021 – Jan 2022<small>updated Sep 24, 2021</small></td>
+          <td class="fig">11.64%<small>1928–2020</small></td>
+          <td><p>“The current average annual return from 1928 through 2020 is 11.64%.” The start year moves to 1928. It adds three 30-year stretches: 1990–2020 at 11.55%, 1985–2015 at 12.36% and 1980–2010 at 12.71%.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20210924173105/https://www.ramseysolutions.com/retirement/the-12-reality">Sep 24, 2021</a> · <a href="https://web.archive.org/web/20220124222256/https://www.ramseysolutions.com/retirement/the-12-reality">Jan 24, 2022</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">May 2022 – Oct 2024<small>rewritten May 11, 2022</small></td>
+          <td class="fig">11.82%<small>1928–2021</small></td>
+          <td><p>Retitled “Can You Really Get a 12% Return on Your Investments?” “The historical average annual return from 1928 through 2021 is 11.82%.” It keeps the same three 30-year stretches.</p>
+          <p>The page was re-dated in August 2023, February 2024 and July 2024 without this figure changing, even though 2022 (a loss of about 18%) had happened by then.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20220517070318/https://www.ramseysolutions.com/retirement/the-12-reality">May 17, 2022</a> · <a href="https://web.archive.org/web/20241017084930/https://www.ramseysolutions.com/retirement/the-12-reality">Oct 17, 2024</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">Jan 2025 – Nov 2025<small>updated Dec 9, 2024</small></td>
+          <td class="fig">11.66%<small>1928–2023</small></td>
+          <td><p>“The historical average annual return from 1928 through 2023 is 11.66%.” It now mentions 2022's −18.04%. It keeps the same three 30-year stretches.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20250125183907/https://www.ramseysolutions.com/retirement/the-12-reality">Jan 25, 2025</a> · <a href="https://web.archive.org/web/20251117001443/https://www.ramseysolutions.com/retirement/the-12-reality">Nov 17, 2025</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">Feb 2026 – now<small>updated Feb 5, 2026</small></td>
+          <td class="fig">11.86%<small>1928–2025</small></td>
+          <td><p>“The historical average annual return from 1928 through 2025 is 11.86%.” The 30-year stretches are replaced with a table: 1981–2010 at 12.08%, 1986–2015 at 11.73% and 1996–2025 at 11.80%. A new “Key Takeaways” box at the top reads “The historical average annual return of the S&amp;P 500 is 10–12%.”</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20260207005227/https://www.ramseysolutions.com/retirement/the-12-reality">Feb 7, 2026</a> · <a href="https://web.archive.org/web/20261129124106/https://www.ramseysolutions.com/retirement/the-12-reality">Nov 29, 2026</a> · <a href="https://www.ramseysolutions.com/retirement/the-12-reality">live page</a></p></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p class="note">All of these are simple averages of yearly returns, not the rate money actually grew at. <a href="../averages/">Simple average vs compound growth</a> explains the difference, and <a href="../twelve/">Did stocks make 12%?</a> shows that the three 30-year figures in the current version match the simple average.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-examples">
+    <h2 id="h-examples">In worked examples</h2>
+    <p class="note">These two articles show what investing early can do, and each picks a rate for its example.</p>
+    <h3>“How Teens Can Become Millionaires”</h3>
+    <div class="scroll"><table class="hist">
+      <thead><tr><th scope="col">Seen</th><th scope="col">Figure</th><th scope="col">What it says</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="when">Apr 2015 – Feb 2020</td>
+          <td class="fig">12%</td>
+          <td><p>Ben and Arthur. Ben invests $2,000 a year from 19 to 26 in “investment funds that averaged a 12% interest rate.” Arthur invests $2,000 a year from 27 to 65 at “the same 12% interest rate.” Ben ends with $2,288,996 and Arthur with $1,532,166.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20150422193528/http://www.daveramsey.com:80/blog/how-teens-can-become-millionaires">Apr 22, 2015</a> · <a href="https://web.archive.org/web/20200201201806/https://www.daveramsey.com/blog/how-teens-can-become-millionaires">Feb 1, 2020</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">Apr 2020 – now</td>
+          <td class="fig">—<small>no rate</small></td>
+          <td><p>Rewritten. Ben and Arthur are gone, and the article no longer gives a rate of return. It cites the National Study of Millionaires and the advice to invest 15% of income instead. It moved to ramseysolutions.com in April 2021.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20200405010131/https://www.daveramsey.com/blog/how-teens-can-become-millionaires">Apr 5, 2020</a> · <a href="https://www.ramseysolutions.com/retirement/how-teens-can-become-millionaires">live page</a></p></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <h3>“How Does Compound Interest Work?”</h3>
+    <div class="scroll"><table class="hist">
+      <thead><tr><th scope="col">Seen</th><th scope="col">Figure</th><th scope="col">What it says</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="when">Apr 2021 – Oct 2022</td>
+          <td class="fig">10%, 11.6%</td>
+          <td><p>A simple example: $1,000 earning 10% a year for 40 years grows to “over $53,000.” Then Jack and Blake, who “picked good, growth stock mutual funds that average an annual return of about 11.6%—just under the long-term growth rate of the S&amp;P 500.” Jack ends with $2,547,150 and Blake with $1,483,033.</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20210415045704/https://www.ramseysolutions.com/retirement/how-does-compound-interest-work">Apr 15, 2021</a> · <a href="https://web.archive.org/web/20221013194746/https://www.ramseysolutions.com/retirement/how-does-compound-interest-work">Oct 13, 2022</a></p></td>
+        </tr>
+        <tr>
+          <td class="when">Dec 2022 – now</td>
+          <td class="fig">10%, 11%</td>
+          <td><p>The simple example becomes $10,000 at 10% for 40 years, “over $452,000.” Jack and Blake become Ben and Joey, with funds averaging “about 11%,” still “just under the long-term growth rate of the S&amp;P 500.” Ben ends with “over $2.1 million” and Joey with “more than $1.2 million.” A new line says the S&amp;P 500 “historically has an average annual rate of return between 10–12%.”</p>
+          <p class="links">Saved copies: <a href="https://web.archive.org/web/20221207064635/https://www.ramseysolutions.com/retirement/how-does-compound-interest-work">Dec 7, 2022</a> · <a href="https://web.archive.org/web/20261128085232/https://www.ramseysolutions.com/retirement/how-does-compound-interest-work">Nov 28, 2026</a> · <a href="https://www.ramseysolutions.com/retirement/how-does-compound-interest-work">live page</a></p></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-notes">
+    <h2 id="h-notes">Notes</h2>
+    <ul class="src">
+      <li>I looked at one saved copy per quarter, where the Wayback Machine had one. The “Seen” dates are the first and last saved copies I found with that wording. A change can fall anywhere between two of the copies I checked.</li>
+      <li>“Updated” dates come from the dates the pages printed and from their search-engine metadata. Ramsey Solutions sometimes re-dated a page without changing these figures. Those re-datings are mentioned where they happened.</li>
+      <li>The S&amp;P 500 as a 500-stock index started in 1957. Earlier years come from its predecessor indexes, so “the year of the S&amp;P's inception” depends on which series you use. The article said 1926, then 1923, and now starts at 1928 without calling it an inception year.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-src">
+    <h2 id="h-src">Where the numbers come from</h2>
+    <ul class="src">
+      <li>Books: <cite>Financial Peace</cite> (1992), page 68, and its 1995 revision; <cite>The Total Money Makeover</cite> (2003), chapter 9; <cite>Financial Peace University</cite> course materials, editions through 2012.</li>
+      <li>Web pages: the Internet Archive's <a href="https://web.archive.org/">Wayback Machine</a>, with each saved copy linked in the tables above.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("theme");
+  const sync = () => { const dark = root.dataset.theme === "dark"; btn.querySelector("span").textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+  btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("retire-theme", root.dataset.theme); } catch (e) {} sync(); });
+  sync();
+})();
+</script>
+</body>
+</html>

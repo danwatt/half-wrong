@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const H = window.HIST, F = window.FUNDS, WINDOWS = [5, 10, 20, 30, 40];
-  const state = { measure: "avg", target: 0.12, hideFunds: true };
+  const state = { measure: "avg", target: 0.12, hideFunds: true, reach: 1 };
 
   // ---------- data: each series is { name, sub, first, r: [yearly returns] }
   const byYear = (first, r) => ({ first, r });
@@ -16,6 +16,8 @@
     ...F.funds.map((f) => ({ name: `${f.ticker} · ${f.role}`, sub: f.name, ...byYear(F.first, F.returns[f.ticker]) })),
     { name: "VFINX · S&P 500 index fund", sub: "Vanguard 500 Index Fund", ...byYear(F.first, F.compare.SP) },
   ];
+  // the four individual funds sit between the 25%-each row and VFINX, hidden unless asked for
+  const shownFunds = () => FUND_ROWS.filter((s, i) => !(state.hideFunds && i >= 1 && i <= T.length));
   const SP = { name: "S&P 500", sub: "index, dividends reinvested", ...byYear(H.first, H.stocks) };
   // the index in the funds chart: its windows reach back before the funds' record, so every year has a square
   const SP_ROW = { ...SP, name: "S&P 500 index · no costs", sub: "the index itself, dividends reinvested; windows can start before 1977" };
@@ -107,8 +109,7 @@
       svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, `${w}-year windows`));
       svg.appendChild(el("text", { x: W - R + 12, y: y + 14 }, `reached ${tgt()}`));
       y += 22;
-      // the four individual funds sit between the 25%-each row and VFINX, hidden unless asked for
-      FUND_ROWS.filter((s, i) => !(state.hideFunds && i >= 1 && i <= T.length)).forEach((s) => {
+      shownFunds().forEach((s) => {
         const name = el("text", { class: "series", x: 0, y: y + h - 3 }, s.name);
         name.appendChild(el("title", {}, s.sub)); svg.appendChild(name);
         const c = drawRow(svg, s, w, null, y, h, x, cw, true);
@@ -272,9 +273,12 @@
   }
 
   // ---------- the summary table
+  // rows of both summary tables: [series, first start year (null: its own first year), label]
+  const RATE_ROWS = () => [...shownFunds().map((s) => [s, null, s.name]),
+    [SP, F.first, `S&P 500 index, ${F.first}–${H.last}`], [SP, 1928, `S&P 500 index, 1928–${H.last}`]];
+
   function drawRates() {
-    const rows = [...FUND_ROWS.map((s) => [s, null, s.name]),
-      [SP, F.first, `S&P 500 index, ${F.first}–${H.last}`], [SP, 1928, "S&P 500 index, 1928–2025"], [SP, 1872, "S&P 500 index, 1872–2025"]];
+    const rows = RATE_ROWS();
     // shaded by the share that reached the target: blue past half, red short of it, deeper the further from half
     const shade = (q) => mix(PAL.surface, q >= 0.5 ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(q - 0.5) / 0.5));
     const cell = (s, from, w) => { const ws = windows(s, w, from), k = ws.filter((v) => v.v >= state.target).length, q = k / ws.length; return `<td style="background:${shade(q)}">${Math.round(100 * q)}%<small>${k}/${ws.length}</small></td>`; };
@@ -282,6 +286,7 @@
       rows.map(([s, from, name]) => `<tr><td>${name}</td>${WINDOWS.map((w) => cell(s, from, w)).join("")}</tr>`).join("") + "</tbody>";
     const whole = (s, from) => windows(s, s.r.length - (from - s.first), from)[0];
     const sp28 = whole(SP, 1928), sp81 = whole(SP, F.first), four = whole(FUND_ROWS[0], F.first);
+    drawSafe(rows);
     document.getElementById("rates-note").textContent = `Over each whole stretch, the S&P 500 averaged ${pct(sp28.avg)} a year from 1928 (${pct(sp28.cagr)} compounded), and ${pct(sp81.avg)} from ${F.first} (${pct(sp81.cagr)} compounded). The four funds averaged ${pct(four.avg)} from ${F.first} (${pct(four.cagr)} compounded).`;
   }
 
@@ -297,6 +302,54 @@
     return `<span class="sw"><i style="background:${color(T - b / 2, span)}"></i>Short of ${tgt()}</span>` +
       `<span class="scale"><span class="bar" style="background:linear-gradient(90deg, ${stops})"></span><span class="ticks">${ticks}</span></span>` +
       `<span class="sw"><i style="background:${color(T + a / 2, span)}"></i>${tgt()} or more ${hitLabel}</span>`;
+  }
+
+  // ---------- the safe rate: the most that every window of a length reached (its worst window's rate),
+  // or, with the "Reached by" choice, the most that 9 in 10, 3 in 4 or half of them reached
+  const REACH = { 1: "every window", 0.9: "9 in 10 windows", 0.75: "3 in 4 windows", 0.5: "half the windows" };
+  const signed = (v) => (v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(1) + "%";
+  let SAFE = []; // each cell's windows, for the hover
+  function rankOf(ws) {
+    const sorted = ws.slice().sort((a, b) => a.v - b.v);
+    // at least that share of windows reached the value at this rank
+    return { sorted, pick: sorted[Math.floor(ws.length * (1 - state.reach) + 1e-9)] };
+  }
+  function drawSafe(rows) {
+    // shaded against the target like the charts, but lighter so the numbers stay readable
+    const shade = (v) => mix(PAL.surface, v >= state.target ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(v - state.target) / 0.12));
+    SAFE = [];
+    const cell = (s, from, w, name) => {
+      const ws = windows(s, w, from), { sorted, pick } = rankOf(ws);
+      SAFE.push({ name, w, ws, sorted, pick });
+      return `<td data-i="${SAFE.length - 1}" style="background:${shade(pick.v)}">${signed(pick.v)}<small>${pick.y0}–${pick.y1}</small></td>`;
+    };
+    document.getElementById("safe").innerHTML = `<thead><tr><th>Reached by ${REACH[state.reach]}, ${label()}</th>${WINDOWS.map((w) => `<th>${w} years</th>`).join("")}</tr></thead><tbody>` +
+      rows.map(([s, from, name]) => `<tr><td>${name}</td>${WINDOWS.map((w) => cell(s, from, w, name)).join("")}</tr>`).join("") + "</tbody>";
+    document.querySelectorAll(".reach-who").forEach((e) => (e.textContent = REACH[state.reach]));
+    document.querySelectorAll("[data-reach]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.reach === state.reach)));
+  }
+  // hover a cell: every window of that length as a bar, placed by its last year, with the cell's value as a line
+  function safeTip(e) {
+    const td = e.target.closest("td[data-i]");
+    if (!td) return hideTip();
+    const c = SAFE[+td.dataset.i], ws = c.ws, n = ws.length;
+    // the scale hugs the windows and the target, so close values still look different; bars grow from the
+    // bottom of the scale, or from 0% when some windows lost money
+    const vs = ws.map((o) => o.v), top = Math.max(state.target, ...vs), bot = Math.min(state.target, ...vs), pad = (top - bot) * 0.25 || 0.01;
+    const W = 260, Hh = 80, hi = top + pad * 0.4, lo = bot < 0 ? bot - pad * 0.4 : Math.max(0, bot - pad), base = bot < 0 ? 0 : lo;
+    const y = (v) => 4 + (Hh - 8) * (1 - (v - lo) / (hi - lo)), bw = W / n;
+    const bars = ws.map((o, k) => `<rect x="${(k * bw).toFixed(1)}" y="${Math.min(y(o.v), y(base)).toFixed(1)}" width="${Math.max(1, bw - (bw > 4 ? 1 : 0)).toFixed(1)}" height="${Math.max(1, Math.abs(y(o.v) - y(base))).toFixed(1)}" fill="${color(o.v)}"${o === c.pick ? ' stroke="var(--text-primary)" stroke-width="1.5"' : ""}/>`).join("");
+    const line = (v, dash, op) => `<line x1="0" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--text-primary)" stroke-width="1" opacity="${op}" ${dash ? 'stroke-dasharray="3 3"' : ""}/>`;
+    const svg = `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" style="display:block;margin:6px 0 2px">${bars}${line(state.target, false, 0.45)}${line(c.pick.v, true, 1)}</svg>` +
+      `<div class="t-row" style="font-size:11.5px;color:var(--muted)"><span>ends ${ws[0].y1}</span><span>ends ${ws[n - 1].y1}</span></div>`;
+    const med = c.sorted[Math.floor((n - 1) / 2)], best = c.sorted[n - 1], worst = c.sorted[0];
+    const rows = [["Worst", worst], ["Median", med], ["Best", best]].map(([k, o]) => `<div class="t-row"><span>${k}</span><span>${signed(o.v)} <small>${o.y0}–${o.y1}</small></span></div>`).join("");
+    // short records get every window listed, lowest first
+    const list = n <= 12 ? `<div style="margin-top:6px;columns:2;column-gap:14px;font-size:12px">${c.sorted.map((o) => `<div${o === c.pick ? ' style="font-weight:700"' : ""}>${o.y0}–${o.y1}: ${signed(o.v)}</div>`).join("")}</div>` : "";
+    tip.innerHTML = `<b>${c.name}, ${c.w}-year windows</b> (${n}, ${label()})<br>Dashed line: ${signed(c.pick.v)}, reached by ${REACH[state.reach]}. Faint line: ${tgt()}.` + svg + rows + list;
+    tip.hidden = false;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), yy = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
+    tip.style.left = x + "px"; tip.style.top = yy + "px";
   }
 
   function drawRamp() {
@@ -315,7 +368,7 @@
     slider.value = (state.target * 100).toFixed(1); document.getElementById("o-target").textContent = tgt();
     document.querySelectorAll(".tgt").forEach((e) => (e.textContent = tgt()));
     drawRamp(); drawFunds(); drawLife(); drawSP(); drawRates();
-    history.replaceState(null, "", `#m=${state.measure}` + (state.target !== 0.12 ? `&t=${(state.target * 100).toFixed(1)}` : "") + (state.hideFunds ? "" : "&f=all"));
+    history.replaceState(null, "", `#m=${state.measure}` + (state.target !== 0.12 ? `&t=${(state.target * 100).toFixed(1)}` : "") + (state.hideFunds ? "" : "&f=all") + (state.reach === 1 ? "" : `&r=${state.reach * 100}`));
   }
   // settings from the address, so a view can be shared
   const p = new URLSearchParams(location.hash.slice(1));
@@ -323,6 +376,11 @@
   const t = +p.get("t");
   if (t >= 10 && t <= 13) state.target = Math.round(t * 10) / 1000;
   if (p.get("f") === "all") state.hideFunds = false;
+  if (REACH[+p.get("r") / 100]) state.reach = +p.get("r") / 100;
+  document.querySelectorAll("[data-reach]").forEach((b) => b.addEventListener("click", () => { state.reach = +b.dataset.reach; render(); }));
+  const safeTable = document.getElementById("safe");
+  safeTable.addEventListener("mousemove", safeTip);
+  safeTable.addEventListener("mouseleave", hideTip);
   document.getElementById("hide-funds").addEventListener("change", (e) => { state.hideFunds = e.target.checked; render(); });
   document.getElementById("target").addEventListener("input", (e) => { state.target = Math.round(+e.target.value * 10) / 1000; render(); });
   document.querySelectorAll("[data-measure]").forEach((b) => b.addEventListener("click", () => { state.measure = b.dataset.measure; render(); }));

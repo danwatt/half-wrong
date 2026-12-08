@@ -38,6 +38,11 @@
   table.ex.fees td a { color: inherit; }
   @media (max-width: 560px) { #class-seg { flex-wrap: nowrap; } #class-seg button { padding-left: 9px; padding-right: 9px; } #class-seg .long { display: none; } }
   @media (max-width: 560px) { table.rates .nm { display: none; } table.rates th, table.rates td { padding: 5px 8px; } }
+  table.top10 th small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+  table.top10 td.nil { color: var(--muted); }
+  table.top10 :is(th, td) { padding: 4px 10px; }
+  table.top10 tfoot :is(th, td) { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
+  .card h3#h-top { margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -113,6 +118,50 @@
     </details>
   </section>
 
+  <section class="card" aria-labelledby="h-sp">
+    <h2 id="h-sp">The S&amp;P 500, and the fund that copies it</h2>
+    <p class="note">The S&amp;P 500 is a list of about 500 of the largest US companies, picked by a committee at S&amp;P Dow Jones Indices. Bigger companies count for more: a company worth twice as much moves the index twice as much. The 500-company version started in 1957. The longer history on this site uses S&amp;P's earlier, smaller index back to 1928, and Robert Shiller's rebuilt numbers before that. The returns here add the dividends back in, as if they were reinvested. The index level you see on the news leaves them out.</p>
+    <p class="note">You can't buy the index itself. It's just a number someone calculates. What you can buy is an index fund that holds the same companies in the same amounts. The one used on this site is <b>Vanguard 500 Index (VFINX)</b>, which started in August 1976. It was the first index fund most regular investors could buy, and it gives this project a real fund's record to put next to the American Funds from 1977 on.</p>
+    <p class="note">VFINX lands very close to the index, but a little behind, for a few reasons:</p>
+    <ul class="src">
+      <li><b>It costs something to run.</b> The fund pays its expenses out of its own assets. From 1998 to 2025 that was 0.14% to 0.18% a year. The index has no costs at all.</li>
+      <li><b>It can't copy the index perfectly.</b> A fund holds a little cash to pay people who sell, pays trading costs when companies join or leave the index, and gets its dividends on its own schedule.</li>
+      <li><b>The numbers come from different places.</b> The index returns are from Aswath Damodaran (NYU Stern), and the fund's are from Vanguard's filings and Yahoo Finance. A few hundredths of a point either way can just be how each source counts.</li>
+    </ul>
+    <div class="scroll"><table class="ex" id="sp-gap">
+      <thead><tr><th scope="col">Years</th><th scope="col">S&amp;P 500 index</th><th scope="col">VFINX</th><th scope="col">Gap</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1977–1989</th><td>14.50%</td><td>14.11%</td><td>0.39</td></tr>
+        <tr><th scope="row">1990–2002</th><td>9.59%</td><td>9.57%</td><td>0.02</td></tr>
+        <tr><th scope="row">2003–2025</th><td>11.33%</td><td>11.30%</td><td>0.03</td></tr>
+        <tr><th scope="row">1977–2025</th><td>11.69%</td><td>11.57%</td><td>0.12</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Compounded yearly rates, with the gap in percentage points. Over the whole 49 years, $10,000 in the index grew to about $2.26 million, and in VFINX to about $2.14 million. Most of that difference came in the fund's first 13 years. Since 1990 it has trailed by only a few hundredths of a point a year.</p>
+    <h3 id="h-top">The top 10, side by side</h3>
+    <p class="note">Here are the 10 biggest holdings in the index and in each of the four funds. A dot means it's not in that fund's top 10 (it may still own some). Big US tech companies sit at the top of all five. The Investment Company of America, the "growth and income" pick, is actually more concentrated than the index: its top 10 make up 43.4% of the fund, against 35.7% for the S&amp;P 500. The two world funds lead with TSMC, a Taiwanese company the S&amp;P 500 can't hold.</p>
+    <div class="scroll"><table class="ex top10">
+      <thead><tr><th scope="col">Company</th><th scope="col">S&amp;P 500</th><th scope="col">AIVSX<small>growth and income</small></th><th scope="col">AGTHX<small>growth</small></th><th scope="col">CWGIX<small>international</small></th><th scope="col">ANWPX<small>aggressive growth</small></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Apple</th><td>8.02%</td><td class="nil">·</td><td>2.1%</td><td>2.2%</td><td class="nil">·</td></tr>
+        <tr><th scope="row">NVIDIA</th><td>5.34%</td><td>7.1%</td><td>5.2%</td><td>2.3%</td><td>3.0%</td></tr>
+        <tr><th scope="row">Microsoft</th><td>5.31%</td><td>7.3%</td><td>5.3%</td><td>2.8%</td><td>3.0%</td></tr>
+        <tr><th scope="row">Alphabet</th><td>4.79%*</td><td>4.1%</td><td>4.4%</td><td>3.1%</td><td>2.5%</td></tr>
+        <tr><th scope="row">Amazon</th><td>3.97%</td><td>5.1%</td><td>3.3%</td><td>2.1%</td><td>1.7%</td></tr>
+        <tr><th scope="row">Broadcom</th><td>2.40%</td><td>5.1%</td><td>3.9%</td><td>3.1%</td><td>2.8%</td></tr>
+        <tr><th scope="row">Meta Platforms</th><td>2.19%</td><td>4.0%</td><td>4.8%</td><td class="nil">·</td><td>3.9%</td></tr>
+        <tr><th scope="row">Tesla</th><td>1.84%</td><td class="nil">·</td><td>2.3%</td><td class="nil">·</td><td>2.8%</td></tr>
+        <tr><th scope="row">Eli Lilly</th><td>1.81%</td><td>3.0%</td><td>3.2%</td><td>2.0%</td><td>2.1%</td></tr>
+        <tr><th scope="row">Philip Morris International</th><td class="nil">·</td><td>2.9%</td><td class="nil">·</td><td>2.7%</td><td class="nil">·</td></tr>
+        <tr><th scope="row">Taiwan Semiconductor (TSMC)</th><td class="nil">not in it</td><td>2.6%</td><td>2.5%</td><td>5.4%</td><td>4.8%</td></tr>
+        <tr><th scope="row">ASML</th><td class="nil">not in it</td><td class="nil">·</td><td class="nil">·</td><td>1.4%</td><td>2.4%</td></tr>
+        <tr><th scope="row">British American Tobacco</th><td class="nil">not in it</td><td>2.2%</td><td class="nil">·</td><td class="nil">·</td><td class="nil">·</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">Top 10 together</th><td>35.7%</td><td>43.4%</td><td>37.0%</td><td>27.1%</td><td>29.0%</td></tr></tfoot>
+    </table></div>
+    <p class="note">S&amp;P 500 weights as of December 4, 2026, from State Street's <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">SPY page</a>. Fund holdings as of October 31, 2026, from each fund's Capital Group page (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/wgi-a">Capital World</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>), which update monthly. *The index lists Alphabet's two share classes separately (2.66% and 2.13%); they're added together here, so the S&amp;P 500 column has nine companies in its top 10.</p>
+  </section>
+
   <section class="card" aria-labelledby="h-together">
     <h2 id="h-together">Four labels, one market</h2>
     <p class="note">Every calendar year since 1977, one square per fund. Blue years gained, red years lost. They mostly change color together.</p>
@@ -184,6 +233,8 @@
       <li>The quote: <cite>The Total Money Makeover</cite>, chapter 9.</li>
       <li>Fund returns, 1977–2025: calendar-year total returns at NAV with every distribution reinvested, built by <a href="../explainer-4/build-funds.py">build-funds.py</a>. Through the mid-1990s they are the funds’ own published returns from their SEC filings and Capital Group’s fund pages (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>); after that, Yahoo Finance daily NAVs and distributions. Hover a square for its source.</li>
       <li>The S&amp;P 500 index fund is Vanguard 500 Index (VFINX), from the same script.</li>
+      <li>Top 10 holdings: S&amp;P 500 index weights from <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">State Street’s SPY page</a> (December 4, 2026); each fund’s top equity holdings from its Capital Group page (October 31, 2026).</li>
+      <li>The S&amp;P 500 index, with dividends reinvested: Robert Shiller’s data to 1927 and Aswath Damodaran’s (NYU Stern) from 1928, the same series used throughout this site.</li>
       <li>R share returns, from each class’s first full year to 2025: Yahoo Finance daily NAVs and distributions, reinvested, built by <a href="build-r-shares.py">build-r-shares.py</a>. Five one-off distributions that only one class showed (Growth Fund R-6 in January–April 2019, New Perspective R-6 in March 2019) are left out as data errors; the script lists them.</li>
       <li>Ramsey Solutions’ 401(k): <a href="https://efast2-filings-public.s3.amazonaws.com/prd/2026/10/13/20261013135946NAL0003985697001.pdf#page=35">Form 5500 for The Lampo Group, LLC 401(k) Plan</a> (EIN 62-1593846, plan 001), plan year 2025, filed October 13, 2026 through the Department of Labor’s EFAST2 system. Fund holdings from the attached Schedule H, line 4i schedule of assets held at the end of the year (page 13 of the audit report); participant count from line 6g(2).</li>
       <li>TSP returns, 1988–2025: the TSP’s own monthly and yearly returns, the <a href="https://www.tsp.gov/data/getMonthlyReturnsSummary.csv?Lfunds=1&amp;InvFunds=1&amp;IndexFunds=1&amp;Lifetime=1&amp;Inception=1&amp;Trailing=1">file behind tsp.gov’s rates-of-return page</a>, built by <a href="build-tsp.py">build-tsp.py</a>, which checks each year against its months. Expense ratios and indexes from the <a href="https://www.tsp.gov/c-fund/">C</a>, <a href="https://www.tsp.gov/s-fund/">S</a> and <a href="https://www.tsp.gov/i-fund/">I Fund</a> pages, as of December 31, 2025. Ramsey Solutions’ TSP mixes: <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">its guide to the Thrift Savings Plan</a>.</li>

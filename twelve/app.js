@@ -348,7 +348,7 @@
     document.getElementById("growth-series").innerHTML = rows.map(([, , name]) => `<button role="radio" data-growth="${name}" aria-checked="${name === state.growth}">${name}</button>`).join("");
     const [s, from] = rows.find((r) => r[2] === state.growth);
     const shade = (v) => mix(PAL.surface, v >= state.target ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(v - state.target) / (v >= state.target ? SPAN[1] : SPAN[0])));
-    const rate = (v) => (v < 0 ? `lost ${pct(-v)} a year` : `<em>grew</em> ${pct(v)} a year`);
+    const rate = (v) => (v < 0 ? `<em>lost</em> ${pct(-v)} a year` : `<em>grew</em> ${pct(v)} a year`);
     const cell = (win) => `<td style="background:${shade(win.cagr)}">${money(10000 * win.grow)}<small>${rate(win.cagr)}, <em>averaged</em> ${win.avg < 0 ? "−" : ""}${pct(Math.abs(win.avg))}</small><small>${win.y0}–${win.y1}</small></td>`;
     document.getElementById("growth").innerHTML = `<thead><tr><th>$10,000 over</th><th>At ${tgt()} every year<small>Ramsey's math</small></th><th>Middle stretch</th><th>Worst stretch</th><th>Best stretch</th></tr></thead><tbody>` +
       WINDOWS.map((w) => {

@@ -20,7 +20,9 @@
   .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
   .opts .seg { flex-wrap: wrap; }
   .opts .seg button:disabled { opacity: 0.4; cursor: not-allowed; }
-  #chart { margin-top: 6px; max-width: 1040px; }
+  #chart, #pick-chart { margin-top: 6px; max-width: 1040px; }
+  button.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--bluebonnet); text-decoration: underline; cursor: pointer; }
+  #pick { margin: 8px 0 6px; padding-top: 10px; border-top: 1px solid var(--border); }
   table#dist td small, table#dist th small { display: block; margin-left: 0; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
   table#dist td { vertical-align: top; }
   table#dist tr.promise td, table#dist tr.promise th { font-weight: 700; }
@@ -70,6 +72,11 @@
       </div>
     </div>
     <div class="scroll"><svg class="chart" id="chart" role="img" aria-label="Every stretch of the chosen length, with the ending balance of the monthly investment, and lines at the promised amount and half of it"></svg></div>
+    <p class="note" id="pick-hint">Click a bar to follow that stretch month by month.</p>
+    <div id="pick" hidden>
+      <p class="note" id="pick-cap"></p>
+      <div class="scroll"><svg class="chart" id="pick-chart" role="img" aria-label="The picked stretch month by month: what the money held, what 1% a month would hold, and what went in"></svg></div>
+    </div>
     <div class="scroll"><table class="rates" id="dist"></table></div>
   </section>
 
@@ -96,7 +103,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=7"></script>
 <script>
 (() => {
   const root = document.documentElement, btn = document.getElementById("theme");

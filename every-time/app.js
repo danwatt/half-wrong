@@ -5,7 +5,7 @@
   "use strict";
   const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
   const BOOK = 2011, BOOK_NAME = "The Complete Guide to Money, 2011";
-  const DEF = { amt: 50, pay: 50, total: 50, s: "sp1928", sort: "year" };
+  const DEF = { amt: 50, pay: 50, total: 50, s: "sp1928", sort: "year", pick: null };
   const state = { ...DEF };
 
   const SERIES = [
@@ -35,6 +35,16 @@
     return { y0: s.first + i, y1: s.first + i + state.total - 1, bal, avg: avg / state.total, cagr: Math.pow(grow, 1 / state.total) - 1 };
   }
   const stretches = (s) => { const out = []; for (let i = 0; i + state.total <= s.r.length; i++) out.push(stretch(s, i)); return out; };
+  // the same stretch month by month: what the money held, what the book's 1% a month would hold, and what went in
+  function path(s, i) {
+    const pts = [{ bal: 0, prom: 0, put: 0 }];
+    let bal = 0, prom = 0, put = 0;
+    for (let y = 0; y < state.total; y++) {
+      const m = Math.pow(1 + s.r[i + y], 1 / 12) - 1, dep = y < state.pay ? state.amt : 0;
+      for (let k = 0; k < 12; k++) { bal = bal * (1 + m) + dep; prom = prom * 1.01 + dep; put += dep; pts.push({ bal, prom, put }); }
+    }
+    return pts;
+  }
 
   // ---------- formatting
   const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
@@ -77,7 +87,7 @@
   function drawReal() {
     const s = series(), ws = stretches(s), n = ws.length, P = promise();
     const svg = document.getElementById("chart"), dist = document.getElementById("dist"), count = document.getElementById("count");
-    svg.innerHTML = ""; dist.innerHTML = "";
+    svg.innerHTML = ""; dist.innerHTML = ""; CUR = null;
     document.querySelectorAll("[data-series]").forEach((b) => {
       const o = SERIES.find((x) => x.key === b.dataset.series), ok = fits(o);
       b.setAttribute("aria-checked", String(b.dataset.series === s.key));
@@ -85,7 +95,8 @@
       b.title = ok ? "" : `${o.r.length} years of data, too few for a ${state.total}-year stretch`;
     });
     document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.sort === state.sort)));
-    if (!n) { count.innerHTML = `There’s no ${state.total}-year stretch in ${s.name}. Try fewer years, or the S&amp;P 500 back to 1872.`; svg.setAttribute("viewBox", "0 0 1040 1"); return; }
+    if (!n) { count.innerHTML = `There’s no ${state.total}-year stretch in ${s.name}. Try fewer years, or the S&amp;P 500 back to 1872.`; svg.setAttribute("viewBox", "0 0 1040 1"); drawPick(); return; }
+    CUR = { s, ws, P };
 
     const sorted = ws.slice().sort((a, b) => a.bal - b.bal), mid = sorted[Math.floor(n / 2)];
     const at = (q) => sorted[Math.min(n - 1, Math.max(0, Math.round(q * (n - 1))))];
@@ -106,6 +117,10 @@
       const x = L + i * bw;
       const r = el("rect", { class: "cell" + (o === mid ? " on" : ""), x: x + gap / 2, y: y(o.bal), width: Math.max(0.5, bw - gap), height: Math.max(1, y(0) - y(o.bal)), fill: color(o.bal / P) });
       if (o === mid) r.setAttribute("style", "stroke: var(--text-primary); stroke-width: 1.5");
+      r.style.cursor = "pointer";
+      r.addEventListener("click", () => { state.pick = state.pick === o.y0 ? null : o.y0; hideTip(); render(); if (state.pick != null) document.getElementById("pick").scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+      // the picked stretch: a caret above its bar
+      if (o.y0 === state.pick) svg.appendChild(el("path", { d: `M${x + bw / 2 - 6},${y(o.bal) - 12} h12 l-6,8 z`, fill: "var(--text-primary)", "pointer-events": "none" }));
       r.addEventListener("mousemove", (e) => {
         tip.innerHTML = `<b>${s.name.split(",")[0]}, ${o.y0}–${o.y1}</b>${o === mid ? " (the middle stretch)" : ""}<br>` +
           `<div class="t-row"><span>Ended with</span><span><b>${money(o.bal)}</b></span></div>` +
@@ -171,6 +186,79 @@
     dist.innerHTML = `<thead><tr><th scope="col"></th><th scope="col">Ending balance</th><th scope="col">Share of the promise</th></tr></thead><tbody>${rows.join("")}</tbody>`;
   }
 
+  // ---------- one picked stretch, month by month
+  let CUR = null;
+  function drawPick() {
+    const box = document.getElementById("pick"), svg = document.getElementById("pick-chart"), hint = document.getElementById("pick-hint");
+    const o = CUR && CUR.ws.find((w) => w.y0 === state.pick);
+    if (!o) { state.pick = null; box.hidden = true; hint.hidden = !CUR; svg.innerHTML = ""; return; }
+    box.hidden = false; hint.hidden = true; svg.innerHTML = "";
+    const { s, P } = CUR, pts = path(s, o.y0 - s.first), N = pts.length - 1, last = pts[N];
+    const lastDep = o.y0 + state.pay - 1, stop = pts[12 * state.pay];
+    document.getElementById("pick-cap").innerHTML =
+      `<b>${s.name.split(",")[0]}, ${o.y0}–${o.y1}.</b> ${money(state.amt)} a month for ${years(state.pay)} ended with <b>${money(o.bal)}</b>, ${share(o.bal / P)} of the promised ${money(P)}. ` +
+      (state.pay < state.total ? `When the deposits stopped at the end of ${lastDep}, it held ${money(stop.bal)}, against ${money(stop.prom)} at 1% a month. ` : "") +
+      `Its years <em>averaged</em> ${pct(o.avg)} and <em>grew</em> ${pct(o.cagr)} a year. <button class="linkish" type="button" id="pick-close">Close</button>`;
+    document.getElementById("pick-close").addEventListener("click", () => { state.pick = null; render(); });
+
+    const W = 1040, Hh = 300, L = 70, R = 210, Tp = 34, B = 40;
+    const top = Math.max(last.prom, ...pts.map((p) => p.bal)) * 1.06;
+    const x = (m) => L + (W - L - R) * m / N, y = (v) => Tp + (Hh - Tp - B) * (1 - v / top);
+    const step = niceStep(top);
+    for (let v = 0; v <= top; v += step) {
+      svg.appendChild(el("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      svg.appendChild(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, shortMoney(v)));
+    }
+    const every = state.total > 30 ? 10 : state.total > 12 ? 5 : 1;
+    for (let Y = o.y0; Y <= o.y1; Y++) if (Y === o.y0 || (Y % every === 0 && Y - o.y0 >= Math.max(2, every / 2))) svg.appendChild(el("text", { x: x(12 * (Y - o.y0)), y: Hh - 22, "text-anchor": Y === o.y0 ? "start" : "middle" }, String(Y)));
+    svg.appendChild(el("text", { x: L, y: Hh - 4 }, "Each month, from the first deposit in January " + o.y0 + " to December " + o.y1));
+    // the last deposit, when money stops going in before the end
+    if (state.pay < state.total) {
+      const X = x(12 * state.pay);
+      svg.appendChild(el("line", { x1: X, x2: X, y1: Tp - 12, y2: y(0), stroke: PAL.ink, "stroke-width": 1.25, "stroke-dasharray": "4 3", opacity: 0.6, "pointer-events": "none" }));
+      svg.appendChild(el("text", { x: X + 5, y: Tp - 4, style: "fill: var(--text-secondary); font-weight: 700" }, `Last deposit, Dec ${lastDep}`));
+    }
+    const line = (key, attrs) => svg.appendChild(el("path", { d: pts.map((p, m) => (m ? "L" : "M") + x(m).toFixed(1) + "," + y(p[key]).toFixed(1)).join(""), fill: "none", "stroke-linejoin": "round", "pointer-events": "none", ...attrs }));
+    line("put", { stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "2 3", opacity: 0.6 });
+    line("prom", { stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "6 4" });
+    const hitColor = o.bal >= P ? PAL.hit : PAL.miss;
+    line("bal", { stroke: hitColor, "stroke-width": 2.5 });
+    // end values in the right margin, pushed apart when close
+    const labels = [
+      { v: last.prom, title: "The promise, 1% a month", sub: money(last.prom), cls: "tlabel" },
+      { v: last.bal, title: "What it actually held", sub: `${money(last.bal)} · ${share(last.bal / P)}`, cls: "tlabel", color: hitColor },
+      { v: last.put, title: "Put in", sub: money(last.put), cls: "" },
+    ].map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
+    labels.forEach((l, k) => { if (k && l.ly < labels[k - 1].ly + 30) l.ly = labels[k - 1].ly + 30; });
+    labels.forEach((l) => {
+      svg.appendChild(el("text", { class: l.cls, x: W - R + 12, y: l.ly - 4, style: l.color ? `fill: ${l.color}` : "" }, l.title));
+      svg.appendChild(el("text", { x: W - R + 12, y: l.ly + 12 }, l.sub));
+    });
+    svg.appendChild(el("text", { class: "tlabel", x: L, y: 16 }, `${s.name.split(",")[0]}, ${o.y0}–${o.y1}: ${money(state.amt)} a month for ${years(state.pay)}, month by month`));
+
+    // hover: the year under the pointer, at its December
+    const cross = el("line", { y1: Tp, y2: y(0), stroke: PAL.ink, "stroke-width": 1, opacity: 0.5, "pointer-events": "none", visibility: "hidden" });
+    const dot = el("circle", { r: 4, fill: hitColor, stroke: "var(--surface-raised)", "stroke-width": 2, "pointer-events": "none", visibility: "hidden" });
+    svg.append(cross, dot);
+    const hit = el("rect", { x: L, y: Tp, width: W - L - R, height: y(0) - Tp, fill: "transparent" });
+    hit.addEventListener("mousemove", (e) => {
+      const b = svg.getBoundingClientRect(), mx = (e.clientX - b.left) * (W / b.width);
+      const yi = Math.min(state.total - 1, Math.max(0, Math.floor((mx - L) / ((W - L - R) / state.total)))), m = 12 * (yi + 1), p = pts[m];
+      cross.setAttribute("x1", x(m)); cross.setAttribute("x2", x(m)); cross.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", x(m)); dot.setAttribute("cy", y(p.bal)); dot.setAttribute("visibility", "visible");
+      tip.innerHTML = `<b>End of ${o.y0 + yi}</b> (year ${yi + 1} of ${state.total})<br>` +
+        `<div class="t-row"><span>That year’s return</span><span>${pct(s.r[o.y0 - s.first + yi])}</span></div>` +
+        `<div class="t-row"><span>Held</span><span><b>${money(p.bal)}</b></span></div>` +
+        `<div class="t-row"><span>At 1% a month</span><span>${money(p.prom)}</span></div>` +
+        `<div class="t-row"><span>Share of that</span><span>${share(p.bal / p.prom)}</span></div>` +
+        `<div class="t-row"><span>Put in so far</span><span>${money(p.put)}</span></div>`;
+      placeTip(e);
+    });
+    hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
+    svg.appendChild(hit);
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+  }
+
   // ---------- state, inputs and the address
   const inputs = { amt: document.getElementById("in-amt"), pay: document.getElementById("in-pay"), total: document.getElementById("in-total") };
   const LIM = { amt: [1, 100000], pay: [1, 80], total: [1, 80] };
@@ -184,9 +272,9 @@
     return true;
   }
   function render() {
-    readPalette(); drawPromise(); drawReal();
+    readPalette(); drawPromise(); drawReal(); drawPick();
     const p = new URLSearchParams();
-    for (const k of ["amt", "pay", "total", "s", "sort"]) if (state[k] !== DEF[k]) p.set(k, state[k]);
+    for (const k of ["amt", "pay", "total", "s", "sort", "pick"]) if (state[k] !== DEF[k]) p.set(k, state[k]);
     history.replaceState(null, "", p.toString() ? "#" + p : location.pathname);
   }
   const syncInputs = (skip) => { for (const k in inputs) if (k !== skip) inputs[k].value = state[k]; };
@@ -195,6 +283,7 @@
   for (const k of ["amt", "pay", "total"]) if (p.has(k)) setFrom(k, p.get(k));
   if (SERIES.some((s) => s.key === p.get("s"))) state.s = p.get("s");
   if (p.get("sort") === "growth") state.sort = "growth";
+  if (/^\d{4}$/.test(p.get("pick") || "")) state.pick = +p.get("pick");
   syncInputs();
 
   for (const k in inputs) {

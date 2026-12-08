@@ -14,7 +14,9 @@
     { key: "four", name: "Ramsey’s four funds, 1977–2025", first: F.first, r: F.returns[T[0]].map((_, i) => T.reduce((a, t) => a + F.returns[t][i], 0) / T.length) },
     { key: "vfinx", name: "VFINX index fund, 1977–2025", first: F.first, r: F.compare.SP },
   ];
-  const series = () => SERIES.find((s) => s.key === state.s) || SERIES[0];
+  // a series with too few years for one stretch is greyed out; the choice is kept, and comes back once the years fit
+  const fits = (s) => s.r.length >= state.total;
+  const series = () => { const s = SERIES.find((o) => o.key === state.s) || SERIES[0]; return fits(s) ? s : SERIES[0]; };
 
   // ---------- the math
   // a steady monthly rate i: deposits at the end of each month for pay years, then growth alone until total years
@@ -76,7 +78,12 @@
     const s = series(), ws = stretches(s), n = ws.length, P = promise();
     const svg = document.getElementById("chart"), dist = document.getElementById("dist"), count = document.getElementById("count");
     svg.innerHTML = ""; dist.innerHTML = "";
-    document.querySelectorAll("[data-series]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.series === s.key)));
+    document.querySelectorAll("[data-series]").forEach((b) => {
+      const o = SERIES.find((x) => x.key === b.dataset.series), ok = fits(o);
+      b.setAttribute("aria-checked", String(b.dataset.series === s.key));
+      b.disabled = !ok;
+      b.title = ok ? "" : `${o.r.length} years of data, too few for a ${state.total}-year stretch`;
+    });
     document.querySelectorAll("[data-sort]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.sort === state.sort)));
     if (!n) { count.innerHTML = `There’s no ${state.total}-year stretch in ${s.name}. Try fewer years, or the S&amp;P 500 back to 1872.`; svg.setAttribute("viewBox", "0 0 1040 1"); return; }
 

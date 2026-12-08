@@ -19,6 +19,7 @@
   .inputs .unit.post span { right: 10px; } .inputs .unit.post input { padding-right: 52px; }
   .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
   .opts .seg { flex-wrap: wrap; }
+  .opts .seg button:disabled { opacity: 0.4; cursor: not-allowed; }
   #chart { margin-top: 6px; max-width: 1040px; }
   table#dist td small, table#dist th small { display: block; margin-left: 0; font-size: 11px; font-weight: 400; color: var(--text-secondary); }
   table#dist td { vertical-align: top; }
@@ -95,7 +96,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script>
 (() => {
   const root = document.documentElement, btn = document.getElementById("theme");

@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const H = window.HIST, F = window.FUNDS, WINDOWS = [5, 10, 20, 30, 40];
-  const state = { measure: "avg", target: 0.12 };
+  const state = { measure: "avg", target: 0.12, hideFunds: true };
 
   // ---------- data: each series is { name, sub, first, r: [yearly returns] }
   const byYear = (first, r) => ({ first, r });
@@ -17,6 +17,8 @@
     { name: "VFINX · S&P 500 index fund", sub: "Vanguard 500 Index Fund", ...byYear(F.first, F.compare.SP) },
   ];
   const SP = { name: "S&P 500", sub: "index, dividends reinvested", ...byYear(H.first, H.stocks) };
+  // the index in the funds chart: its windows reach back before the funds' record, so every year has a square
+  const SP_ROW = { ...SP, name: "S&P 500 index · no costs", sub: "the index itself, dividends reinvested; windows can start before 1977" };
 
   // one window: the years' returns, averaged and compounded
   function windowOf(s, i, w) {
@@ -36,11 +38,14 @@
   const mix = (c1, c2, u) => { const a = hex(c1), b = hex(c2); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(",")})`; };
   let PAL;
   const readPalette = () => (PAL = { surface: css("surface-raised"), hit: css("bluebonnet"), miss: css("danger"), ink: css("ink") });
-  // ±12 points from the line spans the full ramp; a floor of 0.4 keeps squares near the target clearly one side or the other
-  function color(v) {
+  // ±12 points from the line spans the full ramp; a floor of 0.4 keeps squares near the target clearly one side or the other.
+  // A span is [points below the target, points above] for full color. The lifetime chart uses a tighter one
+  // (LIFE_SPAN, 9% to 18% at a 12% target): lifetime returns only run from about 10% to 19%.
+  const SPAN = [0.12, 0.12], LIFE_SPAN = [0.03, 0.06];
+  function color(v, span = SPAN) {
     const T = state.target;
-    if (v >= T) return mix(PAL.surface, PAL.hit, 0.4 + 0.6 * Math.min(1, (v - T) / 0.12));
-    return mix(PAL.surface, PAL.miss, 0.4 + 0.6 * Math.min(1, (T - v) / 0.12));
+    if (v >= T) return mix(PAL.surface, PAL.hit, 0.4 + 0.6 * Math.min(1, (v - T) / span[1]));
+    return mix(PAL.surface, PAL.miss, 0.4 + 0.6 * Math.min(1, (T - v) / span[0]));
   }
 
   const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
@@ -102,14 +107,19 @@
       svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, `${w}-year windows`));
       svg.appendChild(el("text", { x: W - R + 12, y: y + 14 }, `reached ${tgt()}`));
       y += 22;
-      FUND_ROWS.forEach((s) => {
+      // the four individual funds sit between the 25%-each row and VFINX, hidden unless asked for
+      FUND_ROWS.filter((s, i) => !(state.hideFunds && i >= 1 && i <= T.length)).forEach((s) => {
         const name = el("text", { class: "series", x: 0, y: y + h - 3 }, s.name);
         name.appendChild(el("title", {}, s.sub)); svg.appendChild(name);
         const c = drawRow(svg, s, w, null, y, h, x, cw, true);
         svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText(c)));
         y += rowH;
       });
-      y += 14;
+      const spName = el("text", { class: "series", x: 0, y: y + h - 3 }, SP_ROW.name);
+      spName.appendChild(el("title", {}, SP_ROW.sub)); svg.appendChild(spName);
+      const sc = drawRow(svg, SP_ROW, w, F.first - w + 1, y, h, x, cw, true);
+      svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText(sc)));
+      y += rowH + 14;
     });
     bookMark(svg, x(BOOK), 16, y - 12, "The Total Money Makeover, Sept 2003");
     axis(y + 2);
@@ -230,7 +240,7 @@
       svg.appendChild(el("text", { x: L0 - 8, y: y + h / 2 + 4, "font-size": 11.5, "text-anchor": "end" }, `since ${L.since.slice(-4)}`));
       let hits = 0;
       LIFE_YEARS.forEach((Y) => {
-        const o = lifetime(L, Y), hit = o.v >= state.target, fill = color(o.v);
+        const o = lifetime(L, Y), hit = o.v >= state.target, fill = color(o.v, LIFE_SPAN);
         if (hit) hits++;
         const pub = pubOf(L.t, Y), host = pub ? el("a", { href: pub.url, target: "_blank", rel: "noopener", "aria-label": `${L.t} lifetime to ${Y}: ${pct(o.v, 2)}. Open the fund's ${pub.doc}, ${pub.filed}` }) : svg;
         if (pub) svg.appendChild(host);
@@ -265,39 +275,55 @@
   function drawRates() {
     const rows = [...FUND_ROWS.map((s) => [s, null, s.name]),
       [SP, F.first, `S&P 500 index, ${F.first}–${H.last}`], [SP, 1928, "S&P 500 index, 1928–2025"], [SP, 1872, "S&P 500 index, 1872–2025"]];
-    const cell = (s, from, w) => { const ws = windows(s, w, from), k = ws.filter((v) => v.v >= state.target).length; return `${Math.round((100 * k) / ws.length)}%<small>${k}/${ws.length}</small>`; };
+    // shaded by the share that reached the target: blue past half, red short of it, deeper the further from half
+    const shade = (q) => mix(PAL.surface, q >= 0.5 ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(q - 0.5) / 0.5));
+    const cell = (s, from, w) => { const ws = windows(s, w, from), k = ws.filter((v) => v.v >= state.target).length, q = k / ws.length; return `<td style="background:${shade(q)}">${Math.round(100 * q)}%<small>${k}/${ws.length}</small></td>`; };
     document.getElementById("rates").innerHTML = `<thead><tr><th>Reached ${tgt()} a year, ${label()}</th>${WINDOWS.map((w) => `<th>${w} years</th>`).join("")}</tr></thead><tbody>` +
-      rows.map(([s, from, name]) => `<tr><td>${name}</td>${WINDOWS.map((w) => `<td>${cell(s, from, w)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+      rows.map(([s, from, name]) => `<tr><td>${name}</td>${WINDOWS.map((w) => cell(s, from, w)).join("")}</tr>`).join("") + "</tbody>";
     const whole = (s, from) => windows(s, s.r.length - (from - s.first), from)[0];
     const sp28 = whole(SP, 1928), sp81 = whole(SP, F.first), four = whole(FUND_ROWS[0], F.first);
-    document.getElementById("rates-note").textContent = `Over each whole stretch, the S&P 500 averaged ${pct(sp28.avg)} a year from 1928 (compound ${pct(sp28.cagr)}) and ${pct(sp81.avg)} from ${F.first} (compound ${pct(sp81.cagr)}); the four funds averaged ${pct(four.avg)} from ${F.first} (compound ${pct(four.cagr)}).`;
+    document.getElementById("rates-note").textContent = `Over each whole stretch, the S&P 500 averaged ${pct(sp28.avg)} a year from 1928 (${pct(sp28.cagr)} compounded), and ${pct(sp81.avg)} from ${F.first} (${pct(sp81.cagr)} compounded). The four funds averaged ${pct(four.avg)} from ${F.first} (${pct(four.cagr)} compounded).`;
+  }
+
+  // the color key: span is how far from the target the ramp reaches full color
+  function rampHTML(span, hitLabel) {
+    const T = state.target, [b, a] = span, lo = T - b, hi = T + a, at = (v) => ((v - lo) / (hi - lo)) * 100;
+    const stops = [lo, T - b / 2, T - 0.0001, T, T + a / 2, hi].map((v) => `${color(v, span)} ${at(v)}%`).join(", ");
+    // ticks sit at their real place on the bar, since the two sides can differ in length
+    // and a side's middle tick only shows when that side has room for it
+    const room = (len) => len / (a + b) >= 0.4;
+    const ticks = [lo, room(b) && T - b / 2, T, room(a) && T + a / 2].filter((v) => v !== false)
+      .map((v) => `<span style="left:${at(v)}%">${fmt(v)}</span>`).join("") + `<span style="left:100%">${fmt(hi)}+</span>`;
+    return `<span class="sw"><i style="background:${color(T - b / 2, span)}"></i>Short of ${tgt()}</span>` +
+      `<span class="scale"><span class="bar" style="background:linear-gradient(90deg, ${stops})"></span><span class="ticks">${ticks}</span></span>` +
+      `<span class="sw"><i style="background:${color(T + a / 2, span)}"></i>${tgt()} or more ${hitLabel}</span>`;
   }
 
   function drawRamp() {
-    const T = state.target, lo = T - 0.12, stops = [lo, T - 0.06, T - 0.0001, T, T + 0.06, T + 0.12].map((v) => `${color(v)} ${((v - lo) / 0.24) * 100}%`).join(", ");
-    document.getElementById("ramp").innerHTML =
-      `<span class="sw"><i style="background:${color(T - 0.06)}"></i>Short of ${tgt()}</span>` +
-      `<span class="scale"><span class="bar" style="background:linear-gradient(90deg, ${stops})"></span><span class="ticks">${[-0.12, -0.06, 0, 0.06, 0.12].map((d, i) => `<span>${fmt(T + d)}${i === 4 ? "+" : ""}</span>`).join("")}</span></span>` +
-      `<span class="sw"><i style="background:${color(T + 0.06)}"></i>${tgt()} or more (dotted in the fund rows)</span>`;
+    document.getElementById("ramp").innerHTML = rampHTML(SPAN, "(dotted in the fund rows)");
+    document.getElementById("life-ramp").innerHTML = rampHTML(LIFE_SPAN, "(dotted)");
     document.getElementById("measure-note").innerHTML = state.measure === "avg"
-      ? "<b>Simple average:</b> the years' returns added up and divided by the number of years. This is how Ramsey states the 12%."
-      : "<b>Compound (CAGR):</b> the steady rate that turns the starting money into the ending money, what a balance actually grew at.";
+      ? "<b>Simple average:</b> add up the years' returns and divide by the number of years. This is the way Ramsey states the 12%."
+      : "<b>Compound (CAGR):</b> the steady rate that turns the starting balance into the ending balance. It's what the money actually grew at.";
   }
 
   function render() {
     readPalette();
     document.querySelectorAll("[data-measure]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.measure === state.measure)));
     const slider = document.getElementById("target");
+    document.getElementById("hide-funds").checked = state.hideFunds;
     slider.value = (state.target * 100).toFixed(1); document.getElementById("o-target").textContent = tgt();
     document.querySelectorAll(".tgt").forEach((e) => (e.textContent = tgt()));
     drawRamp(); drawFunds(); drawLife(); drawSP(); drawRates();
-    history.replaceState(null, "", `#m=${state.measure}` + (state.target !== 0.12 ? `&t=${(state.target * 100).toFixed(1)}` : ""));
+    history.replaceState(null, "", `#m=${state.measure}` + (state.target !== 0.12 ? `&t=${(state.target * 100).toFixed(1)}` : "") + (state.hideFunds ? "" : "&f=all"));
   }
   // settings from the address, so a view can be shared
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.get("m") === "cagr") state.measure = "cagr";
   const t = +p.get("t");
   if (t >= 10 && t <= 13) state.target = Math.round(t * 10) / 1000;
+  if (p.get("f") === "all") state.hideFunds = false;
+  document.getElementById("hide-funds").addEventListener("change", (e) => { state.hideFunds = e.target.checked; render(); });
   document.getElementById("target").addEventListener("input", (e) => { state.target = Math.round(+e.target.value * 10) / 1000; render(); });
   document.querySelectorAll("[data-measure]").forEach((b) => b.addEventListener("click", () => { state.measure = b.dataset.measure; render(); }));
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

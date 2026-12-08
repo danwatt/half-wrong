@@ -21,6 +21,14 @@
   .controls .note { margin: 6px 0 2px; }
   .controls .ramp { margin-bottom: 0; }
   section[aria-labelledby] { scroll-margin-top: 170px; }
+  a.concept { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: 1px solid var(--border); border-left: 4px solid var(--bluebonnet); border-radius: 10px; background: var(--surface-sunken); color: var(--text-primary); text-decoration: none; transition: background-color 120ms, border-color 120ms; }
+  a.concept:hover { background: var(--bluebonnet-soft); border-color: var(--bluebonnet); }
+  a.concept .icon { width: 22px; height: 22px; fill: var(--bluebonnet); flex: none; }
+  a.concept > span:not(.go) { display: grid; flex: 1; min-width: 0; }
+  a.concept small { font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--bluebonnet); }
+  a.concept b { font-size: 15px; }
+  a.concept span span { font-size: 13px; color: var(--text-secondary); }
+  a.concept .go { color: var(--bluebonnet); font-size: 18px; flex: none; }
 </style>
 </head>
 <body>
@@ -55,6 +63,8 @@
     <p class="note" id="measure-note"></p>
     <div class="ramp" id="ramp"></div>
   </section>
+
+  <a class="concept" id="h-4f" href="../four-funds/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" opacity=".55"/></svg><span><small>Good time to look up</small><b>Ramsey’s four funds</b><span>Four kinds of stock fund, a quarter in each, and how closely they move together. The next section checks them against 12%.</span></span><span class="go" aria-hidden="true">→</span></a>
 
   <section class="card" aria-labelledby="h-funds">
     <h2 id="h-funds">Ramsey's four funds and an S&amp;P 500 index fund, 1977–2025</h2>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>What if I’m half wrong?</title>
+<title>Saving $625 a month · What if I am Half-Wrong?</title>
 <link rel="stylesheet" href="../vendor/bluebonnet.css">
 <link rel="stylesheet" href="../style.css?v=24">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
@@ -58,112 +58,15 @@
 <main class="viz-root">
   <header class="intro">
     <div>
-    <p class="kicker"><i>The Total Money Makeover</i>, checked against history</p>
-    <h1>What if I’m half wrong?</h1>
-    <p class="lede">Ramsey asks this himself, right after telling a young couple they could retire with <a href="#h-saving">almost $8 million</a>. His retirement advice rests on a few round numbers. Here is how each one held up against real history. <a href="../social/">Charts to share.</a></p>
+    <p class="kicker"><a class="back" href="../">← What if I am Half-Wrong?</a></p>
+    <h1>Saving $625 a month for 40 years</h1>
+    <p class="lede">Ramsey says a young couple saving $625 a month could retire with almost $8 million, then asks, “What if I’m half wrong?” Here is what that saving actually became over every 40-year stretch in the record. <a href="../social/">Charts to share.</a></p>
     </div>
     <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
     </button>
   </header>
   <script src="../wip.js?v=2"></script>
-
-  <section class="card" aria-labelledby="h-book">
-    <h2 id="h-book">What the book says</h2>
-    <blockquote>
-      <p>“How much do you need to retire with dignity and security? How long will it take you to get there? … You are secure and will leave a nice inheritance when you can live off of 8 percent of your nest egg per year. If you make <b>12 percent on your money [on] average</b> and <b>inflation steals 4 percent</b>, <b>8 percent is a dream number</b>. If you make <b>12 percent</b> and only <b>pull out 8 percent</b>, you <b>grow your nest egg by 4 percent per year</b>. That 4 percent <b>keeps your nest egg, and therefore your income, ahead of inflation</b> ’til death do you part. You get a <b>cost-of-living raise from your nest egg every year</b>. If you can live with dignity on $40,000, you need a nest egg of only $500,000.”</p>
-      <footer>Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). Bold added; the ellipsis marks a cut.</footer>
-    </blockquote>
-  </section>
-
-  <section class="card" aria-labelledby="h-claims">
-    <h2 id="h-claims">The advice in four numbers</h2>
-    <ol class="claims">
-      <li class="claim">
-        <span class="big">12%</span>
-        <h3>Stocks earn 12% a year</h3>
-        <p>On average, in good growth stock mutual funds.</p>
-        <a href="#h-returns">Did they? ↓</a>
-      </li>
-      <li class="claim">
-        <span class="big">4%</span>
-        <h3>Prices rise 4% a year</h3>
-        <p>Inflation takes 4 of the 12, leaving 8.</p>
-        <a href="#h-inflation">Did they? ↓</a>
-      </li>
-      <li class="claim">
-        <span class="big">8%</span>
-        <h3>You can spend 8% a year</h3>
-        <p>$40,000 a year from $500,000.</p>
-        <span class="soon">Still being checked</span>
-      </li>
-      <li class="claim">
-        <span class="big">Every <small>year</small></span>
-        <h3>You get a raise</h3>
-        <p>Your income keeps up with prices for life.</p>
-        <span class="soon">Still being checked</span>
-      </li>
-    </ol>
-    <div class="math" aria-label="The arithmetic">
-      <span>12% earned − 8% spent = <b>4% left over</b>, enough to keep up with 4% inflation</span>
-    </div>
-  </section>
-
-  <section class="card" aria-labelledby="h-inflation">
-    <h2 id="h-inflation">Do prices rise 4% a year?</h2>
-    <p class="note">Over the last 100 years, prices rose about 3% a year. They ran hotter in the 1970s and early '80s, and cooler since the book came out. <a href="../inflation/">Every year and every 5 and 10-year stretch →</a></p>
-    <div class="tiles" id="infl-tiles"></div>
-    <div class="legend" aria-hidden="true">
-      <span><i style="background:var(--infl-high)"></i>Year above 4%</span>
-      <span><i style="background:var(--infl-low)"></i>Year at or below 4%</span>
-      <span><i class="line"></i>10-year average</span>
-      <span><i class="dash"></i>Ramsey’s 4%</span>
-      <span><i class="book"></i><span>Book published, 2003</span></span>
-    </div>
-    <div class="scroll"><svg class="chart" id="infl" role="img" aria-label="US inflation each year from 1926 to 2025, with its 10-year average, against Ramsey's 4% and the book's September 2003 publication"></svg></div>
-    <div class="verdict verdict--good" role="note" aria-label="Verdict on the book's 4 percent inflation">
-      <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">✓</span><b>Holds up</b> <span class="verdict__claim">4% inflation</span></p>
-      <p>If anything, 4% is a little high, which is the safe side to miss on. Prices rose 3% a year before the book and 2.6% a year since.</p>
-    </div>
-    <details class="more">
-      <summary>More detail</summary>
-      <p class="note">Prices rose more than 4% in <span id="infl-count"></span>: 12 of them from 1968 to 1981, six around World War II and the Korean War, and only three since the book (2007, 2021 and 2022). Over the 30 years just before the book, which held the 1970s, prices rose 4.9% a year, so 4% looked reasonable at the time.</p>
-      <p class="note">Inflation here is the December to December change in the Consumer Price Index (CPI-U): Robert Shiller's monthly CPI for 1926–1927 and Aswath Damodaran's series (NYU Stern) from 1928, the same figures used throughout this site. Averages are compounded, the steady yearly rate that gets prices from start to end. Hover a year on the chart for its figures.</p>
-      <div class="scroll"><table class="years" id="infl-table"></table></div>
-    </details>
-  </section>
-
-  <a class="concept" id="h-avg" href="../averages/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" opacity=".55"/></svg><span><small>Good time to look up</small><b>Simple average vs compound growth</b><span>The next section uses both kinds of average.</span></span><span class="go" aria-hidden="true">→</span></a>
-
-  <section class="card" aria-labelledby="h-returns">
-    <h2 id="h-returns">Do stocks earn 12% a year?</h2>
-    <p class="note">As a simple average, yes: the S&amp;P 500 averaged about 12% a year both before the book and since. But money grows at the compounded rate, which was lower: 10% a year before the book and 11.3% since.</p>
-    <div class="tiles" id="ret-tiles"></div>
-    <h3>Over 10, 20 and 30 years at a time</h3>
-    <p class="note">Each square is one stretch of years, placed at the year it <b>ended</b>. Blue reached 12% a year; red fell short. Switch between the two kinds of average. The chart starts with stretches that began in 1977, when the funds' record starts; tick the box to see the S&amp;P 500 back to 1926.</p>
-    <div class="opts">
-      <span class="ctl-label">Average</span>
-      <div class="seg" role="radiogroup" aria-label="Measure">
-        <button role="radio" data-measure="avg">Simple</button>
-        <button role="radio" data-measure="cagr">Compounded</button>
-      </div>
-      <label class="early"><input type="checkbox" id="ret-funds"> Show each of the four funds</label>
-      <label class="early"><input type="checkbox" id="ret-early"> Show 1926–1976 <small>(S&amp;P 500 index only)</small></label>
-    </div>
-    <p class="note" id="ret-measure-note"></p>
-    <div class="legend" id="ret-legend" aria-hidden="true"></div>
-    <div class="scroll"><svg class="chart grid-chart" id="ret" role="img" aria-label="Every 10, 20 and 30-year window for the S&amp;P 500 since 1926, VFINX, and Ramsey's four funds since 1977, blended and one by one, colored by whether it reached 12% a year"></svg></div>
-    <div class="verdict verdict--mixed" role="note" aria-label="Verdict on the book's 12 percent">
-      <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">◐</span><b>Half right</b> <span class="verdict__claim">12% a year</span></p>
-      <p>As a simple average, 12% holds. As the rate money actually grows, it falls short: only <span id="ret-verdict-n">19 of 71 thirty-year stretches of the S&amp;P 500, and 7 of 20 for Ramsey's four funds,</span> grew at 12% a year or more.</p>
-    </div>
-    <details class="more">
-      <summary>More detail</summary>
-      <p class="note">The rows are the S&amp;P 500 index itself (no costs), VFINX (Vanguard's S&amp;P 500 index fund, after its costs), and Ramsey's four American Funds, 25% each; tick “Show each of the four funds” to add a row for each. The funds' record starts in 1977. Capital World Growth and Income (CWGIX) began in 1993, so its row starts in 1994, and the four-fund blend uses New Perspective (ANWPX) in its place before then. Hover a square for its numbers.</p>
-      <p class="note">The funds did better before the book than after it. At the end of 2002, their own printed lifetime returns ran from 11.3% to 15.2% a year.</p>
-      <p class="note"><a href="../twelve/">Every 5, 10, 20, 30 and 40-year stretch for each fund, the S&amp;P 500 back to 1872, a target other than 12%, and each fund's lifetime return at every year-end →</a></p>
-    </details>
-  </section>
 
   <a class="concept" id="h-sr" href="../saver-rate/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" opacity=".55"/></svg><span><small>Good time to look up</small><b>Funds' rate vs saver's rate</b><span>Why money added every month grows at a different rate than the funds it's in.</span></span><span class="go" aria-hidden="true">→</span></a>
 
@@ -210,8 +113,6 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="app.js?v=2"></script>
-<script src="returns.js?v=7"></script>
 <script src="saving.js?v=5"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting

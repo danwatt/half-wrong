@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const H = window.HIST, F = window.FUNDS, WINDOWS = [5, 10, 20, 30, 40];
-  const state = { measure: "avg", target: 0.12, hideFunds: true, reach: 1 };
+  const state = { measure: "avg", target: 0.12, hideFunds: true, reach: 1, growth: "S&P 500 index, 1928–2025", growthW: 40 };
 
   // ---------- data: each series is { name, sub, first, r: [yearly returns] }
   const byYear = (first, r) => ({ first, r });
@@ -340,6 +340,107 @@
       : "<b>Compound (CAGR):</b> the steady rate that turns the starting balance into the ending balance. It's what the money actually <em>grew</em> at.";
   }
 
+  // ---------- what $10,000 became: the target every year (Ramsey's math) next to the median, worst and best real stretch.
+  // Dollars don't depend on Measure: they are what the money did. The median is a real stretch, the middle one by ending balance.
+  function drawGrowth() {
+    const rows = RATE_ROWS();
+    if (!rows.some((r) => r[2] === state.growth)) state.growth = rows[rows.length - 1][2];
+    document.getElementById("growth-series").innerHTML = rows.map(([, , name]) => `<button role="radio" data-growth="${name}" aria-checked="${name === state.growth}">${name}</button>`).join("");
+    const [s, from] = rows.find((r) => r[2] === state.growth);
+    const shade = (v) => mix(PAL.surface, v >= state.target ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(v - state.target) / (v >= state.target ? SPAN[1] : SPAN[0])));
+    const rate = (v) => (v < 0 ? `lost ${pct(-v)} a year` : `<em>grew</em> ${pct(v)} a year`);
+    const cell = (win) => `<td style="background:${shade(win.cagr)}">${money(10000 * win.grow)}<small>${rate(win.cagr)}, <em>averaged</em> ${win.avg < 0 ? "−" : ""}${pct(Math.abs(win.avg))}</small><small>${win.y0}–${win.y1}</small></td>`;
+    document.getElementById("growth").innerHTML = `<thead><tr><th>$10,000 over</th><th>At ${tgt()} every year<small>Ramsey's math</small></th><th>Middle stretch</th><th>Worst stretch</th><th>Best stretch</th></tr></thead><tbody>` +
+      WINDOWS.map((w) => {
+        const ws = windows(s, w, from).sort((a, b) => a.grow - b.grow);
+        return `<tr${w === state.growthW ? ' class="on"' : ""}><td>${w} years<small><button type="button" class="linkish" data-gw="${w}" aria-pressed="${w === state.growthW}">${ws.length} stretches</button></small></td><td>${money(10000 * Math.pow(1 + state.target, w))}<small><em>grew</em> ${tgt()} a year</small></td>` +
+          cell(ws[Math.floor(ws.length / 2)]) + cell(ws[0]) + cell(ws[ws.length - 1]) + "</tr>";
+      }).join("") + "</tbody>";
+    drawGrowthChart(s, from, state.growthW);
+  }
+
+  // every stretch of one length, lined up from least money to most, with Ramsey's math as a line across
+  const niceStep = (span) => { const p = Math.pow(10, Math.floor(Math.log10(span / 5))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((st) => span / st <= 6); };
+  const shortMoney = (v) => (v >= 1e6 ? "$" + +(v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + Math.round(v / 1e3) + "K" : money(v));
+  function drawGrowthChart(s, from, w) {
+    const svg = document.getElementById("growth-chart"); svg.innerHTML = "";
+    const ws = windows(s, w, from).sort((a, b) => a.grow - b.grow), n = ws.length, mid = Math.floor(n / 2);
+    const W = 1040, Hh = 300, L = 70, R = 200, T = 34, B = 40;
+    const exp = 10000 * Math.pow(1 + state.target, w), top = Math.max(exp, ...ws.map((o) => 10000 * o.grow)) * 1.06;
+    const y = (v) => T + (Hh - T - B) * (1 - v / top), bw = (W - L - R) / n, gap = bw > 6 ? 1 : 0.4;
+    const step = niceStep(top);
+    for (let v = 0; v <= top; v += step) {
+      svg.appendChild(el("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      svg.appendChild(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, shortMoney(v)));
+    }
+    ws.forEach((o, i) => {
+      const v = 10000 * o.grow, x = L + i * bw;
+      const r = el("rect", { class: "cell" + (i === mid ? " on" : ""), x: x + gap / 2, y: y(v), width: Math.max(0.5, bw - gap), height: Math.max(1, y(0) - y(v)), fill: color(o.cagr) });
+      r.addEventListener("mousemove", (e) => {
+        tip.innerHTML = `<b>${s.name === "S&P 500" ? "S&P 500 index" : s.name}, ${o.y0}–${o.y1}</b>${i === mid ? " (the middle stretch)" : ""}<br>` +
+          `<div class="t-row"><span>$10,000 became</span><span><b>${money(v)}</b></span></div>` +
+          `<div class="t-row"><span>At ${tgt()} every year</span><span>${money(exp)}</span></div>` +
+          `<div class="t-row"><span>Grew</span><span>${o.cagr < 0 ? "−" : ""}${pct(Math.abs(o.cagr))} a year</span></div>` +
+          `<div class="t-row"><span>Averaged</span><span>${o.avg < 0 ? "−" : ""}${pct(Math.abs(o.avg))} a year</span></div>`;
+        tip.hidden = false;
+        const tx = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), ty = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
+        tip.style.left = tx + "px"; tip.style.top = ty + "px";
+      });
+      r.addEventListener("mouseleave", hideTip);
+      svg.appendChild(r);
+    });
+    // the median, labeled above its bar
+    // (lifted clear of the 12% line when the two sit close together)
+    const mv = 10000 * ws[mid].grow, mx = L + mid * bw + bw / 2, expY = y(10000 * Math.pow(1 + state.target, w));
+    const my = Math.abs(y(mv) - expY) < 16 ? Math.min(y(mv), expY) - 10 : y(mv) - 8;
+    svg.appendChild(el("text", { class: "tlabel", x: mx, y: my, "text-anchor": "middle" }, `Middle: ${money(mv)}`));
+    // Ramsey's math as a dashed line across, labeled in the right margin
+    const above = ws.filter((o) => 10000 * o.grow >= exp).length;
+    svg.appendChild(el("line", { x1: L, x2: W - R + 6, y1: y(exp), y2: y(exp), stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "6 4", "pointer-events": "none" }));
+    svg.appendChild(el("text", { class: "tlabel", x: W - R + 12, y: y(exp) - 4 }, `At ${tgt()} every year`));
+    svg.appendChild(el("text", { x: W - R + 12, y: y(exp) + 12 }, `${money(exp)} · ${above} of ${n} got there`));
+    // "half wrong" for the long stretches: ending with less than half of what Ramsey's math promised
+    if (w >= 30) {
+      const half = exp / 2, below = ws.filter((o) => 10000 * o.grow < half).length;
+      svg.appendChild(el("line", { x1: L, x2: W - R + 6, y1: y(half), y2: y(half), stroke: PAL.miss, "stroke-width": 1.75, "stroke-dasharray": "6 4", "pointer-events": "none" }));
+      svg.appendChild(el("text", { class: "tlabel", x: W - R + 12, y: y(half) - 4 }, "Half wrong"));
+      svg.appendChild(el("text", { x: W - R + 12, y: y(half) + 12 }, `${money(half)} · ${below} of ${n} fell below`));
+    }
+    // what went in, when it's far enough off the floor to read
+    if (y(0) - y(10000) > 10) {
+      svg.appendChild(el("line", { x1: L, x2: W - R + 6, y1: y(10000), y2: y(10000), stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "2 3", opacity: 0.6, "pointer-events": "none" }));
+      svg.appendChild(el("text", { x: W - R + 12, y: y(10000) + 4 }, "$10,000 put in"));
+    }
+    svg.appendChild(el("text", { class: "group", x: L, y: 16 }, `Every ${w}-year stretch, $10,000 each, from least money to most`));
+    svg.appendChild(el("text", { x: L, y: Hh - 12 }, `${ws[0].y0}–${ws[0].y1}: the least`));
+    svg.appendChild(el("text", { x: W - R, y: Hh - 12, "text-anchor": "end" }, `${ws[n - 1].y0}–${ws[n - 1].y1}: the most`));
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+    drawGrowthYears(s, ws, ws[mid], exp, w);
+  }
+
+  // the same stretches by the year each one ended: a row per decade, a column per year
+  let GROWTH_YEARS = [];
+  function drawGrowthYears(s, ws, median, exp, w) {
+    const shade = (v) => mix(PAL.surface, v >= state.target ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(v - state.target) / (v >= state.target ? SPAN[1] : SPAN[0])));
+    const byEnd = new Map(ws.map((o) => [o.y1, o]));
+    const ends = ws.map((o) => o.y1), d0 = Math.floor(Math.min(...ends) / 10) * 10, d1 = Math.floor(Math.max(...ends) / 10) * 10;
+    GROWTH_YEARS = [];
+    let body = "";
+    for (let d = d0; d <= d1; d += 10) {
+      body += `<tr><th scope="row">${d}s</th>`;
+      for (let k = 0; k < 10; k++) {
+        const o = byEnd.get(d + k);
+        if (!o) { body += "<td></td>"; continue; }
+        GROWTH_YEARS.push(o);
+        body += `<td data-g="${GROWTH_YEARS.length - 1}" class="${o === median ? "mid" : ""}" style="background:${shade(o.cagr)}">${shortMoney(10000 * o.grow)}</td>`;
+      }
+      body += "</tr>";
+    }
+    document.getElementById("growth-years-cap").innerHTML = `What $10,000 became over each ${w}-year stretch, by the year it ended. At <span class="tgt">${tgt()}</span> every year it would be ${money(exp)}. The outlined one is the middle stretch.`;
+    document.getElementById("growth-years").innerHTML = `<thead><tr><th>Ended in</th>${[...Array(10).keys()].map((k) => `<th>…${k}</th>`).join("")}</tr></thead><tbody>${body}</tbody>`;
+    document.getElementById("growth-years").dataset.exp = exp;
+  }
+
   function render() {
     readPalette();
     document.querySelectorAll("[data-measure]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.measure === state.measure)));
@@ -347,7 +448,7 @@
     document.getElementById("hide-funds").checked = state.hideFunds;
     slider.value = (state.target * 100).toFixed(1); document.getElementById("o-target").textContent = tgt();
     document.querySelectorAll(".tgt").forEach((e) => (e.textContent = tgt()));
-    drawRamp(); drawFunds(); drawRates();
+    drawRamp(); drawFunds(); drawRates(); drawGrowth();
     history.replaceState(null, "", `#m=${state.measure}` + (state.target !== 0.12 ? `&t=${(state.target * 100).toFixed(1)}` : "") + (state.hideFunds ? "" : "&f=all") + (state.reach === 1 ? "" : `&r=${state.reach * 100}`));
   }
   // settings from the address, so a view can be shared
@@ -358,6 +459,22 @@
   if (p.get("f") === "all") state.hideFunds = false;
   if (REACH[+p.get("r") / 100]) state.reach = +p.get("r") / 100;
   document.querySelectorAll("[data-reach]").forEach((b) => b.addEventListener("click", () => { state.reach = +b.dataset.reach; render(); }));
+  const gy = document.getElementById("growth-years");
+  gy.addEventListener("mousemove", (e) => {
+    const td = e.target.closest("td[data-g]"); if (!td) return hideTip();
+    const o = GROWTH_YEARS[+td.dataset.g];
+    tip.innerHTML = `<b>${o.y0}–${o.y1}</b>${td.classList.contains("mid") ? " (the middle stretch)" : ""}<br>` +
+      `<div class="t-row"><span>$10,000 became</span><span><b>${money(10000 * o.grow)}</b></span></div>` +
+      `<div class="t-row"><span>At ${tgt()} every year</span><span>${money(+gy.dataset.exp)}</span></div>` +
+      `<div class="t-row"><span>Grew</span><span>${o.cagr < 0 ? "−" : ""}${pct(Math.abs(o.cagr))} a year</span></div>` +
+      `<div class="t-row"><span>Averaged</span><span>${o.avg < 0 ? "−" : ""}${pct(Math.abs(o.avg))} a year</span></div>`;
+    tip.hidden = false;
+    const tx = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), ty = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
+    tip.style.left = tx + "px"; tip.style.top = ty + "px";
+  });
+  gy.addEventListener("mouseleave", hideTip);
+  document.getElementById("growth").addEventListener("click", (e) => { const b = e.target.closest("[data-gw]"); if (b) { state.growthW = +b.dataset.gw; render(); } });
+  document.getElementById("growth-series").addEventListener("click", (e) => { const b = e.target.closest("[data-growth]"); if (b) { state.growth = b.dataset.growth; render(); } });
   const safeTable = document.getElementById("safe");
   safeTable.addEventListener("mousemove", safeTip);
   safeTable.addEventListener("mouseleave", hideTip);

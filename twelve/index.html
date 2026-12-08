@@ -46,6 +46,16 @@
   table.rates td small { color: var(--text-secondary); }
   table#safe td small { display: block; margin-left: 0; font-size: 11px; }
   table#safe td[data-i] { cursor: default; }
+  table#growth td small, table#growth th small { display: block; margin-left: 0; font-size: 11px; font-weight: 400; }
+  table#growth td { vertical-align: top; padding-top: 6px; padding-bottom: 6px; }
+  #growth-series { flex-wrap: wrap; }
+  button.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--bluebonnet); text-decoration: underline; cursor: pointer; }
+  button.linkish[aria-pressed="true"] { font-weight: 700; text-decoration: none; color: var(--text-primary); }
+  table#growth tr.on td:first-child { box-shadow: inset 3px 0 0 var(--bluebonnet); }
+  #growth-chart { margin-top: 14px; max-width: 1040px; }
+  #growth-years-cap { margin-top: 14px; }
+  table#growth-years th, table#growth-years td { padding: 4px 8px; font-size: 13px; }
+  table#growth-years td.mid { outline: 2px solid var(--text-primary); outline-offset: -2px; font-weight: 700; }
   .reach-opts { margin: 8px 0 10px; }
   .analysis h3 { font-size: 15px; color: var(--text-primary); margin-top: 18px; }
   .analysis p, .analysis ul { max-width: 80ch; }
@@ -136,6 +146,22 @@
 
   </div>
 
+  <section class="card" aria-labelledby="h-growth">
+    <h2 id="h-growth">What $10,000 actually grew to</h2>
+    <p class="note">Ramsey's math grows the money at <span class="tgt">12%</span> every single year. Real years bounce around, so the money <em>grew</em> slower than it <em>averaged</em>. Here's $10,000 at <span class="tgt">12%</span> every year, next to what it really became over the middle, worst and best stretch of each length. The middle stretch is the one in the middle when every stretch is lined up by how much money it ended with. Click a row's number of stretches to see all of them below the table.</p>
+    <div class="opts reach-opts">
+      <span class="ctl-label">Invested in</span>
+      <div class="seg" role="radiogroup" aria-label="Invested in" id="growth-series"></div>
+    </div>
+    <div class="scroll"><table class="rates" id="growth"></table></div>
+    <div class="scroll"><svg class="chart" id="growth-chart" role="img" aria-label="Every stretch of the chosen length, lined up by how much $10,000 became, with a line at what 12% every year would give"></svg></div>
+    <p class="note" id="growth-years-cap"></p>
+    <div class="scroll"><table class="rates" id="growth-years"></table></div>
+    <p class="note">These dollars don't change with Measure, since they're what the money did. The colors compare each stretch's <em>growth</em> rate to <span class="tgt">12%</span>. Fund numbers are after yearly fund costs but before the sales charge.</p>
+  </section>
+
+  <a class="concept" id="h-seq" href="../sequence/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" opacity=".55"/></svg><span><small>Good time to look up</small><b>Sequence of returns</b><span>The same years in a different order, and why it matters once money starts coming out.</span></span><span class="go" aria-hidden="true">→</span></a>
+
   <section class="card analysis" aria-labelledby="h-analysis">
     <h2 id="h-analysis">What the numbers say</h2>
     <p class="note">Everything in this section is at Ramsey's 12%, wherever the slider above is set.</p>
@@ -194,7 +220,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=52"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting
   (function () {

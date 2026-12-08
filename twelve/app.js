@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   const H = window.HIST, F = window.FUNDS, WINDOWS = [5, 10, 20, 30, 40];
-  const state = { measure: "avg", target: 0.12, hideFunds: true, reach: 1, growth: "S&P 500 index, 1928–2025", growthW: 40 };
+  const state = { measure: "avg", target: 0.12, hideFunds: true, reach: 1, growth: "S&P 500 index, 1928–2025", growthW: 40, growthSort: "growth" };
 
   // ---------- data: each series is { name, sub, first, r: [yearly returns] }
   const byYear = (first, r) => ({ first, r });
@@ -373,11 +373,14 @@
       svg.appendChild(el("line", { class: "grid", x1: L, x2: W - R, y1: y(v), y2: y(v) }));
       svg.appendChild(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, shortMoney(v)));
     }
-    ws.forEach((o, i) => {
+    // by growth (least to most) or by the year each stretch ended; the median is the same stretch either way
+    const byYear = state.growthSort === "year", order = byYear ? ws.slice().sort((a, b) => a.y1 - b.y1) : ws;
+    document.querySelectorAll("[data-gsort]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.gsort === state.growthSort)));
+    order.forEach((o, i) => {
       const v = 10000 * o.grow, x = L + i * bw;
-      const r = el("rect", { class: "cell" + (i === mid ? " on" : ""), x: x + gap / 2, y: y(v), width: Math.max(0.5, bw - gap), height: Math.max(1, y(0) - y(v)), fill: color(o.cagr) });
+      const r = el("rect", { class: "cell" + (o === ws[mid] ? " on" : ""), x: x + gap / 2, y: y(v), width: Math.max(0.5, bw - gap), height: Math.max(1, y(0) - y(v)), fill: color(o.cagr) });
       r.addEventListener("mousemove", (e) => {
-        tip.innerHTML = `<b>${s.name === "S&P 500" ? "S&P 500 index" : s.name}, ${o.y0}–${o.y1}</b>${i === mid ? " (the middle stretch)" : ""}<br>` +
+        tip.innerHTML = `<b>${s.name === "S&P 500" ? "S&P 500 index" : s.name}, ${o.y0}–${o.y1}</b>${o === ws[mid] ? " (the middle stretch)" : ""}<br>` +
           `<div class="t-row"><span>$10,000 became</span><span><b>${money(v)}</b></span></div>` +
           `<div class="t-row"><span>At ${tgt()} every year</span><span>${money(exp)}</span></div>` +
           `<div class="t-row"><span>Grew</span><span>${o.cagr < 0 ? "−" : ""}${pct(Math.abs(o.cagr))} a year</span></div>` +
@@ -391,7 +394,7 @@
     });
     // the median, labeled above its bar
     // (lifted clear of the 12% line when the two sit close together)
-    const mv = 10000 * ws[mid].grow, mx = L + mid * bw + bw / 2, expY = y(10000 * Math.pow(1 + state.target, w));
+    const mv = 10000 * ws[mid].grow, mx = L + order.indexOf(ws[mid]) * bw + bw / 2, expY = y(10000 * Math.pow(1 + state.target, w));
     const my = Math.abs(y(mv) - expY) < 16 ? Math.min(y(mv), expY) - 10 : y(mv) - 8;
     svg.appendChild(el("text", { class: "tlabel", x: mx, y: my, "text-anchor": "middle" }, `Middle: ${money(mv)}`));
     // Ramsey's math as a dashed line across, labeled in the right margin
@@ -411,9 +414,22 @@
       svg.appendChild(el("line", { x1: L, x2: W - R + 6, y1: y(10000), y2: y(10000), stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "2 3", opacity: 0.6, "pointer-events": "none" }));
       svg.appendChild(el("text", { x: W - R + 12, y: y(10000) + 4 }, "$10,000 put in"));
     }
-    svg.appendChild(el("text", { class: "group", x: L, y: 16 }, `Every ${w}-year stretch, $10,000 each, from least money to most`));
-    svg.appendChild(el("text", { x: L, y: Hh - 12 }, `${ws[0].y0}–${ws[0].y1}: the least`));
-    svg.appendChild(el("text", { x: W - R, y: Hh - 12, "text-anchor": "end" }, `${ws[n - 1].y0}–${ws[n - 1].y1}: the most`));
+    svg.appendChild(el("text", { class: "group", x: L, y: 16 }, `Every ${w}-year stretch, $10,000 each, ${byYear ? "by the year it ended" : "from least money to most"}`));
+    if (byYear) {
+      // the books, where they fall among the end years: Financial Peace labeled to the left of its line, the book to the right
+      const atYear = (Y) => L + (Y - order[0].y1) * bw, inView = (Y) => Y >= order[0].y1 && Y <= order[n - 1].y1 + 1;
+      const mark = (X, label, faint, left) => {
+        svg.appendChild(el("line", { x1: X, x2: X, y1: T - 12, y2: y(0), stroke: PAL.ink, "stroke-width": faint ? 1.25 : 1.75, "stroke-dasharray": "4 3", opacity: faint ? 0.55 : 1, "pointer-events": "none" }));
+        svg.appendChild(el("text", { x: left ? X - 5 : X + 5, y: T - 4, "text-anchor": left ? "end" : "start", "font-size": 11.5, style: `fill: var(--text-${faint ? "secondary" : "primary"}); font-weight: 700` }, label));
+      };
+      if (inView(FIRST_BOOK)) mark(atYear(FIRST_BOOK) + bw / 2, "Financial Peace, 1992", true, true);
+      if (inView(BOOK)) mark(atYear(BOOK) + (8.5 / 12) * bw, "The Total Money Makeover, Sept 2003", false, false);
+      order.forEach((o, i) => { if (o.y1 % 10 === 0) svg.appendChild(el("text", { x: L + i * bw + bw / 2, y: Hh - 22, "text-anchor": "middle" }, String(o.y1))); });
+      svg.appendChild(el("text", { x: L, y: Hh - 4 }, "Year the stretch ended"));
+    } else {
+      svg.appendChild(el("text", { x: L, y: Hh - 12 }, `${ws[0].y0}–${ws[0].y1}: the least`));
+      svg.appendChild(el("text", { x: W - R, y: Hh - 12, "text-anchor": "end" }, `${ws[n - 1].y0}–${ws[n - 1].y1}: the most`));
+    }
     svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
     drawGrowthYears(s, ws, ws[mid], exp, w);
   }
@@ -473,6 +489,7 @@
     tip.style.left = tx + "px"; tip.style.top = ty + "px";
   });
   gy.addEventListener("mouseleave", hideTip);
+  document.querySelectorAll("[data-gsort]").forEach((b) => b.addEventListener("click", () => { state.growthSort = b.dataset.gsort; render(); }));
   document.getElementById("growth").addEventListener("click", (e) => { const b = e.target.closest("[data-gw]"); if (b) { state.growthW = +b.dataset.gw; render(); } });
   document.getElementById("growth-series").addEventListener("click", (e) => { const b = e.target.closest("[data-growth]"); if (b) { state.growth = b.dataset.growth; render(); } });
   const safeTable = document.getElementById("safe");

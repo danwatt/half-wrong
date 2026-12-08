@@ -98,6 +98,7 @@
   <section class="card" aria-labelledby="h-funds">
     <h2 id="h-funds">Ramsey's four funds and an S&amp;P 500 index fund, 1977–2025</h2>
     <p class="note">Each fund gets one row, and each window gets one square, placed at <b>the year it ended</b>. That is why the longer windows start further to the right: the first 30-year window (1977–2006) ends in 2006, and the first 40-year window (1977–2016) ends in 2016. The count on the right is how many windows reached <span class="tgt">12%</span>. The S&amp;P 500 index row is the exception. The index goes back to 1872, so its windows can start before 1977 (a 40-year window ending in 1977 started in 1938), and it gets a square for every year. The dashed line marks September 2003, when <i>The Total Money Makeover</i> came out. Everything to the left of it had already happened, so a reader of the book could have checked it. The fainter line marks 1992, when Ramsey first published <i>Financial Peace</i>. A dash marks a window where the money ended up lower than it started. Hover over a square to see its numbers.</p>
+    <p class="note">The last block is each fund's lifetime return, from the day it started to the end of each year from 1998 on. It's the "lifetime average annual return" number fund reports print. Funds always report it as a compound rate, so it stays compound no matter how Measure is set. Click a square to open the filing where the fund printed that year's figure.</p>
     <details class="costs">
       <summary><b>These returns already have the yearly fund costs taken out.</b> <span class="open-hint">How much</span></summary>
       <p>Funds pay their expenses out of their own assets, so every fund number on this page is after those costs. Per their prospectuses and annual reports from 1998 to 2025, that was 0.55% to 0.83% a year for the American Funds Class A shares (about 0.24 of that is a 12b-1 fee that pays the broker who sold them), and 0.14% to 0.18% for VFINX. What is not taken out is the sales charge of up to 5.75% you pay when buying Class A shares, except in the lifetime hover, which shows it. The S&amp;P 500 index rows further down have no costs at all.</p>
@@ -130,15 +131,6 @@
 
   </div>
 
-  <section class="card" aria-labelledby="h-life">
-    <h2 id="h-life">Lifetime returns at every year-end since 1998</h2>
-    <p class="note">This is what each fund had made since it started, as of the end of each year from 1998 to 2025. It's the "lifetime average annual return" number fund reports print. Funds always report it as a compound rate, so that's what it shows here, no matter how Measure is set. The dashed line falls between 2002 and 2003, since the book came out in September 2003. Colors are against <span class="tgt">12%</span> like the squares above, with a dot where it was at or above. Lifetime returns only run from about 10% to 19%, so the colors here reach full strength at 9% and 18% (3 points below the target and 6 above) instead of 12 points either way. Hover over a square for its number, or click it to open that year's filing from the fund.</p>
-    <div class="ramp" id="life-ramp"></div>
-    <div class="scroll"><svg class="chart windows" id="life" role="img" aria-label="Each fund's lifetime return through the end of each year from 1998 to 2025, colored by whether it reached the target"></svg></div>
-    <p class="note">I start each fund from one lifetime figure it published, then move it forward a year at a time using the same yearly returns as above. For the four American Funds, that lands within 0.01 point of the lifetime figure each fund printed in its prospectus every year from 1998 to 2025 (New Perspective's 2025 figure isn't out yet). Starting in 2009, the prospectuses only print the lifetime number with the 5.75% sales charge included, so the hover shows that version too. The starting figures are listed in <a href="#h-src">the sources</a> at the bottom.</p>
-  </section>
-
-
   <section class="card notes" aria-labelledby="h-notes">
     <h2 id="h-notes">Notes</h2>
     <ul>
@@ -146,6 +138,7 @@
       <li>All returns are nominal, before inflation, because that's how Ramsey states the 12%. The windows overlap, so squares next to each other share most of their years. They aren't independent tries.</li>
       <li>Fund returns are calendar-year total returns at NAV, with distributions reinvested and yearly expenses already taken out, but not the Class A sales charge. They're the same published numbers used on <a href="../four-funds/">Ramsey’s four funds</a>. Capital World Growth and Income (CWGIX) didn't start until 1993, so New Perspective (ANWPX) fills in for 1977–1993. The S&amp;P 500 index fund is Vanguard 500 Index (VFINX).</li>
       <li><b>Lifetime</b> returns run from the day each fund started (for Growth Fund of America, from the day Capital Research took over managing it), at net asset value, without the sales charge. Vanguard 500 Index started in August 1976. Its lifetime number here starts at the end of 1976, the same way Vanguard's own 25-year figure does.</li>
+      <li>I start each fund's lifetime return from one figure it published, then move it forward a year at a time using the same yearly returns as the windows. For the four American Funds, that lands within 0.01 point of the lifetime figure each fund printed in its prospectus every year from 1998 to 2025 (New Perspective's 2025 figure isn't out yet). Starting in 2009, the prospectuses only print the lifetime number with the 5.75% sales charge included, so the hover shows that version too. The starting figures are listed in <a href="#h-src">the sources</a>.</li>
       <li>"Four funds, 25% each" averages the four funds' returns each year, as if you rebalanced back to a quarter each every January.</li>
     </ul>
   </section>
@@ -165,7 +158,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="app.js?v=40"></script>
+<script src="app.js?v=42"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting
   (function () {

@@ -41,9 +41,8 @@
   let PAL;
   const readPalette = () => (PAL = { surface: css("surface-raised"), hit: css("bluebonnet"), miss: css("danger"), ink: css("ink") });
   // 12 points below the line and 6 above (0% to 18% at a 12% target) span the full ramp; a floor of 0.4 keeps squares near the target clearly one side or the other.
-  // A span is [points below the target, points above] for full color. The lifetime chart uses a tighter one
-  // (LIFE_SPAN, 9% to 18% at a 12% target): lifetime returns only run from about 10% to 19%.
-  const SPAN = [0.12, 0.06], LIFE_SPAN = [0.03, 0.06];
+  // A span is [points below the target, points above] for full color.
+  const SPAN = [0.12, 0.06];
   function color(v, span = SPAN) {
     const T = state.target;
     if (v >= T) return mix(PAL.surface, PAL.hit, 0.4 + 0.6 * Math.min(1, (v - T) / span[1]));
@@ -130,6 +129,7 @@
       svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText(sc)));
       y += rowH + 14;
     });
+    y = drawLife(svg, y, h, rowH, x, cw, W, R);
     bookMark(svg, x(FIRST_BOOK), 16, y - 12, "Financial Peace, 1992", true);
     bookMark(svg, x(BOOK), 16, y - 12, "The Total Money Makeover, Sept 2003");
     axis(y + 2);
@@ -215,26 +215,23 @@
     else for (let y = Y + 1; y <= L.y; y++) g /= 1 + r[y - F.first];
     return { g, yrs: L.span(Y), v: Math.pow(g, 1 / L.span(Y)) - 1, vLoad: Math.pow(g * 0.9425, 1 / L.span(Y)) - 1 };
   }
-  function drawLife() {
-    const svg = document.getElementById("life"); svg.innerHTML = "";
-    const role = (t) => (t === "VFINX" ? "S&P 500 index fund" : F.funds.find((f) => f.ticker === t).role);
-    const L0 = 250, R = 120, W = 1040, n = LIFE_YEARS.length, cw = (W - L0 - R) / n, h = 22, gap = 5, g = 1;
-    const x = (Y) => L0 + (Y - LIFE_YEARS[0]) * cw;
-    let y = 46;
-    svg.appendChild(el("text", { x: 0, y: y - 8 }, "Lifetime through the end of"));
-    const axis = (yy) => [1998, 2000, 2005, 2010, 2015, 2020, 2025].forEach((Y) => svg.appendChild(el("text", { x: x(Y) + cw / 2, y: yy, "text-anchor": "middle" }, String(Y))));
-    axis(y - 6);
-    svg.appendChild(el("text", { x: W - R + 12, y: y - 6 }, `at ${tgt()} or more`));
+  // the lifetime block at the bottom of the funds chart: a row per fund, a square per year-end from 1998,
+  // always compound, since that's how funds report it. Squares with a published figure open the filing.
+  function drawLife(svg, y, h, rowH, x, cw, W, R) {
+    const nameOf = (t) => FUND_ROWS.find((r) => r.name.startsWith(t + " ")).name, n = LIFE_YEARS.length, g = 0.75;
+    svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, "Lifetime, since each fund began (compound)"));
+    svg.appendChild(el("text", { x: W - R + 12, y: y + 14 }, `reached ${tgt()}`));
+    y += 22;
     LIFE.forEach((L) => {
-      svg.appendChild(el("text", { class: "series", x: 0, y: y + h / 2 + 4 }, `${L.t} · ${role(L.t)}`));
-      svg.appendChild(el("text", { x: L0 - 8, y: y + h / 2 + 4, "font-size": 11.5, "text-anchor": "end" }, `since ${L.since.slice(-4)}`));
+      svg.appendChild(el("text", { class: "series", x: 0, y: y + h - 3 }, nameOf(L.t)));
+      svg.appendChild(el("text", { x: x(LIFE_YEARS[0]) - 8, y: y + h - 3, "font-size": 11.5, "text-anchor": "end" }, `since ${L.since.slice(-4)}`));
       let hits = 0;
       LIFE_YEARS.forEach((Y) => {
-        const o = lifetime(L, Y), hit = o.v >= state.target, fill = color(o.v, LIFE_SPAN);
+        const o = lifetime(L, Y), hit = o.v >= state.target;
         if (hit) hits++;
         const pub = pubOf(L.t, Y), host = pub ? el("a", { href: pub.url, target: "_blank", rel: "noopener", "aria-label": `${L.t} lifetime to ${Y}: ${pct(o.v, 2)}. Open the fund's ${pub.doc}, ${pub.filed}` }) : svg;
         if (pub) svg.appendChild(host);
-        const r = el("rect", { class: "cell" + (pub ? " linked" : ""), x: x(Y) + g, y, width: cw - 2 * g, height: h, rx: 2, fill });
+        const r = el("rect", { class: "cell" + (pub ? " linked" : ""), x: x(Y) + g, y, width: cw - 2 * g, height: h, rx: 2, fill: color(o.v) });
         r.addEventListener("mousemove", (e) => {
           tip.innerHTML = `<b>${L.t}, ${L.since} – Dec 31, ${Y}</b> (${o.yrs.toFixed(1)} years)<br><span style="color:${hit ? "var(--bluebonnet)" : "var(--danger)"};font-weight:600">${hit ? "At or above " + tgt() : "Below " + tgt()}</span>` +
             `<div class="t-row"><span>Lifetime, compound</span><span><b>${pct(o.v, 2)}</b></span></div><div class="t-row"><span>$10,000 became</span><span>${money(10000 * o.g)}</span></div>` +
@@ -247,19 +244,15 @@
         });
         r.addEventListener("mouseleave", hideTip);
         host.appendChild(r);
-        if (hit) host.appendChild(el("circle", { cx: x(Y) + cw / 2, cy: y + h / 2, r: 2, fill: PAL.surface, "pointer-events": "none" }));
+        if (hit) host.appendChild(el("circle", { cx: x(Y) + cw / 2, cy: y + h / 2, r: 1.8, fill: PAL.surface, "pointer-events": "none" }));
       });
-      svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h / 2 + 4 }, `${hits} of ${n}`));
-      y += h + gap;
+      svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText({ hits, n })));
+      y += rowH;
     });
-    axis(y + 12);
-    svg.appendChild(el("line", { x1: x(BOOK), x2: x(BOOK), y1: 16, y2: y + 20, stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "4 3", "pointer-events": "none" }));
-    svg.appendChild(el("text", { x: x(BOOK) + 5, y: 12, "font-size": 11.5, style: "fill: var(--text-primary); font-weight: 700" }, "The Total Money Makeover, Sept 2003"));
-    svg.appendChild(el("text", { x: x(BOOK) - 5, y: y + 32, "text-anchor": "end" }, "← before the book"));
-    svg.appendChild(el("text", { x: x(BOOK) + 5, y: y + 32 }, "after it came out →"));
-    svg.setAttribute("viewBox", `0 0 ${W} ${y + 40}`);
-    document.getElementById("life-src").innerHTML = LIFE.map((L) => `<li><a href="${L.src}">${L.srcLabel}</a></li>`).join("");
+    return y + 14;
   }
+
+  document.getElementById("life-src").innerHTML = LIFE.map((L) => `<li><a href="${L.src}">${L.srcLabel}</a></li>`).join("");
 
   // ---------- the summary table
   // rows of both summary tables: [series, first start year (null: its own first year), label]
@@ -344,7 +337,6 @@
 
   function drawRamp() {
     document.getElementById("ramp").innerHTML = rampHTML(SPAN, "(dotted in the fund rows)", true);
-    document.getElementById("life-ramp").innerHTML = rampHTML(LIFE_SPAN, "(dotted)");
     document.getElementById("measure-note").innerHTML = state.measure === "avg"
       ? "<b>Simple average:</b> add up the years' returns and divide by the number of years. This is the way Ramsey states the 12%."
       : "<b>Compound (CAGR):</b> the steady rate that turns the starting balance into the ending balance. It's what the money actually grew at.";
@@ -357,7 +349,7 @@
     document.getElementById("hide-funds").checked = state.hideFunds;
     slider.value = (state.target * 100).toFixed(1); document.getElementById("o-target").textContent = tgt();
     document.querySelectorAll(".tgt").forEach((e) => (e.textContent = tgt()));
-    drawRamp(); drawFunds(); drawLife(); drawRates();
+    drawRamp(); drawFunds(); drawRates();
     history.replaceState(null, "", `#m=${state.measure}` + (state.target !== 0.12 ? `&t=${(state.target * 100).toFixed(1)}` : "") + (state.hideFunds ? "" : "&f=all") + (state.reach === 1 ? "" : `&r=${state.reach * 100}`));
   }
   // settings from the address, so a view can be shared

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What if I am Half Wrong · Ramsey Retirement Advice Analyzed</title>
 <link rel="stylesheet" href="vendor/bluebonnet.css">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
   .quote-lead { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
@@ -131,20 +131,24 @@
       <tbody>
         <tr class="c-row">
           <th scope="row"><span class="big">8%</span><h3>12% − 4% leaves 8% to spend</h3></th>
-          <td data-label="Ideal math"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="Ideal math"><span class="verdict mixed">Mixed</span><p>Depends on the compounding. At 12% and 4% a year, $40,000 a year from $500,000, paid monthly, runs out in year 41; 7.59% is the most that keeps up. At 1% and a third of a percent a month, 8% can keep up, with little or nothing to spare.</p></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="verdict short">Falls short</span><p>$40,000 a year from $500,000, raised by inflation. Of the 48 thirty-year S&amp;P 500 retirements that ended by 2002, 14 kept up and 30 ran out of money. Over forty years, 14 of 38 kept up and 24 ran out.</p></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="verdict mixed">Mixed</span><p>Most thirty-year retirements that ended after the book kept up: 15 of 23 on the S&amp;P 500 (3 ran out), 12 of 20 on VFINX (2 ran out) and all 20 on Ramsey’s four funds. But every one that began from 2004 to 2008, right after the book, has already run out.</p></td>
         </tr>
         <tr class="c-story">
-          <td colspan="4"><ul class="where"><li><a href="year-one/">The first two years, check by check</a></li></ul></td>
+          <td colspan="4"><ul class="where"><li><a href="eight/">Spending 8% in a perfect world, and in every real retirement since 1926</a></li><li><a href="year-one/">The first two years, check by check</a></li></ul></td>
         </tr>
       </tbody>
       <tbody>
         <tr class="c-row">
           <th scope="row"><span class="big">Raise <small>every year</small></span><h3>Your income keeps up for life</h3></th>
-          <td data-label="Ideal math"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="Ideal math"><span class="verdict mixed">Mixed</span><p>Depends on the compounding. The check goes up 4% every year, the same as prices. Paid monthly at 12% a year, it keeps coming for 40 years and stops in year 41. Counted 1% a month, it never stops.</p></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="verdict short">Falls short</span><p>Raised each January by actual inflation, the check kept coming for all 30 years in 18 of the 48 S&amp;P 500 retirements that ended by 2002. In the other 30 it stopped, typically in year 14, and as early as year 9 for someone who retired in 1929.</p></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="verdict mixed">Mixed</span><p>It kept coming for 30 years in 20 of the 23 S&amp;P 500 retirements that ended after the book, 18 of 20 on VFINX and all 20 on the four funds. For those who retired from 2004 to 2008, it has already stopped, in year 16 to 22.</p></td>
+        </tr>
+        <tr class="c-story">
+          <td colspan="4"><p>A raise that matches inflation keeps the check worth the same for as long as the money lasts, so whether the income keeps up for life comes down to whether the money runs out first.</p>
+          <ul class="where"><li><a href="eight/#h-real">Which real retirements kept up with prices</a></li></ul></td>
         </tr>
       </tbody>
       <tbody>
@@ -165,7 +169,7 @@
   <section class="card" aria-labelledby="h-concepts">
     <h2 id="h-concepts">Concept explainers</h2>
     <p class="note">Ideas the claims lean on, each explained on its own page.</p>
-    <nav class="watch" aria-label="Concepts">
+    <nav class="watch watch--rows" aria-label="Concepts">
       <a class="watch__item" href="averages/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 8 9l4 6 4-9 5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--bluebonnet)" opacity=".45"/><path d="M3 19 21 7" fill="none" stroke-width="2.2" stroke-linecap="round" style="stroke: var(--bluebonnet)"/></svg><span><b>Simple average vs compound growth</b><small>Why four years that average 12% can grow money only 10.8% a year</small></span></a>
       <a class="watch__item" href="sequence/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 8 9l5 2 8-7" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--bluebonnet)"/><path d="M3 16 8 19l5-3 8 0" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" style="stroke: var(--bluebonnet)" opacity=".55"/></svg><span><b>Sequence of returns</b><small>Same years in a different order, and why it matters once money comes out</small></span></a>
       <a class="watch__item" href="four-funds/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke: var(--bluebonnet)"/></svg><span><b>Ramsey’s four funds</b><small>Four kinds of stock fund, a quarter in each, and how closely they move together</small></span></a>

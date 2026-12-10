@@ -265,6 +265,9 @@ a.term:hover { color: var(--bluebonnet); text-decoration-style: solid; }
 .watch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
 .watch .ctl-label { width: 100%; }
 .watch__item { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface-1); color: var(--text-primary); text-decoration: none; transition: background-color 120ms, border-color 120ms; }
+/* one item per row, full width */
+.watch--rows { flex-direction: column; align-items: stretch; }
+.watch--rows .watch__item { display: flex; }
 .watch__item:hover { background: var(--bluebonnet-soft); border-color: var(--bluebonnet); }
 .watch__item .icon { width: 22px; height: 22px; fill: var(--bluebonnet); stroke: none; flex: none; }
 .watch__item span { display: grid; }

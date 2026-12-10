@@ -8,6 +8,9 @@ report, then changes one rule at a time to show how the half-wrong page's conven
 python3 check_hypo.py ~/Downloads/*Hypo*.pdf
 ```
 
+Add `--js` to also write `reports.js` (settings, Morningstar's year-by-year table, the rerun and the one-rule-at-a-time
+results; numbers and tickers only), which `index.html` shows as the "Checking against Morningstar" page.
+
 Needs `pdftotext` for PDFs (or pass the output of `pdftotext -layout report.pdf report.txt`). Standard library
 only otherwise; prices are cached in `.cache/` for a day (`--refresh` to re-download).
 

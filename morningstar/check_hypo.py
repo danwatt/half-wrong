@@ -152,9 +152,14 @@ def read_report(path):
         if y not in rows:
             rows[y] = dict(begin=num(m[4]), new=num(m[5]), out=num(m[6]), end=num(m[10]), full=m[1] == "January"
                            and m[2] == "December")
-    final = re.search(r"Final Market Value Net\s+\$([\d,]+)", text)
-    return dict(start=start, end=end, holdings=holdings, table=rows, final=num(final[1]) if final else None,
-                name=name)
+    # "$308,643", or rounded as "$1.26 mil": then the last row of the table has it to the dollar
+    final = re.search(r"Final Market Value Net\s+\$([\d,.]+)\s*(mil|bil)?", text)
+    if final:
+        final = num(final[1]) * {None: 1, "mil": 1e6, "bil": 1e9}[final[2]]
+        last = rows[max(rows)]["end"] if rows else None
+        if last is not None and abs(last - final) <= max(1.0, 0.01 * final):
+            final = last
+    return dict(start=start, end=end, holdings=holdings, table=rows, final=final, name=name)
 
 
 def infer_raise(table, sign):
@@ -267,7 +272,22 @@ def describe(r, plan, start=None):
     return left + (" (kept up)" if real >= invested else " (shrank)")
 
 
+def outcome(r, plan, start=None):
+    """The same result as describe(), as numbers for reports.js."""
+    start = start or plan["start"]
+    if r["out"]:
+        return dict(ranOut=r["out"].isoformat()[:7], final=0.0, real=0.0, outcome="out")
+    real = r["end"] / cpi_factor(start, plan["end"])
+    invested = sum(h["invest"] * (1 - h["load"]) for h in plan["holdings"])
+    return dict(ranOut=None, final=round(r["end"]), real=round(real), outcome="kept" if real >= invested else "shrank")
+
+
 def check(plan, idx):
+    """Print the check, and return it as a dict for --js."""
+    res = dict(start=plan["start"].isoformat(), end=plan["end"].isoformat(), raise_=plan["raise"],
+               raiseInferred=bool(plan.get("inferred")), fromReport=bool(plan.get("table")),
+               holdings=[dict(ticker=h["ticker"], invest=h["invest"], load=h["load"], amount=h["amount"],
+                              freq=h["freq"]) for h in plan["holdings"]])
     hs = plan["holdings"]
     print(f"\n== {plan.get('name', 'by hand')}: {plan['start']} to {plan['end']}")
     for h in hs:
@@ -297,40 +317,72 @@ def check(plan, idx):
         print(f"  mean year-end error {err:.2%}")
         if plan.get("final") is not None:
             print(f"  final: Morningstar {money(plan['final'])}, replicated {describe(r, plan)}")
+        rows = sorted(plan["table"].items())
+        gone = next((y for y, row in rows if row["end"] <= 0 and row["begin"] > 0), None)
+        res["morningstar"] = dict(final=plan.get("final"), ranOutYear=gone, years=[
+            dict(year=y, begin=row["begin"], added=row["new"], withdrawn=row["out"], end=row["end"]) for y, row in rows])
+        res["fit"] = dict(firstMonth=first, meanError=round(err, 5))
     else:
         r = simulate(plan, idx, first=first)
         print(f"  result: {describe(r, plan)}")
+        res["morningstar"] = None
+    res["replicated"] = dict(outcome(r, plan), years={y: round(v) for y, v in sorted(r["yearend"].items())})
 
     for h in hs:
         a, b = idx[h["ticker"]].at(plan["start"]), idx[h["ticker"]].at(plan["end"])
         yrs = (plan["end"] - plan["start"]).days / 365.25
         print(f"  {h['ticker']} compounded {((b / a) ** (1 / yrs) - 1) * 100:.2f}% a year over {yrs:.1f} years "
               f"(no money in or out)")
+        res.setdefault("compounded", {})[h["ticker"]] = round((b / a) ** (1 / yrs) - 1, 5)
     infl = cpi_factor(plan["start"], plan["end"]) ** (1 / ((plan["end"] - plan["start"]).days / 365.25)) - 1
     print(f"  prices rose about {infl:.2%} a year over the same stretch")
+    res["length"], res["inflation"] = round((plan["end"] - plan["start"]).days / 365.25, 2), round(infl, 5)
 
+    res["rules"], res["mostThatLasts"] = [], None
     if not any(h["amount"] < 0 for h in hs):
-        return
+        return res
     print("\n  One rule at a time (half-wrong page: monthly checks on the 1st, raised by last year's CPI):")
     jan = dt.date(plan["start"].year, 12, 31) if plan["start"].month != 12 else plan["start"]
     variants = [
-        ("as Morningstar ran it", {}),
-        ("raised by CPI instead", dict(cpi_raises=True)),
-        ("paid monthly instead", dict(monthly=True)),
-        ("monthly and CPI raises", dict(monthly=True, cpi_raises=True)),
-        (f"monthly + CPI, starting {jan:%b %d %Y}", dict(monthly=True, cpi_raises=True, start=jan)),
+        ("morningstar", "as Morningstar ran it", {}),
+        ("cpi", "raised by CPI instead", dict(cpi_raises=True)),
+        ("monthly", "paid monthly instead", dict(monthly=True)),
+        ("both", "monthly and CPI raises", dict(monthly=True, cpi_raises=True)),
+        ("dec31", f"monthly + CPI, starting {jan:%b %d %Y}", dict(monthly=True, cpi_raises=True, start=jan)),
     ]
     if plan["start"].month != 12:  # the half-wrong page's retiree for the start year begins the January before
         prior = dt.date(plan["start"].year - 1, 12, 31)
-        variants.append((f"monthly + CPI, starting {prior:%b %d %Y}", dict(monthly=True, cpi_raises=True, start=prior)))
-    for label, kw in variants:
+        variants.append(("site", f"monthly + CPI, starting {prior:%b %d %Y}",
+                         dict(monthly=True, cpi_raises=True, start=prior)))
+    for key, label, kw in variants:
         f = 0 if kw.get("start") else first  # a Dec 31 start pays its first check right away
-        print(f"    {label:38} {describe(simulate(plan, idx, first=f, **kw), plan, kw.get('start'))}")
+        v = simulate(plan, idx, first=f, **kw)
+        print(f"    {label:38} {describe(v, plan, kw.get('start'))}")
+        res["rules"].append(dict(outcome(v, plan, kw.get("start")), key=key,
+                                 start=(kw.get("start") or plan["start"]).isoformat(),
+                                 monthly=bool(kw.get("monthly")), cpi=bool(kw.get("cpi_raises"))))
     s = most_that_lasts(plan, idx, first)
     yearly = sum(-h["amount"] * 12 / h["freq"] for h in hs if h["amount"] < 0) * s
     invested = sum(h["invest"] * (1 - h["load"]) for h in hs)
     print(f"  Most that still had money left at the end, same rules: {money(yearly)} the first year "
           f"({yearly / invested:.2%} of {money(invested)})")
+    res["mostThatLasts"] = dict(amount=round(yearly), rate=round(yearly / invested, 5))
+    return res
+
+
+def write_js(path, results):
+    """reports.js for index.html: settings and numbers only, never the report's file name or the names on it."""
+    seen = {}
+    for r in results:
+        r["raise"] = r.pop("raise_")
+        base = "-".join(sorted(h["ticker"] for h in r["holdings"])) + "-" + r["start"]
+        seen[base] = seen.get(base, 0) + 1
+        r["id"] = base if seen[base] == 1 else f"{base}-{seen[base]}"
+    data = dict(built=dt.date.today().isoformat(), reports=results)
+    with open(path, "w") as f:
+        f.write("// Written by check_hypo.py --js from Morningstar Hypothetical Portfolio Illustrations. Don't edit by hand.\n")
+        f.write("window.HYPO = " + json.dumps(data, indent=1) + ";\n")
+    print(f"\nwrote {path} ({len(results)} report{'s' if len(results) != 1 else ''})")
 
 
 def main():
@@ -346,6 +398,8 @@ def main():
     ap.add_argument("--raise", dest="raise_", type=float, help="yearly raise, e.g. 0.04 (default: from the report)")
     ap.add_argument("--load", type=float, default=0.0, help="front load, e.g. 0.02")
     ap.add_argument("--refresh", action="store_true", help="re-download prices even if cached today")
+    ap.add_argument("--js", action="store_true",
+                    help="also write the results to reports.js next to this script, for index.html")
     a = ap.parse_args()
 
     plans = []
@@ -366,8 +420,9 @@ def main():
         ap.error("give a report or --ticker")
     tickers = {h["ticker"] for p in plans for h in p["holdings"]}
     idx = {t: Index(prices(t, a.refresh)) for t in tickers}
-    for p in plans:
-        check(p, idx)
+    results = [check(p, idx) for p in plans]
+    if a.js:
+        write_js(os.path.join(HERE, "reports.js"), [r for r in results if r["fromReport"]] or results)
 
 
 if __name__ == "__main__":

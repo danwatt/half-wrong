@@ -1,12 +1,20 @@
 // $50 a month at 12%, every time? The Complete Guide to Money's promise, run against every stretch of history:
-// a fixed amount every month for some years, then left to grow until a later year, next to the book's 1%-a-month math.
-// Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). Choices live in the address (#amt=50&pay=50&total=50).
+// a fixed amount every month (or every year) for some years, then left to grow until a later year, next to the book's math.
+// Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). Choices live in the address (#freq=year&amt=2000&pay=18&total=18).
 (function () {
   "use strict";
   const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
-  const BOOK = 2011, BOOK_NAME = "The Complete Guide to Money, 2011";
-  const DEF = { amt: 50, pay: 50, total: 50, s: "sp1928", sort: "year", pick: null };
+  // the quote at the top, and the book's year marked on the chart
+  const QUOTES = {
+    cgtm: { year: 2011, book: "The Complete Guide to Money",
+      text: "“If you invest $50 a month at the stock market average of 12 percent, every month, from age twenty to age seventy, you will end up with $1,952,920—EVERY TIME! Not if you get lucky. Not if you pick the right numbers. Not if you score on a scratcher. EVERY TIME!”" },
+    smsk: { year: 2014, book: "Smart Money Smart Kids",
+      text: "“If you start that account when your child is born and the mutual fund grows at 12 percent per year (about what the market has averaged), you, yourself, will have put in only $2,000 for eighteen years, totaling $36,000, but the account will have grown to about $126,000.”" },
+  };
+  const DEF = { q: "cgtm", freq: "month", amt: 50, pay: 50, total: 50, s: "sp1928", sort: "year", pick: null };
   const state = { ...DEF };
+  const yearly = () => state.freq === "year";
+  const per = () => (yearly() ? "a year" : "a month");
 
   const SERIES = [
     { key: "sp1928", name: "S&P 500, 1928–2025", first: 1928, r: H.stocks.slice(1928 - H.first) },
@@ -19,30 +27,41 @@
   const series = () => { const s = SERIES.find((o) => o.key === state.s) || SERIES[0]; return fits(s) ? s : SERIES[0]; };
 
   // ---------- the math
-  // a steady monthly rate i: deposits at the end of each month for pay years, then growth alone until total years
-  const steady = (i) => state.amt * (Math.pow(1 + i, 12 * state.pay) - 1) / i * Math.pow(1 + i, 12 * (state.total - state.pay));
-  const promise = () => steady(0.01);
-  const yearly12 = () => steady(Math.pow(1.12, 1 / 12) - 1);
-  const putIn = () => state.amt * 12 * state.pay;
+  // Monthly: a deposit at the end of each month for pay years (the timing The Complete Guide to Money's figure uses), and the
+  // promise is 1% every month. Yearly: a deposit at the start of each year (the day the child is born, in Smart Money Smart Kids),
+  // and the promise is 12% a year. Either way the balance then grows alone until total years. All of it runs month by month.
+  const M12 = Math.pow(1.12, 1 / 12) - 1;
+  // one month: rate m, in year y, month k
+  const advance = (bal, m, y, k) => {
+    const dep = y < state.pay ? state.amt : 0;
+    return yearly() ? (bal + (k === 0 ? dep : 0)) * (1 + m) : bal * (1 + m) + dep;
+  };
+  const deposited = (y, k) => (y < state.pay && (!yearly() || k === 0) ? state.amt : 0);
+  const steady = (m) => { let bal = 0; for (let y = 0; y < state.total; y++) for (let k = 0; k < 12; k++) bal = advance(bal, m, y, k); return bal; };
+  const PROM_M = () => (yearly() ? M12 : 0.01);
+  const promise = () => steady(PROM_M());
+  const yearly12 = () => steady(M12);
+  const promName = () => (yearly() ? "12% a year" : "1% a month");
+  const deposits = () => state.pay * (yearly() ? 1 : 12);
+  const putIn = () => state.amt * deposits();
   // one stretch of history: each year's return spread evenly over its months
   function stretch(s, i) {
     let bal = 0, avg = 0, grow = 1;
     for (let y = 0; y < state.total; y++) {
       const r = s.r[i + y], m = Math.pow(1 + r, 1 / 12) - 1;
-      for (let k = 0; k < 12; k++) bal = bal * (1 + m) + (y < state.pay ? state.amt : 0);
+      for (let k = 0; k < 12; k++) bal = advance(bal, m, y, k);
       avg += r; grow *= 1 + r;
     }
     return { y0: s.first + i, y1: s.first + i + state.total - 1, bal, avg: avg / state.total, cagr: Math.pow(grow, 1 / state.total) - 1 };
   }
   const stretches = (s) => { const out = []; for (let i = 0; i + state.total <= s.r.length; i++) out.push(stretch(s, i)); return out; };
-  // the same stretch month by month: what the money held, what the book's 1% a month and a true 12% a year would hold, and what went in
-  const M12 = Math.pow(1.12, 1 / 12) - 1;
+  // the same stretch month by month: what the money held, what the promise and a true 12% a year would hold, and what went in
   function path(s, i) {
-    const pts = [{ bal: 0, prom: 0, y12: 0, put: 0 }];
+    const pts = [{ bal: 0, prom: 0, y12: 0, put: 0 }], pm = PROM_M();
     let bal = 0, prom = 0, y12 = 0, put = 0;
     for (let y = 0; y < state.total; y++) {
-      const m = Math.pow(1 + s.r[i + y], 1 / 12) - 1, dep = y < state.pay ? state.amt : 0;
-      for (let k = 0; k < 12; k++) { bal = bal * (1 + m) + dep; prom = prom * 1.01 + dep; y12 = y12 * (1 + M12) + dep; put += dep; pts.push({ bal, prom, y12, put }); }
+      const m = Math.pow(1 + s.r[i + y], 1 / 12) - 1;
+      for (let k = 0; k < 12; k++) { bal = advance(bal, m, y, k); prom = advance(prom, pm, y, k); y12 = advance(y12, M12, y, k); put += deposited(y, k); pts.push({ bal, prom, y12, put }); }
     }
     return pts;
   }
@@ -77,11 +96,23 @@
   // ---------- the promise, in words
   function drawPromise() {
     const after = state.total - state.pay;
+    const Q = QUOTES[state.q], n = deposits();
     document.querySelectorAll(".h-amt").forEach((e) => (e.textContent = money(state.amt)));
-    document.getElementById("promise-note").innerHTML =
-      `${money(state.amt)} a month for ${years(state.pay)} is ${(12 * state.pay).toLocaleString("en-US")} deposits, ${money(putIn())} in all` +
-      (after > 0 ? `, then left alone for ${after} more year${after === 1 ? "" : "s"}, ${years(state.total)} from the first deposit.` : ".") +
-      ` At 1% every month, the book’s math, that becomes <b>${money(promise())}</b>. At 12% a year it becomes ${money(yearly12())}.`;
+    document.querySelectorAll(".h-per").forEach((e) => (e.textContent = yearly() ? "year" : "month"));
+    document.title = `${money(state.amt)} ${per()} at 12%, every time? · What if I am Half-Wrong?`;
+    document.getElementById("q-from").innerHTML = `From <cite>${Q.book}</cite> (${Q.year}):`;
+    document.getElementById("q-text").textContent = Q.text;
+    document.getElementById("amt-label").textContent = yearly() ? "Each year" : "Each month";
+    document.querySelectorAll("[data-freq]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.freq === state.freq)));
+    const tail = after > 0 ? `, then left alone for ${after} more year${after === 1 ? "" : "s"}, ${years(state.total)} from the first deposit.` : ".";
+    // the same yearly amount split into monthly deposits at 1% a month, which is where a round "about" figure can come from
+    const cents = (v) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    const split = () => { const keep = state.amt, f = state.freq; state.amt = keep / 12; state.freq = "month"; const v = steady(0.01); state.amt = keep; state.freq = f; return v; };
+    document.getElementById("promise-note").innerHTML = yearly()
+      ? `${money(state.amt)} a year for ${years(state.pay)} is ${n.toLocaleString("en-US")} deposit${n === 1 ? "" : "s"}, each on the first day of the year, ${money(putIn())} in all` + tail +
+        ` At 12% every year, the book’s math, that becomes <b>${money(promise())}</b>. Split into ${cents(Math.round(state.amt / 12 * 100) / 100)} a month at 1% a month, it would become ${money(split())}.`
+      : `${money(state.amt)} a month for ${years(state.pay)} is ${n.toLocaleString("en-US")} deposits, ${money(putIn())} in all` + tail +
+        ` At 1% every month, the book’s math, that becomes <b>${money(promise())}</b>. At 12% a year it becomes ${money(yearly12())}.`;
   }
 
   // ---------- the stretches
@@ -139,16 +170,16 @@
     const mx = L + order.indexOf(mid) * bw + bw / 2;
     // (moved up past any reference line it would sit on)
     let my = y(mid.bal) - 8;
-    [P, P / 2, yearly12()].map(y).sort((a, b) => b - a).forEach((ry) => { if (ry > my - 13 && ry < my + 4) my = ry - 5; });
+    [P, P / 2, ...(yearly() ? [] : [yearly12()])].map(y).sort((a, b) => b - a).forEach((ry) => { if (ry > my - 13 && ry < my + 4) my = ry - 5; });
     svg.appendChild(el("text", { class: "tlabel", x: mx, y: my, "text-anchor": "middle", style: "paint-order: stroke; stroke: var(--surface-raised); stroke-width: 4px; stroke-linejoin: round" }, `Middle: ${money(mid.bal)}`));
 
     // reference lines across, labeled in the right margin; labels pushed apart when the lines sit close
     const lines = [
-      { v: P, title: "The promise, 1% a month", sub: `${money(P)} · ${reached} of ${n} got there`, stroke: PAL.ink, w: 1.75, dash: "6 4" },
+      { v: P, title: `The promise, ${promName()}`, sub: `${money(P)} · ${reached} of ${n} got there`, stroke: PAL.ink, w: 1.75, dash: "6 4" },
       { v: P / 2, title: "Half wrong", sub: `${money(P / 2)} · ${n - half} of ${n} fell below`, stroke: PAL.miss, w: 1.75, dash: "6 4" },
-      { v: yearly12(), title: "12% a year", sub: money(yearly12()), stroke: PAL.ink, w: 1, dash: "3 3", faint: true },
+      { v: yearly12(), title: "12% a year", sub: money(yearly12()), stroke: PAL.ink, w: 1, dash: "3 3", faint: true, skip: yearly() },
       { v: putIn(), title: "Put in", sub: money(putIn()), stroke: PAL.ink, w: 1, dash: "2 3", faint: true },
-    ].filter((l) => y(0) - y(l.v) > 4).map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
+    ].filter((l) => !l.skip && y(0) - y(l.v) > 4).map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
     lines.forEach((l, k) => { if (k && l.ly < lines[k - 1].ly + 30) l.ly = lines[k - 1].ly + 30; });
     lines.forEach((l) => {
       svg.appendChild(el("line", { x1: L, x2: W - R + 6, y1: y(l.v), y2: y(l.v), stroke: l.stroke, "stroke-width": l.w, "stroke-dasharray": l.dash, opacity: l.faint ? 0.6 : 1, "pointer-events": "none" }));
@@ -156,12 +187,13 @@
       svg.appendChild(el("text", { x: W - R + 12, y: l.ly + 12 }, l.sub));
     });
 
-    svg.appendChild(el("text", { class: "tlabel", x: L, y: 16 }, `Every ${state.total}-year stretch of ${s.name.split(",")[0]}, ${money(state.amt)} a month for ${years(state.pay)}, ${byYear ? "by the year it ended" : "from least money to most"}`));
+    svg.appendChild(el("text", { class: "tlabel", x: L, y: 16 }, `Every ${state.total}-year stretch of ${s.name.split(",")[0]}, ${money(state.amt)} ${per()} for ${years(state.pay)}, ${byYear ? "by the year it ended" : "from least money to most"}`));
     if (byYear) {
+      const Q = QUOTES[state.q], BOOK = Q.year;
       if (BOOK >= ws[0].y1 && BOOK <= ws[n - 1].y1) {
         const X = L + (BOOK - ws[0].y1) * bw + bw / 2, left = X > W - R - 240;
         svg.appendChild(el("line", { x1: X, x2: X, y1: Tp - 12, y2: y(0), stroke: PAL.ink, "stroke-width": 1.5, "stroke-dasharray": "4 3", "pointer-events": "none" }));
-        svg.appendChild(el("text", { x: left ? X - 5 : X + 5, y: Tp - 4, "text-anchor": left ? "end" : "start", "font-size": 11.5, style: "fill: var(--text-primary); font-weight: 700" }, BOOK_NAME));
+        svg.appendChild(el("text", { x: left ? X - 5 : X + 5, y: Tp - 4, "text-anchor": left ? "end" : "start", "font-size": 11.5, style: "fill: var(--text-primary); font-weight: 700" }, `${Q.book}, ${Q.year}`));
       }
       const every = n > 30 ? 10 : n > 12 ? 5 : 1;
       ws.forEach((o, i) => { if (o.y1 % every === 0) svg.appendChild(el("text", { x: L + i * bw + bw / 2, y: Hh - 22, "text-anchor": "middle" }, String(o.y1))); });
@@ -176,8 +208,8 @@
     const span = (o) => `<small>${o.y0}–${o.y1}</small>`;
     const row = (label, v, o, cls = "") => `<tr class="${cls}"><th scope="row">${label}${o ? span(o) : ""}</th><td>${money(v)}</td><td>${share(v / P)}</td></tr>`;
     const rows = [
-      row("The promise<small>1% every month</small>", P, null, "promise"),
-      row("12% a year<small>about 0.95% a month</small>", yearly12()),
+      row(`The promise<small>${yearly() ? "12% every year" : "1% every month"}</small>`, P, null, "promise"),
+      ...(yearly() ? [] : [row("12% a year<small>about 0.95% a month</small>", yearly12())]),
       row("Best", sorted[n - 1].bal, sorted[n - 1]),
     ];
     if (n >= 10) rows.push(row("1 in 10 did better than", at(0.9).bal), row("1 in 4 did better than", at(0.75).bal));
@@ -195,10 +227,10 @@
     if (!o) { state.pick = null; box.hidden = true; hint.hidden = !CUR; svg.innerHTML = ""; return; }
     box.hidden = false; hint.hidden = true; svg.innerHTML = "";
     const { s, P } = CUR, pts = path(s, o.y0 - s.first), N = pts.length - 1, last = pts[N];
-    const lastDep = o.y0 + state.pay - 1, stop = pts[12 * state.pay];
+    const lastDep = o.y0 + state.pay - 1, stop = pts[12 * state.pay], lastAt = yearly() ? 12 * (state.pay - 1) : 12 * state.pay;
     document.getElementById("pick-cap").innerHTML =
-      `<b>${s.name.split(",")[0]}, ${o.y0}–${o.y1}.</b> ${money(state.amt)} a month for ${years(state.pay)} ended with <b>${money(o.bal)}</b>, ${share(o.bal / P)} of the promised ${money(P)}. ` +
-      (state.pay < state.total ? `When the deposits stopped at the end of ${lastDep}, it held ${money(stop.bal)}, against ${money(stop.prom)} at 1% a month. ` : "") +
+      `<b>${s.name.split(",")[0]}, ${o.y0}–${o.y1}.</b> ${money(state.amt)} ${per()} for ${years(state.pay)} ended with <b>${money(o.bal)}</b>, ${share(o.bal / P)} of the promised ${money(P)}. ` +
+      (state.pay < state.total ? `At the end of ${lastDep}, the last year money went in, it held ${money(stop.bal)}, against ${money(stop.prom)} at ${promName()}. ` : "") +
       `Its years <em>averaged</em> ${pct(o.avg)} and <em>grew</em> ${pct(o.cagr)} a year. <button class="linkish" type="button" id="pick-close">Close</button>`;
     document.getElementById("pick-close").addEventListener("click", () => { state.pick = null; render(); });
 
@@ -212,23 +244,23 @@
     }
     const every = state.total > 30 ? 10 : state.total > 12 ? 5 : 1;
     for (let Y = o.y0; Y <= o.y1; Y++) if (Y === o.y0 || (Y % every === 0 && Y - o.y0 >= Math.max(2, every / 2))) svg.appendChild(el("text", { x: x(12 * (Y - o.y0)), y: Hh - 22, "text-anchor": Y === o.y0 ? "start" : "middle" }, String(Y)));
-    svg.appendChild(el("text", { x: L, y: Hh - 4 }, "Each month, from the first deposit in January " + o.y0 + " to December " + o.y1));
+    svg.appendChild(el("text", { x: L, y: Hh - 4 }, "Each month, from the first deposit in January " + o.y0 + " to the end of December " + o.y1));
     // the last deposit, when money stops going in before the end
     if (state.pay < state.total) {
-      const X = x(12 * state.pay);
+      const X = x(lastAt);
       svg.appendChild(el("line", { x1: X, x2: X, y1: Tp - 12, y2: y(0), stroke: PAL.ink, "stroke-width": 1.25, "stroke-dasharray": "4 3", opacity: 0.6, "pointer-events": "none" }));
-      svg.appendChild(el("text", { x: X + 5, y: Tp - 4, style: "fill: var(--text-secondary); font-weight: 700" }, `Last deposit, Dec ${lastDep}`));
+      svg.appendChild(el("text", { x: X + 5, y: Tp - 4, style: "fill: var(--text-secondary); font-weight: 700" }, `Last deposit, ${yearly() ? "Jan" : "Dec"} ${lastDep}`));
     }
     const line = (key, attrs) => svg.appendChild(el("path", { d: pts.map((p, m) => (m ? "L" : "M") + x(m).toFixed(1) + "," + y(p[key]).toFixed(1)).join(""), fill: "none", "stroke-linejoin": "round", "pointer-events": "none", ...attrs }));
     line("put", { stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "2 3", opacity: 0.6 });
-    line("y12", { stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0.6 });
+    if (!yearly()) line("y12", { stroke: PAL.ink, "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0.6 });
     line("prom", { stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "6 4" });
     const hitColor = o.bal >= P ? PAL.hit : PAL.miss;
     line("bal", { stroke: hitColor, "stroke-width": 2.5 });
     // end values in the right margin, pushed apart when close
     const labels = [
-      { v: last.prom, title: "The promise, 1% a month", sub: money(last.prom), cls: "tlabel" },
-      { v: last.y12, title: "12% a year", sub: money(last.y12), cls: "" },
+      { v: last.prom, title: `The promise, ${promName()}`, sub: money(last.prom), cls: "tlabel" },
+      ...(yearly() ? [] : [{ v: last.y12, title: "12% a year", sub: money(last.y12), cls: "" }]),
       { v: last.bal, title: "What it actually held", sub: `${money(last.bal)} · ${share(last.bal / P)}`, cls: "tlabel", color: hitColor },
       { v: last.put, title: "Put in", sub: money(last.put), cls: "" },
     ].map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
@@ -237,7 +269,7 @@
       svg.appendChild(el("text", { class: l.cls, x: W - R + 12, y: l.ly - 4, style: l.color ? `fill: ${l.color}` : "" }, l.title));
       svg.appendChild(el("text", { x: W - R + 12, y: l.ly + 12 }, l.sub));
     });
-    svg.appendChild(el("text", { class: "tlabel", x: L, y: 16 }, `${s.name.split(",")[0]}, ${o.y0}–${o.y1}: ${money(state.amt)} a month for ${years(state.pay)}, month by month`));
+    svg.appendChild(el("text", { class: "tlabel", x: L, y: 16 }, `${s.name.split(",")[0]}, ${o.y0}–${o.y1}: ${money(state.amt)} ${per()} for ${years(state.pay)}, month by month`));
 
     // hover: the year under the pointer, at its December
     const cross = el("line", { y1: Tp, y2: y(0), stroke: PAL.ink, "stroke-width": 1, opacity: 0.5, "pointer-events": "none", visibility: "hidden" });
@@ -252,9 +284,9 @@
       tip.innerHTML = `<b>End of ${o.y0 + yi}</b> (year ${yi + 1} of ${state.total})<br>` +
         `<div class="t-row"><span>That year’s return</span><span>${pct(s.r[o.y0 - s.first + yi])}</span></div>` +
         `<div class="t-row"><span>Held</span><span><b>${money(p.bal)}</b></span></div>` +
-        `<div class="t-row"><span>At 1% a month</span><span>${money(p.prom)}</span></div>` +
+        `<div class="t-row"><span>At ${promName()}</span><span>${money(p.prom)}</span></div>` +
         `<div class="t-row"><span>Share of that</span><span>${share(p.bal / p.prom)}</span></div>` +
-        `<div class="t-row"><span>At 12% a year</span><span>${money(p.y12)}</span></div>` +
+        (yearly() ? "" : `<div class="t-row"><span>At 12% a year</span><span>${money(p.y12)}</span></div>`) +
         `<div class="t-row"><span>Put in so far</span><span>${money(p.put)}</span></div>`;
       placeTip(e);
     });
@@ -278,7 +310,7 @@
   function render() {
     readPalette(); drawPromise(); drawReal(); drawPick();
     const p = new URLSearchParams();
-    for (const k of ["amt", "pay", "total", "s", "sort", "pick"]) if (state[k] !== DEF[k]) p.set(k, state[k]);
+    for (const k of ["q", "freq", "amt", "pay", "total", "s", "sort", "pick"]) if (state[k] !== DEF[k]) p.set(k, state[k]);
     history.replaceState(null, "", p.toString() ? "#" + p : location.pathname);
   }
   const syncInputs = (skip) => { for (const k in inputs) if (k !== skip) inputs[k].value = state[k]; };
@@ -286,6 +318,8 @@
   const p = new URLSearchParams(location.hash.slice(1));
   for (const k of ["amt", "pay", "total"]) if (p.has(k)) setFrom(k, p.get(k));
   if (SERIES.some((s) => s.key === p.get("s"))) state.s = p.get("s");
+  if (Object.hasOwn(QUOTES, p.get("q") || "")) state.q = p.get("q");
+  if (p.get("freq") === "year") state.freq = "year";
   if (p.get("sort") === "growth") state.sort = "growth";
   if (/^\d{4}$/.test(p.get("pick") || "")) state.pick = +p.get("pick");
   syncInputs();
@@ -297,6 +331,7 @@
   document.getElementById("series").innerHTML = SERIES.map((s) => `<button role="radio" data-series="${s.key}">${s.name}</button>`).join("");
   document.getElementById("series").addEventListener("click", (e) => { const b = e.target.closest("[data-series]"); if (b) { state.s = b.dataset.series; render(); } });
   document.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => { state.sort = b.dataset.sort; render(); }));
+  document.querySelectorAll("[data-freq]").forEach((b) => b.addEventListener("click", () => { state.freq = b.dataset.freq; render(); }));
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   render();
 })();

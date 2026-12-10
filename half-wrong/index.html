@@ -44,6 +44,11 @@
   .opts label.early { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-secondary); cursor: pointer; margin-left: 8px; }
   .opts label.early input { accent-color: var(--bluebonnet); }
   .opts label.early small { color: var(--muted); }
+  /* the goal rate slider, shown only for "A rate I pick" */
+  .opts label.rate { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-secondary); }
+  .opts label.rate[hidden] { display: none; }
+  .opts label.rate input { width: 220px; }
+  .opts label.rate output { min-width: 3em; text-align: right; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
   /* saving section: three series, in the order they are listed */
   :root { --sv-four: var(--series-1); --sv-sp: var(--series-2); --sv-vf: var(--series-3); }
   svg.chart .svbar.on { stroke: var(--text-primary); stroke-width: 1.5; }
@@ -75,12 +80,25 @@
     <p class="note">The title of this page comes from a passage in the book where a young couple saves for retirement:</p>
     <blockquote>
       <p>“If Joe and Suzy invest $625 per month with no match into Roth IRAs from age thirty to age seventy, they will have <b>$7,588,545</b> tax-FREE! That is almost $8 million. <b>What if I’m half wrong?</b> What if you end up with only $4 million? <b>What if I’m six times wrong?</b> Sure beats the 97 out of 100 sixty-five-year-olds who can’t write a check for $600!”</p>
-      <footer>Ramsey, <cite>The Total Money Makeover</cite>. Bold added.</footer>
+      <footer>Ramsey, <cite>The Total Money Makeover</cite>, 3rd edition, 2009. Bold added.</footer>
     </blockquote>
+    <p class="note">The book's “half wrong” isn't quite half: half of $7,588,545 is $3,794,273. As we will find out, “half wrong” is actually true more often using the true half than $4 million.</p>
+    <p class="note">Where does $625 come from? It is 15% of income going into retirement, using the book's average household income, rounded to $50,000: 15% of $50,000 is $7,500 a year, or $625 a month.</p>
+    <p class="note">That is more than a Roth IRA allowed when the book first came out. In 2003 the limit was $3,000 a year for each person under 50, and Joe and Suzy would be putting in $3,750 each at age 30. This quote comes from the third edition, from 2009, so I'm assuming the numbers were updated to 2009's limit of $5,000 a person.</p>
+    <p class="note">How does the book get to $7,588,545? Not with 12% a year: growing a steady 12% a year, $625 a month for 40 years turns into about $6.1 million. Compounded monthly, 1% a month comes to about $7.4 million. The book's figure is higher still. It takes about 1.006% a month, or 12.76% a year, to get there exactly, and I haven't found the assumption that gives it.</p>
     <p class="note">That is $625 a month for 40 years, $300,000 in all. Here is what it actually became over every 40-year stretch in the record, against the book's figure, its “half wrong” $4 million, and “six times wrong,” a sixth of the figure, about $1.26 million.</p>
-    <p class="note">The book's “half wrong” isn't quite half: half of $7,588,545 is $3,794,273. Calling it $4 million makes being half wrong sound a little better than it is. The chart shows both lines.</p>
+    <p class="note">The book keeps the deposit at $625 for all 40 years, never raised, even though it counts on prices rising 4% a year. The chart below can also raise the deposit a flat 4% each year, in step with that inflation: pick “Raised 4% a year” above it. It can also show a shorter 30 years of saving, from age 35 to 65, measured against the book's own math for 30 years. And since the book doesn't show how it got its figure, the chart can measure against a rate you pick instead, figured the way Ramsey's own investment calculator does it: pick “A rate I pick” and slide the rate until the bars meet the line.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-results">
+    <h2 id="h-results">What $625 a month actually became</h2>
     <div class="tiles" id="sv-tiles"></div>
     <div class="opts">
+      <span class="ctl-label">Saving</span>
+      <div class="seg" role="radiogroup" aria-label="How long they save">
+        <button role="radio" data-len="40">40 years, age 30 to 70 (the book)</button>
+        <button role="radio" data-len="30">30 years, age 35 to 65</button>
+      </div>
       <span class="ctl-label">Deposit</span>
       <div class="seg" role="radiogroup" aria-label="Monthly deposit">
         <button role="radio" data-deposit="flat">$625 every month (the book)</button>
@@ -88,10 +106,21 @@
       </div>
       <label class="early"><input type="checkbox" id="sv-early"> Show 1926–1976 <small>(S&amp;P 500 index only)</small></label>
     </div>
+    <div class="opts">
+      <span class="ctl-label">Goal</span>
+      <div class="seg" role="radiogroup" aria-label="What to measure against">
+        <button role="radio" data-goal="book">The book's numbers</button>
+        <button role="radio" data-goal="custom">A rate I pick</button>
+      </div>
+      <label class="rate" id="sv-rate-wrap" hidden><input type="range" id="sv-rate" min="4" max="14" step="0.1" value="12" aria-label="Yearly rate"><output id="sv-rate-out">12%</output> a year</label>
+    </div>
     <div class="legend" id="sv-legend" aria-hidden="true"></div>
     <div class="scroll"><svg class="chart" id="sv" role="img" aria-label="What $625 a month for 40 years became, for every 40-year stretch since 1977, against the book's $7.59 million, $4 million and $1.26 million"></svg></div>
     <p class="note" id="sv-note-raise" hidden>Raising the deposit 4% a year, so it keeps up with the book's inflation, means putting in $712,691 instead of $300,000; by the last year it is $2,885 a month. Then every stretch reached $4 million, and the four funds reached the book's $7.59 million in 4 of 10, saving from 1977, 1978, 1981 and 1982. In the money of the year they started saving, the balances were worth $1.4 to $2.8 million, still only a fifth to a third of the book's figure.</p>
     <p class="note" id="sv-note-flat">None came close to $7.6 million. Most landed near the book's “half wrong” $4 million: the four funds reached it in 9 of 10 stretches, the S&amp;P 500 in 8 and VFINX in 7. But those are dollars 40 years later, after prices rose three to four times. In the money of the year they started saving, the balances were worth $1.0 to $2.0 million, four to seven times less than the book's figure.</p>
+    <p class="note" id="sv-note-30-flat" hidden>Over 30 years, from age 35 to 65, $625 a month is $225,000 in all. The book's own math, the same rate that gives its $7,588,545 over 40 years, turns that into $2.24 million. Only the four funds got there, saving from 1977 and 1978. The four funds reached half of it, $1.12 million, in 19 of 20 stretches, and the S&amp;P 500 and VFINX in 13. In the money of the year they started saving, the balances were worth $350,000 to $910,000.</p>
+    <p class="note" id="sv-note-30-raise" hidden>Raised 4% a year for 30 years, the deposit reaches $1,949 a month in the last year, $420,637 in all. Every stretch reached half the book's math, $1.12 million. The full $2.24 million was reached in 4 of 20 on the four funds and 2 on the S&amp;P 500 and VFINX. In the money of the year they started saving, the balances were worth $460,000 to $1.18 million.</p>
+    <p class="note" id="sv-note-custom" hidden></p>
     <div class="verdict verdict--mixed" id="sv-verdict-raise" role="note" aria-label="Verdict on saving with 4% raises" hidden>
       <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">◐</span><b>Closer, at a cost</b> <span class="verdict__claim">raising the $625 by 4% a year</span></p>
       <p>In plain dollars, every stretch ended above the book's “half wrong” $4 million, and the four funds reached $7.59 million four times. But that took $712,691 of savings instead of $300,000, and after inflation the balances were worth $1.4 to $2.8 million, still three to five times short of the book's figure.</p>
@@ -102,18 +131,28 @@
     </div>
     <details class="more">
       <summary>More detail</summary>
-      <p class="note">Even a perfectly steady 12% a year turns $625 a month for 40 years into about $6.1 million, not $7.6 million. The book's figure matches growth of 1% a month, which compounds to 12.7% a year. Raised 4% a year, a steady 12% makes about $8.8 million.</p>
+      <p class="note">Ramsey's investment calculator appears to split the yearly rate into twelve equal months and add each deposit at the end of its month: 12% a year becomes 1% a month. Figured that way, $625 a month for 40 years gives $7,352,983 at 12% and $5,375,079 at 11%, within $3 of the calculator's $7,352,986 and $5,375,078. “A rate I pick” on the chart uses the same math.</p>
+      <p class="note">Even a perfectly steady 12% a year turns $625 a month for 40 years into about $6.1 million, not $7.6 million. Growth of 1% a month, which compounds to 12.68% a year, gives $7,426,513, close to the book's figure but still short of it. Raised 4% a year, a steady 12% makes about $8.8 million.</p>
       <p class="note">With the funds' record starting in 1977, there are only ten 40-year stretches, ending from 2016 to 2025. Tick the box to add the S&amp;P 500 back to 1926: of the 51 stretches that began from 1926 to 1976, 2 reached $7.59 million (saving from 1959 and 1960, ending at the 1999 peak), 42 reached $4 million, and all beat $1.26 million. Raising the deposit 4% a year, 20 of the 51 reached $7.59 million and all reached $4 million.</p>
-      <p class="note">Deposits come at the start of each month, and each year's return is spread evenly over its months. Fund returns are after their yearly costs but not the Class A sales charge, which would leave about 4% less. Roth IRAs began in 1998, and $7,500 a year is more than early IRA limits allowed; like the book, this ignores both, and taxes.</p>
+      <p class="note">Deposits come at the start of each month, and each year's return is spread evenly over its months. Fund returns are after their yearly costs but not the Class A sales charge, which would leave about 4% less.</p>
       <p class="note">To rerun the four funds yourself, <a href="https://www.portfoliovisualizer.com/backtest-portfolio?s=y&amp;timePeriod=2&amp;startYear=1994&amp;firstMonth=1&amp;endYear=2025&amp;lastMonth=12&amp;initialAmount=625&amp;annualOperation=1&amp;annualAdjustment=625&amp;inflationAdjusted=false&amp;frequency=2&amp;rebalanceType=1&amp;symbol1=AIVSX&amp;allocation1_1=25&amp;symbol2=AGTHX&amp;allocation2_1=25&amp;symbol3=CWGIX&amp;allocation3_1=25&amp;symbol4=ANWPX&amp;allocation4_1=25">open this backtest on Portfolio Visualizer</a>: $625 a month from 1994, the first full year it has all four funds, through 2025, 25% each, rebalanced yearly. Its data starts in 1985, so it can't run a full 40 years. It uses each month's actual return, so its balance comes out a little different from the even spreading here. Runs longer than about 10 years need a free account there.</p>
     </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-observations">
+    <h2 id="h-observations">Author's observations</h2>
+    <p class="note">Half-wrong is the answer here. Over 40-year windows, we would have to go back to saving from 1959 and 1960, ending in 1998 and 1999, to find the only two windows that actually met the number predicted in the book. Since the '80s, nearly all have been close to the $4 million “half wrong” number: saving from 1980 to 1986, the S&amp;P 500 ended between $3.7 and $5.1 million, and the four funds between $3.9 and $5.9 million.</p>
+    <p class="note">When we look at 30-year windows, so we have a little more history to look at, the same holds. Most are very close to the half mark, $1.12 million: saving from 1979 on, the S&amp;P 500 ended between $1.0 and $1.4 million. Also, with windows starting up to about 1992, the four-fund blend did measurably better than the S&amp;P 500, ending 8% to 51% higher. Since then, the blend and the S&amp;P 500 have been fairly even, within 2% of each other.</p>
+    <p class="note">The book's number is also off on its own terms. Even today's <a href="https://www.ramseysolutions.com/retirement/investment-calculator">Ramsey Investment Calculator</a> gives $7,352,986 for $625 a month for 40 years at 12%, about $236,000 less than the book's $7,588,545. That is the answer for 1% a month, with each deposit going in at the end of the month.</p>
+    <p class="note">For the book's prediction to hold true for every saver in the record, it would have to use about 9% a year instead of 12%, figured the way the calculator does it. Of the 61 forty-year stretches of the S&amp;P 500 since 1926, the worst grew at <a href="#h-results" data-sv='{"goal":"custom","rate":9.1,"early":true,"len":40,"raise":false}'>9.1% a year, saving from 1935</a>; since 1977 the worst was <a href="#h-results" data-sv='{"goal":"custom","rate":9.7,"early":false,"len":40,"raise":false}'>9.7% for the S&amp;P 500</a> and <a href="#h-results" data-sv='{"goal":"custom","rate":9.9,"early":false,"len":40,"raise":false}'>9.9% for the four funds</a>, both saving from 1983. Only three stretches, saving from 1959, 1960 and 1961, <a href="#h-results" data-sv='{"goal":"custom","rate":12,"early":true,"len":40,"raise":false}'>reached 12%</a>. <a href="#h-results" data-sv='{"goal":"custom","rate":9,"early":true,"len":40,"raise":false}'>At 9%</a>, $625 a month for 40 years comes to $2.93 million. The book's “half wrong” $4 million is <a href="#h-results" data-sv='{"goal":"custom","rate":10,"early":false,"len":40,"raise":false}'>what 10% gives</a>, close to the typical stretch, which grew at 10.5%. Each link sets the chart above to match; try others with “A rate I pick”.</p>
+    <p class="note">I do not have access to the first edition of <cite>The Total Money Makeover</cite>, only the third. In order for the book to not get the reader into trouble with the IRS, they must have adjusted the figures to use more recent Roth IRA contribution limits sometime between 2003 and 2009. If that is so, then it shows that Ramsey is capable of at least minor revisions to numbers in response to real-world conditions.</p>
   </section>
 
 </main>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="saving.js?v=5"></script>
+<script src="saving.js?v=11"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting
   (function () {

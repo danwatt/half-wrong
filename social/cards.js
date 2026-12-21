@@ -7,9 +7,9 @@
   // ---------- colors: Bluebonnet, written out so an exported picture needs no stylesheet.
   // Series fills in dark are the flowers a step down; verdict colors are Bluebonnet's status tokens.
   const PAL = {
-    light: { bg: "#ffffff", ink: "#1b2140", muted: "#4d5478", line: "#d5d9e8", axis: "#7c84a8", sunken: "#eceef6", s1: "#3149a3", s2: "#bb3a20", s3: "#8e2a6b", gold: "#bc7f00", onFill: "#ffffff",
+    light: { bg: "#ffffff", ink: "#1b2140", muted: "#4d5478", line: "#d5d9e8", axis: "#7c84a8", sunken: "#eceef6", s1: "#3149a3", s2: "#bb3a20", s3: "#8e2a6b", gold: "#bc7f00", teal: "#0a938e", onFill: "#ffffff",
       good: "#2f6b36", goodSoft: "#e2f0df", mixed: "#6b4a00", mixedSoft: "#fdf1d3", bad: "#b3261e", badSoft: "#fbe4e0" },
-    dark: { bg: "#1a1e38", ink: "#e8eaf5", muted: "#a6acc9", line: "#2c3156", axis: "#6a72a3", sunken: "#11142a", s1: "#7285dd", s2: "#dd6c4e", s3: "#a04c84", gold: "#b98a00", onFill: "#11142a",
+    dark: { bg: "#1a1e38", ink: "#e8eaf5", muted: "#a6acc9", line: "#2c3156", axis: "#6a72a3", sunken: "#11142a", s1: "#7285dd", s2: "#dd6c4e", s3: "#a04c84", gold: "#b98a00", teal: "#079a94", onFill: "#11142a",
       good: "#8fd18a", goodSoft: "#16301a", mixed: "#f6c453", mixedSoft: "#2e2610", bad: "#ff94a8", badSoft: "#3a1712" },
   };
   const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -145,27 +145,19 @@
     title: "Prices rose about 3% a year, not 4%",
     sub: () => `The advice assumes 4% inflation. Over the last 100 years prices rose ${pct(I.century)} a year, and ${pct(I.since)} since the book came out in 2003. Guessing a little high is the safe way to be wrong.`,
     draw(g, box, p, sq) {
-      const ls = sq ? 17 : 15, ly = legend(g, [{ label: "Year above 4%", color: p.gold }, { label: "Year at or below 4%", color: p.s1 }, { label: "Average a year, before and since the book", color: p.ink, line: true }], box.x, box.y + ls, p, ls, box.w);
+      const ls = sq ? 17 : 15, ly = legend(g, [{ label: "Year above 4%", color: p.teal }, { label: "Year at or below 4%", color: p.s1 }], box.x, box.y + ls, p, ls, box.w);
       const c = { x: box.x + 50, y: ly + 22, w: box.w - 50 - (sq ? 0 : 112), h: 0 }; c.h = box.y + box.h - (ls * 2.4 + 16) - c.y;
       const yv = yAxis(g, c, -0.12, 0.2, 0.04, (v) => pct(v, 0), p, ls);
       const Y0 = M.Y0, n = LAST - Y0 + 1, step = c.w / n, bw = Math.max(2, step - (sq ? 1.5 : 2)), x = (y) => c.x + (y - Y0) * step;
       I.years.forEach(({ y, v }) => {
         const x0 = x(y) + (step - bw) / 2;
-        el(g, "path", { d: v >= 0 ? barPath(x0, yv(0), bw, yv(v), 2) : barPath(x0, yv(0), bw, yv(v), 0), fill: v > B.infl ? p.gold : p.s1 });
+        el(g, "path", { d: v >= 0 ? barPath(x0, yv(0), bw, yv(v), 2) : barPath(x0, yv(0), bw, yv(v), 0), fill: v > B.infl ? p.teal : p.s1 }); // teal, as on the page: red would read as a loss
       });
       for (let y = 1930; y <= LAST; y += sq ? 20 : 10) txt(g, x(y) + step / 2, c.y + c.h + ls + 8, String(y), { fill: p.muted, size: ls, anchor: "middle" });
       // the book's 4%
       el(g, "line", { x1: c.x, x2: c.x + c.w, y1: yv(B.infl), y2: yv(B.infl), stroke: p.gold, "stroke-width": 2.5, "stroke-dasharray": "8 5" });
       if (!sq) txt(g, c.x + c.w + 10, yv(B.infl) + 5, "Ramsey’s 4%", { fill: p.ink, size: ls, weight: 700 });
       else txt(g, c.x + c.w, yv(B.infl) - 8, "Ramsey’s 4%", { fill: p.ink, size: ls, weight: 700, anchor: "end" });
-      // averages before and since the book, each labeled up top with a leader
-      const seg = (a, b, v, label, lx) => {
-        el(g, "line", { x1: x(a), x2: x(b) + step, y1: yv(v), y2: yv(v), stroke: p.ink, "stroke-width": 3.5 });
-        el(g, "line", { x1: lx, x2: lx, y1: yv(0.155), y2: yv(v) - 3, stroke: p.ink, "stroke-width": 1 });
-        txt(g, lx + 6, yv(0.165), label, { fill: p.ink, size: ls + 1, weight: 700 });
-      };
-      seg(M.Y0, 2002, I.before, `1926–2002: ${pct(I.before)} a year`, x(1953));
-      seg(2003, LAST, I.since, sq ? `Since: ${pct(I.since)}` : `2003–${LAST}: ${pct(I.since)}`, x(2004));
       const hot = I.above.filter((y) => y >= 1968 && y <= 1981).length;
       txt(g, c.x - 50, box.y + box.h, sq ? `One bar per year. ${I.above.length} of ${I.years.length} years ran above 4%, ${hot} of them 1968–1981.` : `Each bar is one year’s change in consumer prices. ${I.above.length} of ${I.years.length} years ran above 4%, ${hot} of them from 1968 to 1981.`, { fill: p.muted, size: ls - 1 });
     },

@@ -3,7 +3,7 @@
 // Drawn with Bluebonnet 1.2: TanStack rect bars through chart() for the years, lineChart() for the stretches,
 // refLine() and span() for the 4%, the books and the hot stretches, tipRows() tooltips, figureData() for the folded
 // data and the PNG and CSV buttons, stats() for the tiles, table() for the stretch lengths and segmented() for the years.
-import { defineChart, link, lineY, rect, text } from "@tanstack/charts";
+import { defineChart, rect, text } from "@tanstack/charts";
 import { decorative } from "@tanstack/charts/mark/decorative";
 import { theme } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureData, lineChart, refLine, span, tipRows, valueAxis, yearAxis, zeroLine } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
@@ -27,13 +27,29 @@ const range = (vals, step) => [Math.floor(Math.min(0, ...vals) / step - 1e-9) * 
 const steps = (lo, hi, step) => { const out = []; for (let v = lo; v <= hi + 1e-9; v += step) out.push(v); return out; };
 const ticks = (Y0, width) => { const tick = Y0 < 1900 ? (width < 560 ? 40 : 20) : (width < 560 ? 20 : 10), out = []; for (let y = Math.ceil(Y0 / tick) * tick; y <= LAST; y += tick) out.push(y); return out; };
 
-// colors: a year above the book's 4% in deep gold, at or below in azure (style.css --infl-high, --infl-low);
+// colors: a year above the book's 4% in teal (the 30-year line's --chart-3; red would read as a loss), at or below
+// in azure (style.css --infl-low);
 // the stretches: 5 years red, 10 azure, 30 teal, 40 indigo
 const HIGH = "Above Ramsey’s 4%", LOW = "At or below Ramsey’s 4%";
-const BAR = { domain: [HIGH, LOW], range: ["var(--infl-high)", "var(--infl-low)"] };
+const BAR = { domain: [HIGH, LOW], range: ["var(--chart-3)", "var(--infl-low)"] };
 const ROLL = { 5: "var(--chart-5)", 10: "var(--chart-1)", 30: "var(--chart-3)", 40: "var(--chart-4)" };
 const NARROW = 640;
-const ink = { fill: "var(--ink)", fontSize: 13, fontWeight: 700 };
+
+// Fig. 2's end labels, spaced like Bluebonnet's endLabels() (lowest first, each at least `gap` above the last, pulled
+// back down if the top one runs past `hi`), but drawn here so each label can wear its line's color. Teal is too
+// light for small text on the light page (3.5:1), so its label is mixed a quarter of the way to ink (5.2:1, 7.0:1 dark).
+function rollLabels(lines, { gap, hi, fontSize = 12.5 }) {
+  const ends = lines.map((o) => ({ x: o.last.end, y: o.last.v, labelY: o.last.v, z: o.name, n: o.n, label: `${o.n} yr ${pct(o.last.v)}` })).sort((a, b) => a.y - b.y);
+  ends.forEach((e, i) => { if (i) e.labelY = Math.max(e.y, ends[i - 1].labelY + gap); });
+  const over = ends.length ? ends[ends.length - 1].labelY - Math.max(hi, ends[ends.length - 1].y) : 0;
+  if (over > 0) for (let i = ends.length - 1; i >= 0; i--) {
+    ends[i].labelY -= over;
+    if (i && ends[i - 1].labelY > ends[i].labelY - gap) ends[i - 1].labelY = ends[i].labelY - gap; else if (i) break;
+  }
+  const base = { x: "x", y: "labelY", text: "label", key: "z", anchor: "start", dx: 8, fontSize, fontWeight: 600 };
+  const ink = (n) => (n === 30 ? `color-mix(in srgb, ${ROLL[n]} 75%, var(--ink))` : ROLL[n]);
+  return ends.map((e) => decorative(text([e], { id: `roll-label-${e.n}`, ...base, fill: ink(e.n) })));
+}
 
 // a line in the legend, by hand so its labels can keep their italics
 const sw = (kind, color) => `<span class="bb-legend__swatch bb-legend__swatch--${kind}"${color ? ` style="--bb-swatch:${color}"` : ""}></span>`;
@@ -41,7 +57,7 @@ const legendHTML = (items) => `<ul class="bb-legend__items">${items.map(([s, lab
 const BOOKS = [[sw("ref"), "Book published, 2003"], [`${sw("ref")}`, "<span><em>Financial Peace</em> published, 1992</span>"]];
 $("#years-legend").innerHTML = legendHTML([
   [sw("square", BAR.range[0]), "Year above 4%"], [sw("square", BAR.range[1]), "Year at or below 4%"],
-  [sw("line", "var(--ink)"), "Average a year, before and since the book"], [sw("ref"), "Ramsey’s 4%"], ...BOOKS,
+  [sw("ref"), "Ramsey’s 4%"], ...BOOKS,
 ]);
 $("#roll-legend").innerHTML = legendHTML([
   [sw("line", ROLL[5]), "5 years ending that year"], [sw("line", ROLL[10]), "10 years ending that year"],
@@ -85,11 +101,6 @@ function draw() {
   {
     const [lo, hi] = range(years.map(inf), 0.04);
     const rows = years.map((y) => ({ y, v: inf(y), x1: y - 0.5, x2: y + 0.5, high: inf(y) > CLAIM }));
-    // averages before and since the book: a thick ink line over each span, labeled up top with a leader
-    const avgs = [
-      { a: Y0, b: 2002, v: before, label: `${Y0}–2002: ${pct(before)} a year`, lx: (Y0 < 1900 ? 1935 : 1953) - 0.5 },
-      { a: 2003, b: LAST, v: since, label: `2003–${LAST}: ${pct(since)}`, lx: 2008 - 0.5 },
-    ];
     chart($("#years"), (width) => {
       const wide = width >= NARROW;
       return defineChart({
@@ -99,11 +110,6 @@ function draw() {
           rect(rows, { id: "year-cols", x1: "x1", x2: "x2", y1: () => lo, y2: () => hi, key: "y", fill: "transparent" }),
           rect(rows, { id: "years", x1: "x1", x2: "x2", y1: () => 0, y2: "v", key: "y", inset: width / years.length > 6 ? 1 : 0.25, color: (d) => (d.high ? HIGH : LOW) }),
           ...refLine(CLAIM, { label: wide ? "Ramsey’s 4%" : undefined, at: LAST + 0.5, anchor: "start", dx: 6, dy: 4 }),
-          decorative(lineY(avgs.flatMap((s) => [{ x: s.a - 0.5, v: s.v, s: s.a }, { x: s.b + 0.5, v: s.v, s: s.a }]), { id: "avg", x: "x", y: "v", z: "s", stroke: "var(--ink)", strokeWidth: 3.5 })),
-          ...(wide ? [
-            decorative(link(avgs, { id: "avg-leader", x1: "lx", x2: "lx", y1: () => hi, y2: "v", stroke: "var(--ink)", strokeWidth: 1, key: "a" })),
-            decorative(text(avgs, { id: "avg-label", x: "lx", y: () => hi, text: "label", key: "a", anchor: "start", dx: 6, dy: 10, ...ink })),
-          ] : []),
           ...refLine(BOOK - 0.5, { axis: "x", label: "The Total Money Makeover, Sept 2003", at: hi, anchor: "end", dx: -6, dy: -22 }),
           ...(FIRST_BOOK >= Y0 ? refLine(FIRST_BOOK, { axis: "x", label: "Financial Peace, 1992", at: hi, anchor: "end", dx: -6, dy: -8 }) : []),
         ],
@@ -123,9 +129,7 @@ function draw() {
           ],
         })),
       });
-    }, { height: (w) => (w < NARROW ? 300 : 360), label: `US inflation each year from ${Y0} to ${LAST}, against Ramsey's 4%, with the average before and since the book` });
-    // narrow screens leave the averages' labels out of the chart; this line under the title says them instead
-    $("#years-avgs").textContent = `Thick lines: ${Y0}–2002 averaged ${pct(before)} a year, 2003–${LAST} ${pct(since)}.`;
+    }, { height: (w) => (w < NARROW ? 300 : 360), label: `US inflation each year from ${Y0} to ${LAST}, against Ramsey's 4%` });
     figureData($("#years-fig"), rows, [
       { key: "y", label: "Year" },
       { key: "v", label: "Prices that year", numeric: true, format: (v) => pct(v) },
@@ -157,12 +161,12 @@ function draw() {
     });
     chart($("#roll"), (width) => lineChart(rows, {
       x: "end", y: "v", z: "z", color, strokeWidth: 2.5, crosshair: true,
-      labels: { format: (r) => `${r.n} yr ${pct(r.v)}`, gap: (hi - lo) * 0.05, fontSize: 12.5 },
       before: [...shade, ...zeroLine()],
       after: [
         ...refLine(CLAIM),
         ...refLine(BOOK - 0.5, { axis: "x" }),
         ...(FIRST_BOOK >= Y0 ? refLine(FIRST_BOOK, { axis: "x" }) : []),
+        ...rollLabels(LINES, { gap: (hi - lo) * 0.05, hi }),
       ],
       xAxis: yearAxis(Y0, LAST, { pad: 0.5, values: ticks(Y0, width) }),
       yAxis: valueAxis({ domain: [lo, hi], nice: false, values: steps(lo, hi, 0.02), format: (v) => pct(v, 0) }),

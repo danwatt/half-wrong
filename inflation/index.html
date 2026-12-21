@@ -38,8 +38,6 @@
   .share-dialog textarea { font: var(--text-data); }
   #windows tbody :is(th, td) { vertical-align: top; }
   #windows td { white-space: nowrap; }
-  #years-avgs { display: none; }
-  @media (max-width: 700px) { #years-avgs { display: block; } }
 </style>
 </head>
 <body>
@@ -49,7 +47,7 @@
     <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
     <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · Claim 1 of 5</p>
     <h1 class="bb-head__title">Do prices rise 4% a year?</h1>
-    <p class="bb-head__dek">Ramsey’s advice in <i>The Total Money Makeover</i> assumes inflation “steals 4 percent” a year, and the retiree’s check rises to match. Over a long stretch, prices have risen less than that. Over a single year, or five or ten in a row, they have sometimes risen much more. The charts below show every year and every five and ten-year stretch.</p>
+    <p class="bb-head__dek">Ramsey’s advice in <i>The Total Money Makeover</i> assumes inflation “steals 4 percent” a year, and the retiree’s check rises to match. Over a long stretch, prices have risen less than that. Over a single year, or five or ten in a row, they have sometimes risen much more. The charts below show every year as well as some longer averages.</p>
   </header>
   <script src="../wip.js?v=3"></script>
 
@@ -64,7 +62,6 @@
     <div class="bb-chart__head">
       <div>
         <h3 class="bb-chart__title">Consumer prices, change each year</h3>
-        <p class="bb-chart__note" id="years-avgs"></p>
       </div>
       <div class="bb-chart__tools bb-noprint"><button class="bb-btn bb-btn--secondary bb-btn--sm in-share" type="button" data-share="inflation" aria-label="Share this chart as a picture"><svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button></div>
     </div>
@@ -73,7 +70,7 @@
     <p class="bb-chart__source">December to December change in the Consumer Price Index (CPI-U): Robert Shiller (to 1927) and Aswath Damodaran, NYU Stern (from 1928).</p>
   </figure>
 
-  <h2 id="h-roll">Five to forty years at a time</h2>
+  <h2 id="h-roll">Moving Averages</h2>
   <p>Each point is the steady yearly rate that took prices from the start of a stretch to its end, plotted at the stretch’s last year. A retiree lives through stretches, not single years: five hot years in a row raise the check more than one bad year does. Thirty years is a retirement; forty is the book’s saving example, $625 a month from age 30 to 70. Shaded years end a 5 or 10-year stretch that ran above 4%.</p>
   <div class="bb-stats" id="roll-tiles"></div>
   <figure class="bb-chart bb-wide" id="roll-fig">
@@ -106,9 +103,9 @@
 
 <script src="../data.js?v=1"></script>
 <script src="../social/models.js?v=8"></script>
-<script src="../social/cards.js?v=34"></script>
+<script src="../social/cards.js?v=35"></script>
 <script src="../social/share.js?v=3"></script>
-<script type="module" src="inflation.js?v=3"></script>
+<script type="module" src="inflation.js?v=7"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

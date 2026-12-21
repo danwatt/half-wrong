@@ -1,7 +1,7 @@
 // Checking against Morningstar: renders reports.js (window.HYPO), which check_hypo.py --js writes from
 // Morningstar Hypothetical Portfolio Illustrations. Each report carries the settings read off the PDF, the
 // year-by-year table Morningstar printed, the same settings rerun from Yahoo daily prices (replicated), and the
-// rerun with one rule at a time changed toward this site's model.
+// rerun with one rule at a time changed toward this site's timing. Every run keeps Morningstar's flat yearly raise.
 // Drawn with Bluebonnet 1.2: table() for the three tables (summary rows pick the report shown), factsHTML() for its
 // settings, and a lineChart (TanStack Charts) with the rerun as a dashed pointLine(), legend() and figureData().
 import { legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
@@ -36,7 +36,7 @@ function cell(o, start, compact) {
     const yrs = (yearOf(o.ranOut) - yearOf(start)) * 12 + (+o.ranOut.slice(5, 7) - +start.slice(5, 7));
     return `${dot("out")}Ran out ${date(o.ranOut)}${sub(`year ${Math.floor(yrs / 12) + 1}`)}`;
   }
-  return `${dot(o.outcome)}${m(o.final)} left${sub(`${m(o.real)} in ${yearOf(start)} dollars`)}`;
+  return `${dot(o.outcome)}${m(o.final)} left`;
 }
 // Morningstar's printed result: the final value, or the year the balance hit zero
 function msCell(r) {
@@ -80,11 +80,9 @@ function init() {
 
   // ---------- one rule at a time, every report
   const RULES = [
-    { key: "morningstar", head: "Morningstar's rules", sub: "yearly, flat raise" },
-    { key: "cpi", head: "Raised by inflation", sub: "not the flat raise" },
+    { key: "morningstar", head: "Morningstar's rules", sub: "once a year, from the report's date" },
     { key: "monthly", head: "Paid monthly", sub: "not once a year" },
-    { key: "both", head: "Monthly, raised by inflation", sub: "both changes" },
-    { key: "site", head: "This site's model", sub: "both, from January" },
+    { key: "site", head: "Monthly, from January", sub: "this site's timing" },
   ];
   table($("#hy-rules"), {
     className: TABLE,
@@ -109,7 +107,6 @@ function init() {
       ["Put in", `${usd(put(r))}, ${charge(r)}`],
       ["Withdrawals", `${usd(draw(r))} ${freq(r)}, raised ${pct(r.raise, 0)} a year`],
       ["Fund grew", Object.entries(r.compounded || {}).map(([t, v]) => `${t} ${pct(v)} a year`).join(", ") + ` over ${r.length} years, with no money in or out`],
-      ["Prices rose", `about ${pct(r.inflation)} a year`],
       r.mostThatLasts && ["Most that lasted", `${usd(r.mostThatLasts.amount)} the first year (${pct(r.mostThatLasts.rate)}), same rules`],
     ]);
 

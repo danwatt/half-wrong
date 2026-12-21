@@ -2,11 +2,14 @@
 
 `check_hypo.py` reruns a Morningstar "Hypothetical Portfolio Illustration" (the report advisors print from
 Morningstar Office / Advisor Workstation) from Yahoo Finance daily prices, compares it year by year with the
-report, then changes one rule at a time to show how the half-wrong page's conventions move the result.
+report, then changes one rule at a time to show how the half-wrong page's timing moves the result. Every run keeps
+Morningstar's flat yearly raise; nothing here uses actual inflation.
 
 ```bash
 python3 check_hypo.py ~/Downloads/*Hypo*.pdf
 ```
+
+`python3 check_hypo.py --from-js` reruns the reports already in `reports.js`, no PDFs needed, and writes it again.
 
 Add `--js` to also write `reports.js` (settings, Morningstar's year-by-year table, the rerun and the one-rule-at-a-time
 results; numbers and tickers only), which `index.html` shows as the "Checking against Morningstar" page.
@@ -26,12 +29,12 @@ python3 check_hypo.py --ticker AGTHX --start 2003-10-31 --end 2026-10-31 --inves
   report; inferred from the Distribution/Withdrawal column).
 - Each year-end value, Morningstar vs replicated, and the final value. A mean error under 0.1% means the
   settings were read right.
-- Each fund's compounded return over the stretch with no money moving, and inflation over the same stretch.
-- One rule at a time: CPI raises instead of the fixed raise, monthly checks instead of yearly, both, and both
-  starting on Dec 31 (the half-wrong page's calendar-year retiree).
+- Each fund's compounded return over the stretch with no money moving.
+- One rule at a time, all with the report's flat raise: monthly checks instead of yearly, then monthly checks
+  starting on the Dec 31 before (the half-wrong page's calendar-year retiree).
 - The largest first-year withdrawal that still had money left at the end, under the report's rules.
 
-"Kept up" means the ending balance, deflated by CPI, still buys what the amount invested did at the start.
+"Kept" means the ending balance is at least the amount invested, in dollars of the day (no inflation adjustment).
 
 ## How Morningstar runs it (worked out from the AGTHX reports)
 
@@ -50,8 +53,6 @@ every year.
   custom schedules.
 - Yahoo misses some capital-gain distributions before the mid-1990s (see `explainer-4/build-funds.py`), so early
   starts will run low.
-- Real values use calendar-year CPI from `../data.js`, spread evenly within each year; past 2025 it repeats
-  2025's rate.
 
 ## Privacy
 
@@ -61,11 +62,11 @@ elsewhere outside the repo.
 
 ## Results so far: AGTHX, $500,000, $40,000 a year raised 4%
 
-| Start | Morningstar | Replicated | AGTHX compounded | Monthly + CPI raises | Most that lasted |
+| Start | Morningstar | Replicated | AGTHX compounded | Monthly, from the Dec 31 before | Most that lasted |
 |---|---|---|---|---|---|
-| Oct 31 1996 | $308,643 left (about $147K in 1996 dollars) | $308,305 | 11.80% (30 yrs) | $3.09M left, kept up | 8.18% |
-| Oct 31 2000 | ran out Nov 2009 (year 10) | Nov 2009 | 8.97% (26 yrs) | ran out May 2011 | 4.10% |
-| Oct 31 2003 | ran out Nov 2019 (year 17) | Nov 2019 | 11.28% (23 yrs) | $129K left, shrank | 6.89% |
+| Oct 31 1996 | $308,643 left | $308,305 | 11.80% (30 yrs) | $398K left | 8.18% |
+| Oct 31 2000 | ran out Nov 2009 (year 10) | Nov 2009 | 8.97% (26 yrs) | ran out Jan 2011 | 4.10% |
+| Oct 31 2003 | ran out Nov 2019 (year 17) | Nov 2019 | 11.28% (23 yrs) | $157K left | 6.89% |
 
 See "Morningstar cross-check" in `../FINDINGS.md` for what this means for the research.
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Replicate a Morningstar "Hypothetical Portfolio Illustration" from Yahoo Finance daily prices, then rerun it
-under the half-wrong page's rules to see which assumption moves the result.
+with the half-wrong page's timing (monthly checks, a January start) to see which one moves the result. Every
+run keeps Morningstar's flat yearly raise; nothing here uses actual inflation.
 
     python3 check_hypo.py report.pdf [report2.pdf ...]       # read the settings from the report (needs pdftotext)
     python3 check_hypo.py report.txt                          # or from `pdftotext -layout report.pdf report.txt`
+    python3 check_hypo.py --from-js                           # rerun the reports already in reports.js
     python3 check_hypo.py --ticker AGTHX --start 2003-10-31 --end 2026-10-31 \\
         --invest 500000 --withdraw 40000 --freq yearly --raise 0.04 --load 0.02   # no report, settings by hand
 
@@ -17,8 +19,7 @@ Only numbers are read from the report; names on it are never printed. Keep the P
 
 Returns are Yahoo daily closes with every dividend and capital gain reinvested at the ex-date close (the same
 series explainer-4/build-funds.py uses). Before the mid-1990s Yahoo misses some capital-gain distributions, so
-early starts will run low. Real (after-inflation) figures use the calendar-year CPI in ../data.js and are
-approximate for partial years.
+early starts will run low.
 """
 import argparse, calendar, datetime as dt, importlib.util, json, os, pickle, re, shutil, subprocess, sys, tempfile
 
@@ -60,27 +61,6 @@ class Index:
         if i < 0:
             sys.exit(f"no price on or before {d}")
         return self.s[self.days[i]]
-
-
-def cpi_by_year():
-    t = open(os.path.join(ROOT, "data.js")).read()
-    h = json.loads(t[t.index("=", t.index("window.HIST")) + 1:].strip().rstrip(";"))
-    return {h["first"] + i: v for i, v in enumerate(h["infl"])}
-
-
-INFL = cpi_by_year()
-
-
-def cpi_factor(a, b):
-    """Approximate price growth from date a to date b, spreading each calendar year's CPI evenly."""
-    f, d = 1.0, a
-    while d < b:
-        y = d.year
-        nxt = min(b, dt.date(y + 1, 1, 1))
-        r = INFL.get(y, INFL[max(INFL)])  # years past the data reuse the latest year
-        f *= (1 + r) ** ((nxt - d).days / (366 if calendar.isleap(y) else 365))
-        d = nxt
-    return f
 
 
 # ---------------------------------------------------------------- reading a report
@@ -183,11 +163,11 @@ def add_months(d, n):
     return month_end(d.year + y, m + 1)
 
 
-def simulate(plan, idx, first=1, raise_=None, cpi_raises=False, monthly=False, scale=1.0, start=None):
+def simulate(plan, idx, first=1, raise_=None, monthly=False, scale=1.0, start=None):
     """Run every holding month-end by month-end. Returns ending value, run-out date, year-end values.
 
     first: months after the start of the first regular transaction (Morningstar: 1). raise_: yearly raise
-    (default: the plan's). cpi_raises: raise by CPI over the 12 months before. monthly: spread a
+    (default: the plan's). monthly: spread a
     yearly amount over 12 month-end payments. scale: multiply every regular amount (for the most that lasts)."""
     start = start or plan["start"]
     end = plan["end"]
@@ -214,7 +194,7 @@ def simulate(plan, idx, first=1, raise_=None, cpi_raises=False, monthly=False, s
         k = n - first  # months since the first regular transaction
         if k >= 0 and k % 12 == 0 and k > 0:
             for s in hs:
-                s["amt"] *= cpi_factor(add_months(d, -12), d) if cpi_raises else (1 + g)
+                s["amt"] *= 1 + g
         if k >= 0 and d < end:
             for s in hs:
                 if k % s["per"] or s["out"]:
@@ -264,22 +244,19 @@ def describe(r, plan, start=None):
     if r["out"]:
         years = (r["out"] - start).days / 365.25
         return f"ran out {r['out']:%b %Y} (year {int(years) + 1})"
-    real = r["end"] / cpi_factor(start, plan["end"])
     invested = sum(h["invest"] * (1 - h["load"]) for h in plan["holdings"])
-    left = f"{money(r['end'])} left, about {money(real)} in {start:%b %Y} dollars"
+    left = f"{money(r['end'])} left"
     if not any(h["amount"] < 0 for h in plan["holdings"]):
         return left
-    return left + (" (kept up)" if real >= invested else " (shrank)")
+    return left + (" (at least what was invested)" if r["end"] >= invested else " (less than was invested)")
 
 
 def outcome(r, plan, start=None):
-    """The same result as describe(), as numbers for reports.js."""
-    start = start or plan["start"]
+    """The same result as describe(), as numbers for reports.js. kept: ended with at least what was invested."""
     if r["out"]:
-        return dict(ranOut=r["out"].isoformat()[:7], final=0.0, real=0.0, outcome="out")
-    real = r["end"] / cpi_factor(start, plan["end"])
+        return dict(ranOut=r["out"].isoformat()[:7], final=0.0, outcome="out")
     invested = sum(h["invest"] * (1 - h["load"]) for h in plan["holdings"])
-    return dict(ranOut=None, final=round(r["end"]), real=round(real), outcome="kept" if real >= invested else "shrank")
+    return dict(ranOut=None, final=round(r["end"]), outcome="kept" if r["end"] >= invested else "shrank")
 
 
 def check(plan, idx):
@@ -334,33 +311,28 @@ def check(plan, idx):
         print(f"  {h['ticker']} compounded {((b / a) ** (1 / yrs) - 1) * 100:.2f}% a year over {yrs:.1f} years "
               f"(no money in or out)")
         res.setdefault("compounded", {})[h["ticker"]] = round((b / a) ** (1 / yrs) - 1, 5)
-    infl = cpi_factor(plan["start"], plan["end"]) ** (1 / ((plan["end"] - plan["start"]).days / 365.25)) - 1
-    print(f"  prices rose about {infl:.2%} a year over the same stretch")
-    res["length"], res["inflation"] = round((plan["end"] - plan["start"]).days / 365.25, 2), round(infl, 5)
+    res["length"] = round((plan["end"] - plan["start"]).days / 365.25, 2)
 
     res["rules"], res["mostThatLasts"] = [], None
     if not any(h["amount"] < 0 for h in hs):
         return res
-    print("\n  One rule at a time (half-wrong page: monthly checks on the 1st, raised by last year's CPI):")
+    print(f"\n  One rule at a time, every run raised {plan['raise']:.0%} a year (half-wrong page: monthly checks, a January start):")
     jan = dt.date(plan["start"].year, 12, 31) if plan["start"].month != 12 else plan["start"]
     variants = [
         ("morningstar", "as Morningstar ran it", {}),
-        ("cpi", "raised by CPI instead", dict(cpi_raises=True)),
         ("monthly", "paid monthly instead", dict(monthly=True)),
-        ("both", "monthly and CPI raises", dict(monthly=True, cpi_raises=True)),
-        ("dec31", f"monthly + CPI, starting {jan:%b %d %Y}", dict(monthly=True, cpi_raises=True, start=jan)),
+        ("dec31", f"monthly, starting {jan:%b %d %Y}", dict(monthly=True, start=jan)),
     ]
     if plan["start"].month != 12:  # the half-wrong page's retiree for the start year begins the January before
         prior = dt.date(plan["start"].year - 1, 12, 31)
-        variants.append(("site", f"monthly + CPI, starting {prior:%b %d %Y}",
-                         dict(monthly=True, cpi_raises=True, start=prior)))
+        variants.append(("site", f"monthly, starting {prior:%b %d %Y}", dict(monthly=True, start=prior)))
     for key, label, kw in variants:
         f = 0 if kw.get("start") else first  # a Dec 31 start pays its first check right away
         v = simulate(plan, idx, first=f, **kw)
         print(f"    {label:38} {describe(v, plan, kw.get('start'))}")
         res["rules"].append(dict(outcome(v, plan, kw.get("start")), key=key,
                                  start=(kw.get("start") or plan["start"]).isoformat(),
-                                 monthly=bool(kw.get("monthly")), cpi=bool(kw.get("cpi_raises"))))
+                                 monthly=bool(kw.get("monthly"))))
     s = most_that_lasts(plan, idx, first)
     yearly = sum(-h["amount"] * 12 / h["freq"] for h in hs if h["amount"] < 0) * s
     invested = sum(h["invest"] * (1 - h["load"]) for h in hs)
@@ -370,7 +342,22 @@ def check(plan, idx):
     return res
 
 
-def write_js(path, results):
+def plans_from_js(path):
+    """The reports already in reports.js, back as plans, so they can be rerun without the PDFs."""
+    t = open(path).read()
+    d = json.loads(t[t.index("=") + 1:].strip().rstrip(";"))
+    plans = []
+    for r in d["reports"]:
+        m = r.get("morningstar") or {}
+        plans.append({"name": r["id"], "start": dt.date.fromisoformat(r["start"]), "end": dt.date.fromisoformat(r["end"]),
+                      "raise": r["raise"], "inferred": r.get("raiseInferred"), "final": m.get("final"),
+                      "table": {y["year"]: dict(begin=y["begin"], new=y["added"], out=y["withdrawn"], end=y["end"])
+                                for y in m.get("years", [])},
+                      "holdings": [dict(h, reinvest=(True, True), fee=0.0) for h in r["holdings"]]})
+    return plans, d.get("built")
+
+
+def write_js(path, results, built=None):
     """reports.js for index.html: settings and numbers only, never the report's file name or the names on it."""
     seen = {}
     for r in results:
@@ -378,7 +365,7 @@ def write_js(path, results):
         base = "-".join(sorted(h["ticker"] for h in r["holdings"])) + "-" + r["start"]
         seen[base] = seen.get(base, 0) + 1
         r["id"] = base if seen[base] == 1 else f"{base}-{seen[base]}"
-    data = dict(built=dt.date.today().isoformat(), reports=results)
+    data = dict(built=built or dt.date.today().isoformat(), reports=results)
     with open(path, "w") as f:
         f.write("// Written by check_hypo.py --js from Morningstar Hypothetical Portfolio Illustrations. Don't edit by hand.\n")
         f.write("window.HYPO = " + json.dumps(data, indent=1) + ";\n")
@@ -400,9 +387,14 @@ def main():
     ap.add_argument("--refresh", action="store_true", help="re-download prices even if cached today")
     ap.add_argument("--js", action="store_true",
                     help="also write the results to reports.js next to this script, for index.html")
+    ap.add_argument("--from-js", action="store_true",
+                    help="rerun the reports already in reports.js (no PDFs needed) and write it again")
     a = ap.parse_args()
 
-    plans = []
+    plans, built = [], None
+    if a.from_js:
+        plans, built = plans_from_js(os.path.join(HERE, "reports.js"))
+        a.js = True
     for p in a.reports:
         plan = read_report(p)
         sign = -1 if any(h["amount"] < 0 for h in plan["holdings"]) else 1
@@ -422,7 +414,7 @@ def main():
     idx = {t: Index(prices(t, a.refresh)) for t in tickers}
     results = [check(p, idx) for p in plans]
     if a.js:
-        write_js(os.path.join(HERE, "reports.js"), [r for r in results if r["fromReport"]] or results)
+        write_js(os.path.join(HERE, "reports.js"), [r for r in results if r["fromReport"]] or results, built)
 
 
 if __name__ == "__main__":

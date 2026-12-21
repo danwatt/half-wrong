@@ -246,7 +246,6 @@ window.HYPO = {
    "replicated": {
     "ranOut": null,
     "final": 308305,
-    "real": 146653,
     "outcome": "shrank",
     "years": {
      "1996": 499144,
@@ -285,67 +284,38 @@ window.HYPO = {
     "AGTHX": 0.11795
    },
    "length": 30.0,
-   "inflation": 0.02508,
    "rules": [
     {
      "ranOut": null,
      "final": 308305,
-     "real": 146653,
      "outcome": "shrank",
      "key": "morningstar",
      "start": "1996-10-31",
-     "monthly": false,
-     "cpi": false
-    },
-    {
-     "ranOut": null,
-     "final": 2490105,
-     "real": 1184483,
-     "outcome": "kept",
-     "key": "cpi",
-     "start": "1996-10-31",
-     "monthly": false,
-     "cpi": true
+     "monthly": false
     },
     {
      "ranOut": null,
      "final": 1007017,
-     "real": 479014,
-     "outcome": "shrank",
+     "outcome": "kept",
      "key": "monthly",
      "start": "1996-10-31",
-     "monthly": true,
-     "cpi": false
+     "monthly": true
     },
     {
      "ranOut": null,
-     "final": 3087462,
-     "real": 1468631,
-     "outcome": "kept",
-     "key": "both",
-     "start": "1996-10-31",
-     "monthly": true,
-     "cpi": true
-    },
-    {
-     "ranOut": null,
-     "final": 2186669,
-     "real": 1045826,
-     "outcome": "kept",
+     "final": 119232,
+     "outcome": "shrank",
      "key": "dec31",
      "start": "1996-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     },
     {
      "ranOut": null,
-     "final": 2622612,
-     "real": 1214022,
-     "outcome": "kept",
+     "final": 397828,
+     "outcome": "shrank",
      "key": "site",
      "start": "1995-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     }
    ],
    "mostThatLasts": {
@@ -494,7 +464,6 @@ window.HYPO = {
    "replicated": {
     "ranOut": "2011-12",
     "final": 0.0,
-    "real": 0.0,
     "outcome": "out",
     "years": {
      "1996": 448096,
@@ -533,67 +502,38 @@ window.HYPO = {
     "SPY": 0.09712
    },
    "length": 30.0,
-   "inflation": 0.02506,
    "rules": [
     {
      "ranOut": "2011-12",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "morningstar",
      "start": "1996-11-30",
-     "monthly": false,
-     "cpi": false
-    },
-    {
-     "ranOut": "2014-12",
-     "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "cpi",
-     "start": "1996-11-30",
-     "monthly": false,
-     "cpi": true
+     "monthly": false
     },
     {
      "ranOut": "2012-11",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "monthly",
      "start": "1996-11-30",
-     "monthly": true,
-     "cpi": false
+     "monthly": true
     },
     {
-     "ranOut": "2016-01",
+     "ranOut": "2013-04",
      "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "both",
-     "start": "1996-11-30",
-     "monthly": true,
-     "cpi": true
-    },
-    {
-     "ranOut": "2016-11",
-     "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "dec31",
      "start": "1996-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     },
     {
-     "ranOut": "2021-04",
+     "ranOut": "2015-04",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "site",
      "start": "1995-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     }
    ],
    "mostThatLasts": {
@@ -700,7 +640,6 @@ window.HYPO = {
    "replicated": {
     "ranOut": "2009-11",
     "final": 0.0,
-    "real": 0.0,
     "outcome": "out",
     "years": {
      "2000": 423107,
@@ -735,67 +674,38 @@ window.HYPO = {
     "AGTHX": 0.0897
    },
    "length": 26.0,
-   "inflation": 0.02533,
    "rules": [
     {
      "ranOut": "2009-11",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "morningstar",
      "start": "2000-10-31",
-     "monthly": false,
-     "cpi": false
-    },
-    {
-     "ranOut": "2010-11",
-     "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "cpi",
-     "start": "2000-10-31",
-     "monthly": false,
-     "cpi": true
+     "monthly": false
     },
     {
      "ranOut": "2010-07",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "monthly",
      "start": "2000-10-31",
-     "monthly": true,
-     "cpi": false
+     "monthly": true
     },
     {
-     "ranOut": "2011-05",
+     "ranOut": "2011-06",
      "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "both",
-     "start": "2000-10-31",
-     "monthly": true,
-     "cpi": true
-    },
-    {
-     "ranOut": "2012-05",
-     "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "dec31",
      "start": "2000-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     },
     {
-     "ranOut": "2011-12",
+     "ranOut": "2011-01",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "site",
      "start": "1999-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     }
    ],
    "mostThatLasts": {
@@ -902,7 +812,6 @@ window.HYPO = {
    "replicated": {
     "ranOut": "2009-12",
     "final": 0.0,
-    "real": 0.0,
     "outcome": "out",
     "years": {
      "2000": 457422,
@@ -937,67 +846,38 @@ window.HYPO = {
     "SPY": 0.08727
    },
    "length": 26.0,
-   "inflation": 0.02531,
    "rules": [
     {
      "ranOut": "2009-12",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "morningstar",
      "start": "2000-11-30",
-     "monthly": false,
-     "cpi": false
-    },
-    {
-     "ranOut": "2010-12",
-     "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "cpi",
-     "start": "2000-11-30",
-     "monthly": false,
-     "cpi": true
+     "monthly": false
     },
     {
      "ranOut": "2010-09",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "monthly",
      "start": "2000-11-30",
-     "monthly": true,
-     "cpi": false
+     "monthly": true
     },
     {
-     "ranOut": "2011-06",
+     "ranOut": "2010-09",
      "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "both",
-     "start": "2000-11-30",
-     "monthly": true,
-     "cpi": true
-    },
-    {
-     "ranOut": "2011-07",
-     "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "dec31",
      "start": "2000-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     },
     {
-     "ranOut": "2009-06",
+     "ranOut": "2009-01",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "site",
      "start": "1999-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     }
    ],
    "mostThatLasts": {
@@ -1153,7 +1033,6 @@ window.HYPO = {
    "replicated": {
     "ranOut": "2019-11",
     "final": 0.0,
-    "real": 0.0,
     "outcome": "out",
     "years": {
      "2003": 486289,
@@ -1185,67 +1064,38 @@ window.HYPO = {
     "AGTHX": 0.11277
    },
    "length": 23.0,
-   "inflation": 0.026,
    "rules": [
     {
      "ranOut": "2019-11",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "morningstar",
      "start": "2003-10-31",
-     "monthly": false,
-     "cpi": false
-    },
-    {
-     "ranOut": "2024-11",
-     "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "cpi",
-     "start": "2003-10-31",
-     "monthly": false,
-     "cpi": true
+     "monthly": false
     },
     {
      "ranOut": "2022-01",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "monthly",
      "start": "2003-10-31",
-     "monthly": true,
-     "cpi": false
+     "monthly": true
     },
     {
-     "ranOut": null,
-     "final": 129184,
-     "real": 71577,
-     "outcome": "shrank",
-     "key": "both",
-     "start": "2003-10-31",
-     "monthly": true,
-     "cpi": true
-    },
-    {
-     "ranOut": "2025-01",
+     "ranOut": "2020-04",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "dec31",
      "start": "2003-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     },
     {
      "ranOut": null,
-     "final": 1047180,
-     "real": 571277,
-     "outcome": "kept",
+     "final": 157471,
+     "outcome": "shrank",
      "key": "site",
      "start": "2002-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     }
    ],
    "mostThatLasts": {
@@ -1387,7 +1237,6 @@ window.HYPO = {
    "replicated": {
     "ranOut": "2017-12",
     "final": 0.0,
-    "real": 0.0,
     "outcome": "out",
     "years": {
      "2003": 485163,
@@ -1419,67 +1268,38 @@ window.HYPO = {
     "SPY": 0.10755
    },
    "length": 23.0,
-   "inflation": 0.02603,
    "rules": [
     {
      "ranOut": "2017-12",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "morningstar",
      "start": "2003-11-30",
-     "monthly": false,
-     "cpi": false
-    },
-    {
-     "ranOut": "2020-12",
-     "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "cpi",
-     "start": "2003-11-30",
-     "monthly": false,
-     "cpi": true
+     "monthly": false
     },
     {
      "ranOut": "2019-05",
      "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "monthly",
      "start": "2003-11-30",
-     "monthly": true,
-     "cpi": false
+     "monthly": true
     },
     {
-     "ranOut": "2023-02",
+     "ranOut": "2018-03",
      "final": 0.0,
-     "real": 0.0,
-     "outcome": "out",
-     "key": "both",
-     "start": "2003-11-30",
-     "monthly": true,
-     "cpi": true
-    },
-    {
-     "ranOut": "2020-11",
-     "final": 0.0,
-     "real": 0.0,
      "outcome": "out",
      "key": "dec31",
      "start": "2003-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     },
     {
-     "ranOut": null,
-     "final": 241038,
-     "real": 131204,
-     "outcome": "shrank",
+     "ranOut": "2021-12",
+     "final": 0.0,
+     "outcome": "out",
      "key": "site",
      "start": "2002-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     }
    ],
    "mostThatLasts": {
@@ -1635,7 +1455,6 @@ window.HYPO = {
    "replicated": {
     "ranOut": null,
     "final": 1255725,
-    "real": 827141,
     "outcome": "kept",
     "years": {
      "2010": 493423,
@@ -1660,67 +1479,38 @@ window.HYPO = {
     "SPY": 0.14053
    },
    "length": 16.0,
-   "inflation": 0.02644,
    "rules": [
     {
      "ranOut": null,
      "final": 1255725,
-     "real": 827141,
      "outcome": "kept",
      "key": "morningstar",
      "start": "2010-11-30",
-     "monthly": false,
-     "cpi": false
-    },
-    {
-     "ranOut": null,
-     "final": 1531762,
-     "real": 1008966,
-     "outcome": "kept",
-     "key": "cpi",
-     "start": "2010-11-30",
-     "monthly": false,
-     "cpi": true
+     "monthly": false
     },
     {
      "ranOut": null,
      "final": 1425021,
-     "real": 938655,
      "outcome": "kept",
      "key": "monthly",
      "start": "2010-11-30",
-     "monthly": true,
-     "cpi": false
+     "monthly": true
     },
     {
      "ranOut": null,
-     "final": 1685408,
-     "real": 1110172,
-     "outcome": "kept",
-     "key": "both",
-     "start": "2010-11-30",
-     "monthly": true,
-     "cpi": true
-    },
-    {
-     "ranOut": null,
-     "final": 1428572,
-     "real": 942182,
+     "final": 1168185,
      "outcome": "kept",
      "key": "dec31",
      "start": "2010-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     },
     {
      "ranOut": null,
-     "final": 1620809,
-     "real": 1053177,
+     "final": 1289650,
      "outcome": "kept",
      "key": "site",
      "start": "2009-12-31",
-     "monthly": true,
-     "cpi": true
+     "monthly": true
     }
    ],
    "mostThatLasts": {

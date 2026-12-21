@@ -7,18 +7,39 @@
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
 <link rel="stylesheet" href="../style.css?v=27">
+<!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
 <style>
   /* On Bluebonnet 1.2 report parts: the two definitions side by side, then the two worked examples as numbered tables. */
   .defs { margin-block: var(--space-6); }
   .defs h3 { margin: 0 0 var(--space-2); font: var(--text-h3); }
   .defs p { margin: 0 0 var(--space-3); }
-  .formula { overflow-x: auto; text-align: center; margin: var(--space-3) 0 0; font-variant-numeric: tabular-nums; }
+  .formula { text-align: center; margin: var(--space-3) 0 0; padding-block: 0.2em; font-variant-numeric: tabular-nums; container-type: inline-size; }
   .formula-alt { margin: var(--space-2) 0 0; font: var(--text-small); color: var(--ink-muted); display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex-wrap: wrap; }
   math { font-size: 1.15em; font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; }
+  /* shrink with the column on phones instead of scrolling: the compounded formula is about 20× its font size wide */
+  .formula math { font-size: min(1.15em, 4.8cqi); }
   .formula-alt math { font-size: 1.05em; }
   .examples { margin-block: var(--space-6); --bb-split-min: 20rem; column-gap: var(--space-10); }
   .bb-table td.work { text-align: left; color: var(--ink-muted); white-space: nowrap; }
   .bb-table tfoot th { text-align: left; }
+  .avg-long { margin-block: var(--space-6); }
+  .avg-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); }
 </style>
 </head>
 <body>
@@ -36,7 +57,7 @@
     <div class="defs bb-split bb-wide">
       <div>
         <h3>Simple average</h3>
-        <p>Add up each year's return and divide by the number of years. That's the 12% Ramsey quotes.</p>
+        <p>Ramsey's 12% math: add up each year's return and divide by the number of years.</p>
         <p class="formula"><math displaystyle="true" aria-label="r 1 plus r 2 plus and so on to r n, divided by n"><mfrac><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>+</mo><msub><mi>r</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>r</mi><mi>n</mi></msub></mrow><mi>n</mi></mfrac></math></p>
       </div>
       <div>
@@ -47,7 +68,7 @@
       </div>
     </div>
     <p>In both, r<sub>1</sub> to r<sub>n</sub> are each year's returns (+30% is 0.30, −10% is −0.10) and n is the number of years.</p>
-    <p>These two aren't the same thing. Here's a $10,000 investment's growth over two different sets of 4 years, with both having average annual returns of 12% but different compound growths.</p>
+    <p>These two aren't the same thing. Here is what a $10,000 investment's growth looks like over two different sets of 4 years, with both having average annual returns of 12% but vastly different compound growths.</p>
     <div class="examples bb-split bb-wide">
       <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact">
       <caption>Ordinary ups and downs</caption>
@@ -80,8 +101,44 @@
       </tfoot>
     </table></div>
     </div>
-    <p>Same 12% average both times. In the first set, the money grew as if it earned 10.8% a year. With bigger swings, it only grew 2.9% a year, and $10,000 ended at $11,232 instead of $15,735. The reason is that a loss hurts more than the same size gain helps. Lose 10%, and you need an 11% gain just to get back to where you were.</p>
-    <p>Over a long stretch, that gap gets huge. From 1926 to 2002, the record a reader of the book had, the S&amp;P 500 averaged 11.9% a year but compounded at 10.0%. $10,000 became about $15 million. If it had actually grown at the 11.9% average, it would have been about $59 million.</p>
+
+    <div class="avg-long bb-wide" id="avg-four">
+      <figure class="bb-chart">
+        <div class="bb-chart__head">
+          <div>
+            <h3 class="bb-chart__title">Same 12% average, three different endings</h3>
+            <p class="bb-chart__note">$10,000 through the two sets of years in the tables, and through a steady 12% every year. All three average 12%.</p>
+          </div>
+          <div class="bb-chart__tools bb-noprint"></div>
+        </div>
+        <div class="bb-legend" aria-hidden="true"></div>
+        <div class="bb-chart__plot"></div>
+        <p class="bb-chart__source">Made-up returns, from the two tables above.</p>
+      </figure>
+    </div>
+    <p>Both had the same 12% simple average. In the first set, the money grew as if it earned 10.8% a year. With bigger swings, it only grew 2.9% a year, and $10,000 ended at $11,232 instead of $15,735. The reason is that a loss hurts more than the same size gain helps.</p>
+    <p>Over a long stretch, that gap gets huge. From 1926 to 2002, the record a reader of the book had, the S&amp;P 500 averaged 11.9% a year but compounded at 10.0%. $10,000 became about $15 million. If it had actually grown at the 11.9% average, it would have been about $59 million. Those are big numbers, and that's over nearly 80 years. Still, the 30 years ending in 2002 would be about $206,000 vs about $309,000 at their 12.1% average, and 40 years would be about $526,000 vs about $835,000 at their 11.7% average.</p>
+    <div class="avg-long bb-wide" id="avg-long">
+      <div class="avg-flow">
+        <span class="bb-label">Scale</span>
+        <div class="bb-seg" aria-label="Chart scale">
+          <button type="button" data-value="plain">Regular</button>
+          <button type="button" data-value="log">Log</button>
+        </div>
+      </div>
+      <figure class="bb-chart">
+        <div class="bb-chart__head">
+          <div>
+            <h3 class="bb-chart__title">The compounded rate ends where the money ends. The average doesn’t.</h3>
+            <p class="bb-chart__note">$10,000 in the S&amp;P 500 from 1926 through 2002, dividends reinvested, against $10,000 growing at a steady rate each year. <span class="avg-scale-note"></span></p>
+          </div>
+          <div class="bb-chart__tools bb-noprint"></div>
+        </div>
+        <div class="bb-legend" aria-hidden="true"></div>
+        <div class="bb-chart__plot"></div>
+        <p class="bb-chart__source">S&amp;P 500 total returns: Shiller for 1926–1927, Damodaran (NYU Stern) from 1928.</p>
+      </figure>
+    </div>
     <p>The bigger the swings, the further the compounded rate falls below the average. If every year returned exactly the same amount, the two would match. Take it to the extreme: +50% and then −50% averages 0%, but $10,000 goes to $15,000 and then down to $7,500. For the book's math to work, a nest egg has to actually grow 12% a year. That means the compounded rate has to be 12%, not just the average.</p>
 
   <h2 id="h-where">Where it comes up</h2>
@@ -97,6 +154,8 @@
     </ol>
 </article>
 
+<script src="../data.js?v=1"></script>
+<script type="module" src="averages.js?v=2"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

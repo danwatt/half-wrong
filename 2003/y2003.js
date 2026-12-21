@@ -28,7 +28,7 @@ const $ = (s) => document.querySelector(s);
 const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
 const pct = (v, d = 1) => (v < 0 ? "−" : "") + Math.abs(100 * v).toFixed(d) + "%";
 // short dollars for table cells, $1.2M or $774K, with the exact amount on hover
-const short = (v) => (v >= 1e6 ? "$" + (v / 1e6).toFixed(1) + "M" : "$" + Math.round(v / 1000) + "K");
+const short = (v) => (v >= 999500 ? "$" + (v / 1e6).toFixed(1) + "M" : "$" + Math.round(v / 1000) + "K");
 const exact = (v) => ({ title: money(v) });
 const tick = (n) => (!n ? "$0" : n >= 1e6 ? "$" + +(n / 1e6).toFixed(2) + "M" : "$" + Math.round(n / 1000) + "K");
 
@@ -45,7 +45,7 @@ function stretch(s, a, b) {
 // at that year's return spread evenly over its months; each January the check rises 4%, the book's inflation.
 // One that hasn't finished runs through the last year of data and is judged as it stands. cpi: true raises the check
 // by the past year's actual inflation instead (the rule on eight/), for comparison.
-function retire(s, st, len, cpi = false) {
+function retire(s, st, len, { cpi = false } = {}) {
   let B = START, W = DRAW, P = 1, paid = 0, gone = null;
   const run = Math.min(len, LAST - st + 1), path = [{ y: st - 1, B: START }];
   for (let k = 0; k < run; k++) {
@@ -69,7 +69,7 @@ const statusHTML = (o) => (o.gone
   ? `<span class="y3-status-out">Ran out in ${o.gone}</span><span class="bb-subline">year ${o.gone - o.st + 1}</span>`
   : `<span class="y3-status-${o.outcome}">${o.partial ? (o.outcome === "kept" ? "On track so far" : "Falling behind so far") : STATUS[o.outcome]}</span><span class="bb-subline">${money(o.real)} in ${o.st} dollars</span>`);
 
-// ---------- 1. what the book promised
+// ---------- 1. what the book said
 stats($("#claims"), [
   { label: "Stocks earn", value: "12%", compare: "a year, on average" },
   { label: "Prices rise", value: "4%", compare: "a year" },
@@ -133,7 +133,7 @@ table($("#ended-table"), {
   columns: [
     { key: "st", label: "Retired", value: (o) => `Jan. ${o.st}`, text: true, rowHeader: true },
     { key: "plan", label: "Planned to last through", value: (o) => o.st + o.len - 1, format: String },
-    { key: "avg", label: "Avg. return", format: (v) => pct(v) },
+    { key: "avg", label: "Avg. return", format: (v) => pct(v), cls: rateCls },
     { key: "outcome", label: "What happened", value: (o) => o.gone ?? 0, cell: statusHTML },
     { key: "paid", label: "Paid out", format: short, attrs: exact },
   ],
@@ -153,7 +153,7 @@ function drawEnded() {
 segmented($("#ended-len"), { value: "30", onChange: (v) => { endedLen = +v; drawEnded(); } });
 
 // ---------- 4. retiring in 2003, 2004 or 2005
-const after = Object.keys(SERIES).flatMap((k) => AFTER.map((st) => ({ k, ...retire(SERIES[k], st, 30), cpi: retire(SERIES[k], st, 30, true) })));
+const after = Object.keys(SERIES).flatMap((k) => AFTER.map((st) => ({ k, ...retire(SERIES[k], st, 30), cpi: retire(SERIES[k], st, 30, { cpi: true }) })));
 const outCount = after.filter((o) => o.gone).length, keptCount = after.filter((o) => o.outcome === "kept").length;
 const spAvg = stretch(SP, 2003, LAST);
 stats($("#after-tiles"), [
@@ -165,7 +165,7 @@ stats($("#after-tiles"), [
 table($("#after-table"), {
   columns: [
     { key: "st", label: "Retired", value: (o) => `Jan. ${o.st}`, text: true, rowHeader: true },
-    { key: "avg", label: "Avg. return", format: (v) => pct(v), className: "y3-rule" },
+    { key: "avg", label: "Avg. return", format: (v) => pct(v), cls: rateCls, className: "y3-rule" },
     { key: "infl", label: "Inflation", format: (v) => pct(v) },
     { key: "outcome", label: `At the end of ${LAST}`, value: (o) => o.gone ?? 0, cell: statusHTML },
     { key: "B", label: "Left", format: (v, o) => (o.gone ? "–" : short(v)), attrs: (v, o) => (o.gone ? null : exact(v)) },
@@ -192,7 +192,67 @@ function drawAfter() {
 }
 segmented($("#after-series"), { value: "sp", onChange: (v) => { afterSeries = v; drawAfter(); } });
 
+// ---------- 5. what a reader could have checked in 2024: the stretches ending 2019 to 2023, in the S&P 500 and the
+// four funds (whose records now reach back far enough), and the book's plan through them. The 2024 edition's $60,000
+// from $750,000 is the same 8% with the same 4% raises, so every outcome matches; this stays on $40,000 from $500,000.
+const ENDS24 = [2019, 2020, 2021, 2022, 2023], FOUR = SERIES.four;
+const stretches24 = LENGTHS.flatMap((len) => ENDS24.map((end) => {
+  const a = end - len + 1, sp = stretch(SP, a, end), four = stretch(FOUR, a, end);
+  return { len, a, b: end, sp, four, infl: sp.infl };
+}));
+const count24 = (f) => stretches24.filter(f).length, of24 = (n) => `${n} of ${stretches24.length}`;
+stats($("#check24-tiles"), [
+  { label: "S&P 500 averaged 12% or more", value: of24(count24((r) => r.sp.avg >= TARGET)), compare: `grew 12% or more in ${count24((r) => r.sp.grew >= TARGET)}` },
+  { label: "Four funds averaged 12% or more", value: of24(count24((r) => r.four.avg >= TARGET)), compare: `grew 12% or more in ${count24((r) => r.four.grew >= TARGET)}` },
+  { label: "Inflation over 4% a year", value: of24(count24((r) => r.infl > BOOK_INFL)), compare: "the book plans on 4%" },
+]);
+table($("#stretches24"), {
+  columns: [
+    { key: "years", label: "Years", value: (r) => `${r.a}–${r.b}`, text: true, rowHeader: true },
+    { key: "spAvg", label: "Averaged", value: (r) => r.sp.avg, format: (v) => pct(v, 2), cls: rateCls, className: "y3-rule" },
+    { key: "spGrew", label: "Grew", value: (r) => r.sp.grew, format: (v) => pct(v, 2), cls: rateCls },
+    { key: "fourAvg", label: "Averaged", value: (r) => r.four.avg, format: (v) => pct(v, 2), cls: rateCls, className: "y3-rule" },
+    { key: "fourGrew", label: "Grew", value: (r) => r.four.grew, format: (v) => pct(v, 2), cls: rateCls },
+    { key: "infl", label: "Inflation", format: (v) => pct(v, 2), className: "y3-rule" },
+  ],
+  groups: [{ span: 1 }, { label: "S&P 500 index", span: 2 }, { label: "Ramsey’s four funds", span: 2 }, { span: 1 }],
+  sections: { by: (r) => r.len, label: (len) => `${len}-year stretches<span class="bb-group__note">ending 2019 to 2023</span>` },
+  caption: "The most recent 30 and 40-year stretches in 2024",
+  className: "bb-table--nums bb-table--compact bb-table--nowrap", labels: false,
+}).update(stretches24);
+const ended24 = LENGTHS.flatMap((len) => ENDS24.map((end) => {
+  const st = end - len + 1;
+  return { st, len, sp: retire(SP, st, len), four: retire(FOUR, st, len) };
+}));
+table($("#ended24"), {
+  columns: [
+    { key: "st", label: "Retired", value: (o) => `Jan. ${o.st}`, text: true, rowHeader: true },
+    { key: "plan", label: "Planned to last through", value: (o) => o.st + o.len - 1, format: String },
+    { key: "sp", label: "S&P 500 index", value: (o) => o.sp.gone ?? 0, cell: (o) => statusHTML(o.sp), className: "y3-rule" },
+    { key: "four", label: "Ramsey’s four funds", value: (o) => o.four.gone ?? 0, cell: (o) => statusHTML(o.four), className: "y3-rule" },
+  ],
+  sections: { by: (o) => o.len, label: (len) => `${len}-year retirements<span class="bb-group__note">$40,000 the first year from $500,000, raised 4% a year</span>` },
+  caption: "The book’s plan through the retirements that ended 2019 to 2023",
+  className: "bb-table--nums bb-table--compact bb-table--nowrap", labels: false,
+}).update(ended24);
+
+// the people who had followed the first edition, as a 2024 reader could see them: the 2024 plan in the four funds,
+// the most hopeful of the three in table 3, for everyone who retired from 2003 to 2012, on the first edition's plan
+const since24 = [2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012].map((st) => retire(FOUR, st, 30));
+table($("#since24"), {
+  columns: [
+    { key: "st", label: "Retired", value: (o) => `Jan. ${o.st}`, text: true, rowHeader: true },
+    { key: "avg", label: "Avg. return", format: (v) => pct(v), cls: rateCls },
+    { key: "infl", label: "Inflation", format: (v) => pct(v) },
+    { key: "outcome", label: `At the end of ${LAST}`, value: (o) => o.gone ?? 0, cell: statusHTML, className: "y3-rule" },
+    { key: "B", label: "Left", format: (v, o) => (o.gone ? "–" : short(v)), attrs: (v, o) => (o.gone ? null : exact(v)) },
+    { key: "paid", label: "Paid out", format: short, attrs: exact },
+  ],
+  caption: "Ramsey’s four funds for everyone who retired from 2003 to 2012: $40,000 the first year from $500,000, raised 4% a year",
+  className: "bb-table--nums bb-table--compact bb-table--nowrap", labels: false,
+}).update(since24);
+
 drawEnded();
 drawAfter();
 window.addEventListener("themechange", () => { drawEnded(); drawAfter(); });
-window.Y2003 = { retire, stretch, ended, after, stretches, SERIES };
+window.Y2003 = { retire, stretch, ended, after, stretches, SERIES, stretches24, ended24, since24 };

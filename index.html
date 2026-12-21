@@ -12,6 +12,10 @@
      sentence of context across the row), so it keeps page rules; verdicts are .bb-badge. */
   .bb-report > section { margin-top: var(--space-12); }
   .bb-report > section > h2 { margin-top: 0; }
+  /* the author section shares the page grid, so its pull quote can run the wide width */
+  .bb-report > section.hw-author { grid-column: wide; display: grid; grid-template-columns: subgrid; align-content: start; }
+  .hw-author > * { grid-column: text; min-width: 0; }
+  .hw-author > .bb-pullquote.bb-wide { grid-column: wide; }
   .bb-report blockquote footer { margin-top: var(--space-2); font: var(--text-control); font-weight: 400; color: var(--ink-muted); }
   .quote-lead { margin: var(--space-6) 0 var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 
@@ -66,7 +70,7 @@
   </header>
   <script src="wip.js?v=3"></script>
 
-  <section aria-labelledby="h-author">
+  <section class="hw-author" aria-labelledby="h-author">
     <h2 id="h-author">A note from the author</h2>
     <p>I was an avid acolyte to the Ramsey way of doing things from 2008 to 2020. I had read all the books, I had gone to the events, I was employed by the company for close to 10 years. During that time, even though I was a software engineer and data nerd, I did not bother to check the factual claims made in the books or on air. Any outside voices that were critical only pushed me to further defend the company narratives.</p>
     <p>I also took to heart the company's mission statement:</p>
@@ -74,6 +78,9 @@
     <p>It was a place that prided itself on providing advice to a Christian audience, from a Christian perspective. The Bible may not talk about the S&amp;P, or American Funds, CAGR, sequence of returns and the like, but rather talks about being &quot;good stewards&quot; and &quot;A good man leaves an inheritance to his children's children&quot;.</p>
     <p>Now that I am years removed from this, I want to spend some time actually verifying the claims, and understanding the common objections. I also believe that if you are going to label something as &quot;biblically based&quot;, that does not somehow excuse you from factual, mathematical inaccuracies.</p>
     <p>I can also look back and see the many times Ramsey has engaged in straw-man argumentation. I don’t want to be that way. I want to find the strongest versions of the arguments I can while breaking them down and seeing if they actually work in the real world.</p>
+    <p>The 2024 edition of <cite>The Total Money Makeover</cite> makes a promise in its introduction:</p>
+    <blockquote class="bb-pullquote bb-wide"><p>“This Book Is NOT Going to Mislead You on Investment Returns”</p><footer>Ramsey, <i>The Total Money Makeover</i>, 2024 edition, introduction</footer></blockquote>
+    <p>Is that true?</p>
     <p>I want to explore three areas where it makes sense to:</p>
     <ol>
       <li>Does the math in the book, under ideal situations, even work as explained?</li>
@@ -155,12 +162,13 @@
       <tbody>
         <tr class="c-row">
           <th scope="row"><span class="big">$7.6M</span><h3>$625 a month for 40 years makes $7,588,545</h3></th>
-          <td data-label="Ideal math"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="pending">—<span class="bb-sr-only">Not checked yet</span></span></td>
+          <td data-label="Ideal math"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Falls short</span><p>Even a steady 12% a year turns $625 a month for 40 years into about $6.1 million, not $7.59 million. Growing 1% a month, which compounds to 12.68% a year, makes $7.43 million. The book’s figure takes about 12.76% a year.</p></td>
+          <td data-label="Before TMMO · ending by 2002"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Half wrong</span><p>$625 a month in the S&amp;P 500. Of the 38 forty-year stretches that ended by 2002, 2 reached $7.59 million (saving from 1959 and 1960, ending at the 1999 peak) and 34 reached the book’s “half wrong” $4 million. In the money of the year they started saving, they were worth $0.66 to $3.1 million.</p></td>
+          <td data-label="After TMMO · ending 2003 or later"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Half wrong</span><p>None reached $7.59 million. Of the 23 S&amp;P 500 stretches that ended after the book, 16 reached $4 million; the four funds did in 9 of 10, and VFINX in 7 of 10. In the money of the year they started saving, they were worth $0.54 to $2.0 million.</p></td>
         </tr>
         <tr class="c-story">
-          <td colspan="4"><ul class="where"><li><a href="half-wrong/#h-results">What $625 a month became over every 40-year stretch</a></li></ul></td>
+          <td colspan="4"><p>In plain dollars, the book’s own “What if I’m half wrong?” is about right: most real 40-year stretches ended near $4 million, and only 2 of 61 on the S&amp;P 500 reached $7.59 million. But those are dollars 40 years later, after prices rose several times over. In the money of the year they started saving, the balances were closer to “six times wrong.”</p>
+          <ul class="where"><li><a href="half-wrong/#h-results">What $625 a month became over every 40-year stretch</a></li></ul></td>
         </tr>
       </tbody>
     </table>

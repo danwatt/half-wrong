@@ -1,5 +1,6 @@
 // "Was it really 8%?" — returns minus inflation over every real 20, 25, 30 and 40-year stretch, placed at the
-// year it started, against the book's 12% − 4% = 8%. Two measures:
+// year it ended (so the book's date splits what a reader could have known from what came after), against the
+// book's 12% − 4% = 8%. Two measures:
 //   avg:  the book's way, the simple average of each year's return minus the simple average of each year's inflation
 //   grew: what the money actually grew at after inflation, (growth ÷ price rise) ^ (1/years) − 1
 // Hover shows how a retirement over the same years did: $500,000, $40,000 the first year paid at the end of each
@@ -51,10 +52,14 @@ const segs = {
   len: segmented($("#sp-len"), { onChange: (v) => { state.len = +v; draw(); } }),
 };
 
-// the books, by the year a retiree would have started: dashed ink rules, each labeled to the left of its line, a row apart
-function books(lastStart, wide, top) {
-  return [[FIRST_BOOK, wide ? "Financial Peace, 1992" : "1992", -8, true], [BOOK, wide ? "The Total Money Makeover, Sept 2003" : "Sept 2003", -22, false]]
-    .filter(([yr]) => yr <= lastStart).flatMap(([yr, label, dy, faint], k) => [
+// x is the stretch's last year, so a point at 2002 ended in December 2002. A book's line sits between the last
+// stretch that had ended when it came out and the first that hadn't: Sept 2003 at 2002 + 8.5/12, and Financial
+// Peace (month unknown) halfway through 1991–1992.
+const AT = { book: BOOK - 1, first: FIRST_BOOK - 0.5 };
+// the books: dashed ink rules, each labeled to the left of its line, a row apart
+function books(firstEnd, wide, top) {
+  return [[AT.first, wide ? "Financial Peace, 1992" : "1992", -8, true], [AT.book, wide ? "The Total Money Makeover, Sept 2003" : "Sept 2003", -22, false]]
+    .filter(([yr]) => yr >= firstEnd).flatMap(([yr, label, dy, faint], k) => [
       decorative(ruleX([yr], { id: `sp-book-${k}`, stroke: "var(--ink)", strokeWidth: faint ? 1.25 : 1.75, strokeDasharray: "4 3", strokeOpacity: faint ? 0.55 : 1 })),
       decorative(text([{ x: yr, y: top, label }], { id: `sp-book-${k}-label`, x: "x", y: "y", text: "label", key: "label", anchor: "end", dx: -6, dy, fontSize: 11.5, fontWeight: 700, fill: faint ? "var(--ink-muted)" : "var(--ink)" })),
     ]);
@@ -87,33 +92,32 @@ function draw() {
   $("#sp-title").textContent = `Returns minus inflation, ${m === "avg" ? "averaged the book's way" : "what the money grew at"}, every ${len}-year stretch`;
 
   // ---------- chart
-  const lastStart = LAST - len + 1;
+  const firstEnd = Y0 + len - 1;
   const all = data.flatMap((d) => d.rows.map((r) => r[m]));
   const lo = Math.min(0, Math.floor(Math.min(...all) / 0.02) * 0.02), hi = Math.max(0.12, Math.ceil(Math.max(...all) / 0.02) * 0.02);
   const ticks = [];
   for (let v = lo; v <= hi + 1e-9; v += 0.02) ticks.push(v);
-  // stretches that had ended by the time the book came out: started by 2002 − len + 1
-  const lastBefore = 2002 - len + 1;
-  const rows = data.flatMap(({ s, rows }) => rows.map((r) => ({ name: s.name, st: r.st, v: r[m] })));
+  // stretches that had ended by the time the book came out: the ones ending by 2002, left of the book's line
+  const rows = data.flatMap(({ s, rows }) => rows.map((r) => ({ name: s.name, st: r.st, end: r.end, v: r[m] })));
   const decades = [];
-  for (let y = 1930; y <= lastStart; y += 10) decades.push(y);
+  for (let y = Math.ceil(firstEnd / 10) * 10; y <= LAST; y += 10) decades.push(y);
 
   chart($("#spread"), (width) => {
     const wide = width >= 640;
-    $("#sp-note").textContent = `Placed at the year each stretch started, the year retired.${wide ? "" : " Dashed lines mark the books, by year; the solid line is the book’s 8%."}`;
+    $("#sp-note").textContent = `Placed at the year each stretch ended.${wide ? "" : " Dashed lines mark the books, by year; the solid line is the book’s 8%."}`;
     return lineChart(rows, {
-      x: "st", y: "v", z: "name", crosshair: true,
+      x: "end", y: "v", z: "name", crosshair: true,
       color: { domain: SERIES.map((s) => s.name), range: SERIES.map((s) => COLOR[s.key]) },
-      before: [...(lastBefore >= Y0 ? span(Y0, lastBefore + 0.5, { y: [lo, hi], label: "Ended before the book came out", labelAt: hi }) : []), ...(lo < 0 ? zeroLine() : [])],
-      after: [...refLine(TARGET, { label: wide ? "The book’s 8%" : undefined, at: lastStart, dx: 6, dy: 4, strong: true }), ...books(lastStart, wide, hi)],
-      xAxis: valueAxis({ domain: [Y0, lastStart], nice: false, grid: false, values: decades, format: String, label: "Year retired, the first year of the stretch" }),
+      before: [...(AT.book > firstEnd ? span(firstEnd, AT.book, { y: [lo, hi], label: "Ended before the book came out", labelAt: hi }) : []), ...(lo < 0 ? zeroLine() : [])],
+      after: [...refLine(TARGET, { label: wide ? "The book’s 8%" : undefined, at: LAST, dx: 6, dy: 4, strong: true }), ...books(firstEnd, wide, hi)],
+      xAxis: valueAxis({ domain: [firstEnd, LAST], nice: false, grid: false, values: decades, format: String, label: "Year the stretch ended" }),
       yAxis: valueAxis({ domain: [lo, hi], nice: false, values: ticks, format: (v) => pct(v, 0) }),
       margin: { top: 34, right: wide ? 110 : 16, left: 48, bottom: 44 },
       tip: tipRows((d) => {
-        const st = d.st;
-        const here = data.map(({ rows }) => rows.find((r) => r.st === st)).filter(Boolean);
+        const end = d.end, st = end - len + 1;
+        const here = data.map(({ rows }) => rows.find((r) => r.end === end)).filter(Boolean);
         return {
-          title: `Retired January ${st}, ${len} years to ${st + len - 1}`,
+          title: `${len} years ending ${end}, retired January ${st}`,
           rows: [
             "Averaged · grew, over inflation",
             ...here.map((r) => [r.s.name, `${pct(r.avg)} · ${pct(r.grew)}`, COLOR[r.s.key]]),

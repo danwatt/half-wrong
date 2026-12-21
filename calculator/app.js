@@ -338,6 +338,7 @@ function setFocus(f) {
   if (f && focus && f.s === focus.s && f.t === focus.t) f = null; // a second click lets go
   focus = f; applyFocus();
   drawSave(); drawRet(); // the bars outline the picked stretch
+  drawCheck();
 }
 
 // ---------- bar charts, one bar per start year (TanStack rects through chart()). A retirement that ran out is a short
@@ -517,6 +518,78 @@ function drawPeek(none) {
   peek(`Lasted all ${RUN.R} years in <b>${lasted.toLocaleString("en-US")} of ${n.toLocaleString("en-US")}</b> (${pct(lasted / n, 0)})`);
 }
 
+// ---------- the same plan on Portfolio Visualizer, one half at a time. Its links carry a whole backtest. What it can’t do:
+// start before 1972, raise a payment by a set percent (only by inflation), take cents, or stop deposits partway.
+const PV = "https://www.portfoliovisualizer.com/backtest-asset-class-allocation", PV_FIRST = 1972;
+const pvLink = (from, years, start, pay, op, cpi, yearly) => PV + "?" + new URLSearchParams({
+  s: "y", mode: 2, timePeriod: 4, startYear: from, firstMonth: 1, endYear: from + years - 1, lastMonth: 12, calendarAligned: true, includeYTD: false,
+  initialAmount: start, annualOperation: pay ? op : 0, annualAdjustment: pay, inflationAdjusted: cpi, annualPercentage: "0.0", frequency: yearly ? 4 : 2,
+  rebalanceType: 1, portfolio1: "Custom", asset1: "LargeCapBlend", allocation1_1: 100 });
+// my answer on its terms: payments at the end of each month (or year), following prices month by month if they are raised
+function onItsTerms(from, years, start, pay, sign, cpi, yearly) {
+  let B = start, W = pay;
+  for (let y = from; y < from + years; y++) {
+    const m = Math.pow(1 + ret(y), 1 / 12), c = cpi ? Math.pow(1 + infl(y), 1 / 12) : 1;
+    for (let j = 1; j <= 12; j++) {
+      B *= m; W *= c;
+      if (yearly && j < 12) continue;
+      if (sign < 0 && B < W) return { B: 0, gone: y };
+      B += sign * W;
+    }
+  }
+  return { B, gone: null };
+}
+const picked = { s: null, t: null };
+function drawCheck() {
+  const { N, R } = RUN, CY = Math.min(st.cy, N), yearly = st.freq === "year", dep = CY ? Math.round(st.amt) : 0;
+  const years = dep ? CY : N; // deposits that stop early: check the years they were going in
+  const start = Math.round(st.bal + (dep ? st.amt : 0)); // the first deposit is there on day one
+  const fill = (sel, k, n) => {
+    const list = n ? range(PV_FIRST, LAST - n + 1) : [];
+    if (focus && list.includes(focus[k])) picked[k] = focus[k];
+    if (!list.includes(picked[k])) picked[k] = list.length ? list[list.length - 1] : null;
+    sel.innerHTML = list.map((y) => `<option${y === picked[k] ? " selected" : ""}>${y}</option>`).join("");
+    return picked[k];
+  };
+  const s = fill($("#ck-s"), "s", start > 0 ? years : 0), t = fill($("#ck-t"), "t", R);
+  const notes = [], show = (id, on, text, href) => { const e = $(id); e.hidden = !on; if (on) { e.querySelector(".ck-text").innerHTML = text; e.querySelector("a").href = href; } };
+
+  const cpiIn = dep > 0 && st.craise && st.cg > 0;
+  if (s != null) {
+    const a = onItsTerms(s, years, start, dep, 1, cpiIn, yearly);
+    show("#ck-save", true, `${dep ? `${money(dep)} a ${yearly ? "year" : "month"}${cpiIn ? ", rising with inflation," : ""}` : `${money(start)} left alone`} through ${s + years - 1}. I get <b>${short(a.B)}</b>.`,
+      pvLink(s, years, start, dep, 1, cpiIn, yearly));
+  } else show("#ck-save", false);
+
+  // the balance to retire on: that retirement’s own saving years, or in the mix the picked stretch’s, or a typical one
+  const own = st.mode === "run" ? t - N : focus && focus.s;
+  const from = t == null ? 0 : !N ? st.bal : st.mode === "run" || own != null ? save((k) => ret(own + k), (k) => infl(own + k), N).B : median(RUN.svList.map((S) => S.B));
+  const B0 = Math.round(from), W = Math.round((B0 * st.pay) / 1200), cpiOut = W > 0 && st.praise && st.pg > 0;
+  if (t != null && B0 > 0) {
+    const a = onItsTerms(t, R, B0, W, -1, cpiOut, false);
+    show("#ck-ret", true, `Start with ${!N ? short(B0) : own != null ? `the ${short(B0)} saved from ${own} to ${own + N - 1}` : `${short(B0)}, the typical balance`}${W ? `${N && own == null ? "," : ""} and take ${money(W)} a month${cpiOut ? ", rising with inflation," : ""}` : ", take nothing out, and wait"} for ${plural(R, "year")}. ${a.gone ? `I have it running out in <b>${a.gone}</b>` : `I get <b>${short(a.B)}</b> left`}.`,
+      pvLink(t, R, B0, W, 2, cpiOut, false));
+  } else show("#ck-ret", false);
+
+  const any = s != null || (t != null && B0 > 0);
+  $("#ck-rows").hidden = !any;
+  $("#ck-intro").innerHTML = any
+    ? `Portfolio Visualizer is a separate tool with its own market data, going back to ${PV_FIRST}. These links open it with your plan filled in, one half at a time, no account needed. It will ask you to accept its terms first.`
+    : `I’d link your plan to Portfolio Visualizer, a separate tool with its own market data, but there’s nothing it can run. Its data starts in ${PV_FIRST}, so a plan needs a starting balance or deposits, and has to fit between then and ${LAST}.`;
+  if (any) {
+    notes.push(`<b>Look at End Balance.</b> $0.00 means the money ran out, and the last year under Annual Returns is when. Skip its CAGR, which counts deposits as growth and withdrawals as losses.`);
+    notes.push(`<b>Expect it to be close, not equal.</b> For most years it uses a real S&amp;P 500 index fund, costs included, so it usually ends lower than mine. Small gaps add up over decades, most of all for retirements that start in the 1970s.`);
+    if (cpiIn || cpiOut) notes.push(`<b>Raises follow inflation here.</b> It can’t raise ${cpiIn && cpiOut ? "deposits or pay" : cpiOut ? "pay" : "deposits"} by a set percent, so I worked out my numbers above the same way. They won’t match the charts, which use your ${[cpiIn && `${+st.cg}%`, cpiOut && `${+st.pg}%`].filter((v, i, a) => v && a.indexOf(v) === i).join(" and ")}.`);
+    if (s != null && dep && years < N) notes.push(`<b>Only the deposit years.</b> It can’t stop deposits partway, so the saving link covers the ${plural(years, "year")} they were going in.`);
+    const long = LAST - PV_FIRST + 1;
+    if (start > 0 && years > long) notes.push(`<b>No link for the saving.</b> Its data covers ${long} years, and your saving takes ${years}.`);
+    if (R > long) notes.push(`<b>No link for the retirement.</b> Its data covers ${long} years, and your retirement takes ${R}.`);
+    if (RUN.real) notes.push(`<b>Plain dollars.</b> The numbers in this section aren’t adjusted for inflation.`);
+  }
+  $("#ck-notes").innerHTML = notes.length ? `<ul>${notes.map((n) => `<li>${n}</li>`).join("")}</ul>` : "";
+}
+for (const k of ["s", "t"]) $("#ck-" + k).addEventListener("change", (e) => { picked[k] = +e.target.value; drawCheck(); });
+
 let queued = false;
 function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); }
 function render() {
@@ -541,7 +614,7 @@ function render() {
   $("#hist-note").innerHTML = st.mode === "run"
     ? `${plural(n, "stretch", "stretches")} of ${st.ny + st.ry} years fit, saving from ${RUN.sStarts[0]} through ${RUN.sStarts[n - 1]}${RUN.sStarts[n - 1] < LAST - st.ny ? `; later ones haven’t finished by ${LAST}` : ""}.`
     : `${plural(RUN.N ? RUN.svList.length : 1, "saving stretch", "saving stretches")} × ${plural(RUN.tStarts.length, "retirement")} = ${plural(n, "pair")}.` + (n > LINES_MAX ? " That many are drawn as bands rather than one line each." : "");
-  drawTiles(); drawPath(); drawSave(); drawRet(); drawTable(); applyFocus();
+  drawTiles(); drawPath(); drawSave(); drawRet(); drawTable(); applyFocus(); drawCheck();
 }
 
 readPal();

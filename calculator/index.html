@@ -48,6 +48,12 @@
   .cx-path .hit { fill: transparent; }
   .cx-focus { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-height: 2rem; margin-top: var(--space-2); font: var(--text-control); color: var(--ink-muted); }
   .cx-focus b { color: var(--ink); font-weight: 600; }
+  .ck-rows { margin-block: var(--space-4); border-top: 1px solid var(--line); }
+  .ck-row { display: grid; grid-template-columns: 8rem minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); border-bottom: 1px solid var(--line); }
+  .ck-row[hidden] { display: none; }
+  .ck-row .ck-text { margin: 0; }
+  @media (max-width: 40rem) { .ck-row { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+  #check p, #check li { max-width: var(--measure-text); }
   #summary, #hist-note { max-width: var(--measure-text); }
   #rows td.out { color: var(--danger); font-weight: 600; }
 </style>
@@ -190,6 +196,24 @@
     <p class="bb-chart__source">S&amp;P 500 total returns and inflation: Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.</p>
   </figure>
 
+  <section class="cx-res" id="check" aria-labelledby="h-check">
+    <h2 id="h-check">Check my math somewhere else</h2>
+    <p id="ck-intro"></p>
+    <div class="ck-rows" id="ck-rows">
+      <div class="ck-row" id="ck-save">
+        <div class="bb-control"><label class="bb-control__label" for="ck-s">Start saving in</label><select class="bb-field__control bb-select" id="ck-s"></select></div>
+        <p class="ck-text" aria-live="polite"></p>
+        <a class="bb-btn bb-btn--secondary bb-btn--sm" target="_blank" rel="noopener">Check the saving<span aria-hidden="true"> ↗</span><span class="bb-sr-only"> on Portfolio Visualizer, in a new tab</span></a>
+      </div>
+      <div class="ck-row" id="ck-ret">
+        <div class="bb-control"><label class="bb-control__label" for="ck-t">Retire in</label><select class="bb-field__control bb-select" id="ck-t"></select></div>
+        <p class="ck-text" aria-live="polite"></p>
+        <a class="bb-btn bb-btn--secondary bb-btn--sm" target="_blank" rel="noopener">Check the retirement<span aria-hidden="true"> ↗</span><span class="bb-sr-only"> on Portfolio Visualizer, in a new tab</span></a>
+      </div>
+    </div>
+    <div id="ck-notes"></div>
+  </section>
+
   <details class="bb-methods cx-rt" id="rows-box">
     <summary id="h-rows">Every stretch, in a table</summary>
     <div class="bb-methods__body">
@@ -217,7 +241,7 @@
   </ul>
 </article>
 <script src="../data.js?v=1"></script>
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=12"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

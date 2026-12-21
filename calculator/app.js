@@ -11,6 +11,7 @@ import { legend, story, theme } from "../vendor/bluebonnet-1.2/bluebonnet-charts
 import { chart, figureData, refLine, tipRows, valueAxis, yearAxis, zeroLine } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
 import { copyLink, downloadCSV, floatingTip, onResize, segmented, stats, table, tipHTML } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
 import { clampField, isMoney, parseNumber, peekBar, showField, stepMoney } from "../fields.js";
+import { walkthrough } from "../tour.js";
 
 const H = window.HIST, FIRST = H.first, LAST = H.last;
 const ret = (y) => H.stocks[y - FIRST], infl = (y) => H.infl[y - FIRST];
@@ -561,3 +562,33 @@ function csvButton(fig, rows, name, cols) {
   }
   Object.assign(b, { csvRows: rows, csvName: name, csvCols: cols });
 }
+
+// ---------- walkthrough: one stretch, picked out in all three charts, to show that they are the same stretches. Its words
+// come from the plan on screen. The stretch is the one with the most money at retirement that still ran out, if any did.
+walkthrough($("#tour"), () => {
+  const { N, R, real, combos, svList } = RUN, n = combos.length, run = st.mode === "run", lines = RUN.lineEls.length > 0, mine = focus;
+  const start = (c) => (real ? c.realStart : c.B), outs = combos.filter((c) => c.T.gone);
+  const c = (outs.length ? outs : combos).reduce((a, b) => (start(b) > start(a) ? b : a)), { S, T } = c, one = { s: S.s, t: T.t };
+  const pick = (f) => () => { if (focus !== f) { focus = f; applyFocus(); drawSave(); drawRet(); } };
+  const bar = (id, y) => () => $(`${id} [data-ts-key="bars:object:null:number:${y}"]`) || $(id);
+  const biggest = svList.length > 1 && svList.every((o) => (real ? o.B / o.P : o.B) <= start(c));
+  const steps = [
+    { el: $("#path-plot"), enter: pick(null), title: "Your plan, over and over",
+      text: (!lines ? `Your plan has ${n.toLocaleString("en-US")} pairs, too many to draw a line for each. The darker band holds the middle 80% of them, and the lighter one holds them all.`
+        : (run ? `Each line is your plan run through ${N + R} real years in a row. ${n === 1 ? "Only one stretch fits" : `There are ${n} of them`}.` : `Each line is one ${N ? "saving stretch paired with one retirement" : "retirement"}. There are ${n} of them.`) +
+          " Blue kept up with prices, pale red lasted but shrank, and red ran out.") + " The thick solid line is the typical balance each year." },
+    { el: $("#path-plot"), enter: pick(one), title: "One stretch, picked out",
+      text: (run || !N ? `This one ${N ? `saved from ${S.s} to ${S.s + N - 1}, then ` : ""}retired in January ${T.t}${start(c) > 0 ? ` with ${short(start(c))}` : ""}. `
+        : `This pair saves through the years ${S.s} to ${S.s + N - 1}, which comes to ${short(start(c))}, then lives on it through the years from ${T.t}. `) +
+        (T.gone ? `The money ran out in ${T.t + T.gone - 1}, year ${T.gone} of ${R}.` : `The money lasted all ${R} years${start(c) > 0 ? `, with ${short(real ? c.realEnd : c.end)} left` : ""}.`) },
+    N && { el: bar("#sv", S.s), enter: pick(one), title: "The same stretch, saving",
+      text: `Here it is again, at ${S.s}, the year saving began. The height is the balance on the day they retired.` + (run ? " The color is how the retirement that followed turned out." : "") +
+        (run && biggest && T.gone ? " This was the biggest balance of all, and it still ran out." : "") },
+    { el: bar("#rt", T.t), enter: pick(one), title: "The same stretch, retired",
+      text: `And again at ${T.t}, the year they retired. ` + (T.gone ? "A short red bar under the line means the money ran out. For the ones that lasted, the height is" : "The height is") +
+        ` what was left at the end, as a multiple of the balance on the day they retired. Click any ${lines ? "line or bar" : "bar"} to pick out a stretch yourself.` },
+    { el: $("#seg-mode"), enter: pick(one), title: "Two ways to use history",
+      text: "One continuous run saves and then retires through years in the order they happened. Mix and match pairs every saving stretch with every retirement, so a long plan has more to go on." },
+  ].filter(Boolean);
+  return { steps, end: pick(mine) };
+});

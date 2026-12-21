@@ -50,6 +50,7 @@
   .tw-ramp .bb-ramp__ticks span:last-child { transform: translateX(-100%); }
   .tw-ramp .bb-legend__swatch.lost { background: linear-gradient(var(--surface-raised), var(--surface-raised)) center / 7px 2px no-repeat, var(--bb-swatch); }
   /* the window grid: drawn on a fixed viewBox, scrolled sideways on narrow screens */
+  .tour-btn { margin-block: var(--space-2); }
   .tw-grid { overflow-x: auto; }
   .tw-grid svg { display: block; width: 100%; min-width: 680px; height: auto; overflow: visible; }
   .tw-grid svg text { font: 11px var(--font-ui); fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
@@ -116,6 +117,7 @@
       <div>
         <h3 class="bb-chart__title" id="funds-title">Every window, colored by whether it reached the target</h3>
         <p class="bb-chart__note">One square per window, at the year it ended. Dotted squares reached the target; a dash means the money ended lower than it started.</p>
+        <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm bb-noprint tour-btn" id="tour">How to read this chart</button>
       </div>
       <div class="bb-chart__tools bb-noprint"></div>
     </div>
@@ -226,7 +228,7 @@
 
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="app.js?v=62"></script>
+<script type="module" src="app.js?v=63"></script>
 <script src="../findings.js?v=2"></script>
 <script type="module" src="../site.js"></script>
 </body>

@@ -29,6 +29,7 @@
      stats() tiles; the balance-path chart is still drawn by hand (up to 600 lines, picked out together with the bars)
      in a .bb-chart with floatingTip() and figureData(); the two bar charts are TanStack rects through chart(); table(). */
   /* the path chart, drawn to the plot's width */
+  .tour-btn { margin-block: var(--space-2); }
   .cx-path { height: auto; }
   .cx-path svg { display: block; overflow: visible; }
   .cx-path text { font: 12px var(--font-ui); fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
@@ -153,6 +154,7 @@
     <div class="bb-chart__head">
       <div>
         <h3 class="bb-chart__title">The balance, year by year</h3>
+        <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm bb-noprint tour-btn" id="tour">How to read these charts</button>
       </div>
       <div class="bb-chart__tools bb-noprint"></div>
     </div>
@@ -215,7 +217,7 @@
   </ul>
 </article>
 <script src="../data.js?v=1"></script>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

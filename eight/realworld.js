@@ -12,6 +12,7 @@ import { decorative } from "@tanstack/charts/mark/decorative";
 import { legend, theme } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureData, span, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
 import { downloadCSV, floatingTip, segmented, stats, table, tipHTML } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
+import { spotter, walkthrough } from "../tour.js";
 
 const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
 const START = 5e5, LENGTHS = [20, 25, 30, 40], BOOK = 2003 + 8.5 / 12, Y0 = 1926, LAST = H.last;
@@ -161,18 +162,9 @@ const segs = {
   raise: segmented($("#rw-raise"), { onChange: (v) => { state.raise = v; draw(); } }),
 };
 
-// ---------- walkthrough: “How to read this chart”, a short tour of the first panel, only when asked for. Driver.js loads
-// on the first click. Its words come from the retirements on screen, so they hold whichever switches are set.
-const DRIVER = "https://cdn.jsdelivr.net/npm/driver.js@1.14.0/dist/driver.";
+// ---------- walkthrough: a tour of the first panel. Its words come from the retirements on screen, so they hold whichever
+// switches are set.
 let view; // the first panel as last drawn: { all, x, y, right }
-const loadDriver = () => Promise.all([
-  import(DRIVER + "js.mjs"),
-  $("#driver-css") || new Promise((ok, no) => {
-    const l = Object.assign(document.createElement("link"), { id: "driver-css", rel: "stylesheet", href: DRIVER + "css", onload: ok, onerror: () => { l.remove(); no(new Error("driver.css")); } });
-    document.head.prepend(l); // ahead of the page’s own styles, which restyle it
-  }),
-]).then(([m]) => m.driver);
-
 function tourSteps(spot) {
   const { all, x, y, right } = view, s = SERIES[0], o = all[40 + s.name].find((r) => r.st === 1996);
   const n = o.path.length, blue = o.path.findLastIndex((p) => p.real >= START) + 1, col = (a, b) => spot(x(o.st), y(b), x(o.st + 1) - x(o.st), y(a) - y(b));
@@ -187,29 +179,12 @@ function tourSteps(spot) {
     [spot(x(seen), y(2003 - seen), x(2003) - x(seen), y(0) - y(2003 - seen)), "What a reader could have checked", "The solid stepped line is when The Total Money Makeover came out. Everything below it had already happened. Everything above it was still to come. The dashed line is the same thing for Financial Peace, in 1992."],
     [spot(x(2009), y(LAST - 2009 + 1), x(LAST_START + 1) - x(2009), y(0) - y(LAST - 2009 + 1)), "Still underway", `The record ends in ${LAST}, so newer retirees have shorter columns. Nobody knows yet how theirs turn out.`],
     [$("#rw-fig .rw-grid"), "Now try one", "VFINX and Ramsey’s four funds work the same way. Hover over any column for the numbers, or click it to see that retirement year by year."],
-  ].filter(Boolean);
+  ].filter(Boolean).map(([el, title, text]) => ({ el, title, text }));
 }
 
-$("#rw-tour").addEventListener("click", async (e) => {
-  const btn = e.currentTarget;
-  btn.disabled = true;
-  let driver;
-  try { driver = await loadDriver(); } catch { btn.textContent = "Couldn’t load the walkthrough. Try again"; return; } finally { btn.disabled = false; }
-  btn.textContent = "How to read this chart";
-  // what each step points at: a clear box over part of the drawing, gone when the tour ends
-  const boxes = [], spot = (x, y, width, height) => {
-    const r = document.createElementNS(NS, "rect");
-    for (const [k, v] of Object.entries({ x, y, width, height, fill: "none", "aria-hidden": "true" })) r.setAttribute(k, v);
-    $("#rw").append(r); boxes.push(r);
-    return r;
-  };
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  driver({
-    steps: tourSteps(spot).map(([element, title, description]) => ({ element, popover: { title, description } })),
-    popoverClass: "rw-tour", animate: !still, smoothScroll: !still, overlayOpacity: 0.55, stagePadding: 4, stageRadius: 4, disableActiveInteraction: true,
-    showProgress: true, progressText: "{{current}} of {{total}}", nextBtnText: "Next", prevBtnText: "Back", doneBtnText: "Done",
-    onDestroyed: () => { boxes.forEach((r) => r.remove()); btn.focus({ preventScroll: true }); },
-  }).drive();
+walkthrough($("#tour"), () => {
+  const s = spotter($("#rw"));
+  return { steps: tourSteps(s.spot), end: s.remove };
 });
 
 const rwCounts = table($("#rw-counts"), {

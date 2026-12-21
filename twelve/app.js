@@ -11,6 +11,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { theme } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureData, refLine, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
 import { downloadCSV, floatingTip, segmented, tipHTML } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
+import { spotter, walkthrough } from "../tour.js";
 
 const H = window.HIST, F = window.FUNDS, WINDOWS = [5, 10, 20, 30, 40];
 const state = { measure: "avg", target: 0.12, hideFunds: true, reach: 1, growth: "S&P 500 index, 1928–2025", growthW: 40, growthSort: "growth" };
@@ -109,11 +110,13 @@ function drawRow(svg, s, w, from, y, h, x, cw, dot) {
 }
 
 // ---------- the funds, F.first-2025: a block per window length, a row per fund
+let view; // the grid as last drawn, for the walkthrough: { x, cw, h, W, blocks: { window length: { top, bottom } }, life }
 function drawFunds() {
   const svg = document.getElementById("funds"); svg.innerHTML = "";
   const L = 150, R = 12, W = 940, n = F.last - F.first + 1, cw = (W - L - R) / n, h = 15, gap = 3, rowH = h + gap;
   const x = (y) => L + (y - F.first) * cw;
   let y = 22;
+  view = { x, cw, h, W, blocks: {} };
   const axis = (yy) => [F.first, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025].forEach((yr) => svg.appendChild(el("text", { x: x(yr) + cw / 2, y: yy, "text-anchor": "middle" }, String(yr))));
   svg.appendChild(el("text", { x: L, y: 12 }, "Last year of the window"));
   axis(y + 4); y += 18;
@@ -121,6 +124,7 @@ function drawFunds() {
   [1, ...WINDOWS].forEach((w) => {
     svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, w === 1 ? "Single years" : `${w}-year windows`));
     y += 22;
+    view.blocks[w] = { top: y };
     shownFunds().forEach((s) => {
       const name = el("text", { class: "series", x: 0, y: y + h - 3 }, s.name);
       name.appendChild(el("title", {}, s.sub)); svg.appendChild(name);
@@ -130,9 +134,12 @@ function drawFunds() {
     const spName = el("text", { class: "series", x: 0, y: y + h - 3 }, SP_ROW.name);
     spName.appendChild(el("title", {}, SP_ROW.sub)); svg.appendChild(spName);
     drawRow(svg, SP_ROW, w, F.first - w + 1, y, h, x, cw, true);
+    view.blocks[w].bottom = y + h;
     y += rowH + 14;
   });
+  view.life = { top: y };
   y = drawLife(svg, y, h, rowH, x, cw);
+  view.life.bottom = y - 14;
   bookMark(svg, x(FIRST_BOOK), 16, y - 12, "Financial Peace, 1992", true);
   bookMark(svg, x(BOOK), 16, y - 12, "The Total Money Makeover, Sept 2003");
   axis(y + 2);
@@ -530,6 +537,32 @@ document.getElementById("hide-funds").addEventListener("change", (e) => { state.
 document.getElementById("target").addEventListener("input", (e) => { state.target = Math.round(+e.target.value * 10) / 1000; render(); });
 window.addEventListener("themechange", render);
 render();
+
+// ---------- walkthrough of the window grid. One step flips Measure, so the squares change color as it’s explained; the
+// reader’s own setting is put back after it.
+walkthrough(document.getElementById("tour"), () => {
+  const { x, cw, h, W, blocks, life } = view, mine = state.measure, four = FUND_ROWS[0];
+  const { spot, attach, remove } = spotter(document.getElementById("funds"));
+  const measure = (m) => { if (state.measure !== m) { state.measure = m; segs.measure.set(m); render(); attach(); } };
+  const right = x(F.last + 1), rows = (w, a, b) => spot(a, blocks[w].top, b - a, blocks[w].bottom - blocks[w].top);
+  const w30 = windows(four, 30), first = F.first + 19, thirty = rows(30, 0, right);
+  const steps = [
+    { el: spot(x(first), blocks[20].top, cw, h), title: "One square, one window",
+      text: `This is Ramsey’s four funds over the 20 years from ${F.first} to ${first}. It sits at ${first}, the year the window ended. Hover over any square for its numbers.` },
+    { el: rows(10, x(F.first), right), title: "Blue reached the target",
+      text: `A blue square with a dot reached ${tgt()} a year. Red fell short. The stronger the color, the further it was from ${tgt()}. A dash means the money ended up lower than it started.` },
+    { el: thirty, title: "Longer windows start later",
+      text: `Each block going down is a longer window. My record of the funds starts in ${F.first}, so their first 30-year window ends in ${F.first + 29}. The S&P 500 index goes back further, so its row is full.` },
+    { el: rows(30, x(F.first), x(BOOK)), title: "What a reader could have checked", measure: "avg",
+      text: "The dashed line is September 2003, when The Total Money Makeover came out. Everything to the left of it had already ended. For 30-year windows, that’s only the S&P 500 index. The fainter line is Financial Peace, in 1992." },
+    { el: thirty, title: "Averaged, or grew?", measure: "cagr",
+      text: `Measure just switched to Compound (CAGR), what the money actually grew at. The four funds averaged ${tgt()} or more in ${w30.filter((o) => o.avg >= state.target).length} of ${w30.length} 30-year windows. They grew at ${tgt()} or more in ${w30.filter((o) => o.cagr >= state.target).length}.` },
+    { el: spot(0, life.top, right, life.bottom - life.top), title: "Lifetime returns",
+      text: "Each fund’s return from the day it started to the end of each year since 1998. It’s always compound, because that’s how funds report it. Where a fund printed the figure, clicking the square opens the filing." },
+    { el: document.querySelector(".tw-controls"), title: "Now try it", text: "Slide the target, switch Measure, or show the four funds one at a time. The squares change as you go." },
+  ];
+  return { steps: steps.map((s) => ({ ...s, enter: () => measure(s.measure || mine) })), end: () => { measure(mine); remove(); } };
+}, { cover: document.querySelector(".tw-controls") });
 
 // figureData()'s PNG button needs a TanStack chart, and this figure is drawn by hand: it gets a CSV button only
 function csvButton(fig, rows, name, cols) {

@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Edit the site's text in the browser, then save it straight back into the HTML files.
+
+    python3 tools/edit/server.py            # then open http://127.0.0.1:8770/2003/
+
+It serves the repo like `python3 -m http.server`, with one difference: every .html page gets an edit mode. The text
+blocks inside the page's <article> (paragraphs, headings, list items, quote footers, <summary> lines) become editable
+in place. Save sends back only the blocks you changed, and the server writes each one into the same spot in the
+source file. Parts of a page that its scripts draw (tiles, tables, chart titles) aren't in the source, so they
+aren't editable here; change those in the .js file.
+
+Local only: it listens on 127.0.0.1, and the site's deploy leaves tools/ out. Review what changed with `git diff`.
+"""
+import hashlib
+import http.server
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PORT = int(os.environ.get("PORT", "8770"))
+EDITOR = Path(__file__).with_name("editor.js")
+
+# blocks that can be edited: text containers that don't hold other blocks of their own kind
+TAGS = "p|h1|h2|h3|h4|li|summary|footer|figcaption"
+BLOCK = re.compile(rf"<({TAGS})(\s[^>]*)?>(.*?)</\1\s*>", re.S | re.I)
+NESTED = re.compile(r"<(p|div|ul|ol|li|h[1-6]|blockquote|figure|table|section|details)[\s>]", re.I)
+MASK = re.compile(r"<(script|style|template)\b.*?</\1\s*>|<!--.*?-->", re.S | re.I)
+
+
+def blocks(html):
+    """The editable blocks of a page, in order: (start of the opening tag's end, inner start, inner end)."""
+    a, b = html.find("<article"), html.rfind("</article>")
+    if a < 0 or b < 0:
+        return []
+    # blank out scripts, styles and comments (same length, so positions still line up) before looking for blocks
+    masked = MASK.sub(lambda m: " " * len(m.group(0)), html)
+    out = []
+    for m in BLOCK.finditer(masked, a, b):
+        inner = m.group(3)
+        if not inner.strip() or NESTED.search(inner):
+            continue
+        out.append((m.start(3) - 1, m.start(3), m.end(3)))  # m.start(3) - 1 is the '>' of the opening tag
+    return out
+
+
+def version(html):
+    return hashlib.sha1(html.encode()).hexdigest()[:12]
+
+
+def inject(html):
+    parts, last = [], 0
+    for n, (gt, _, _) in enumerate(blocks(html)):
+        parts += [html[last:gt], f' data-ed="{n}"']
+        last = gt
+    parts.append(html[last:])
+    out = "".join(parts)
+    tag = f'<script>window.__EDIT_VERSION__ = "{version(html)}";</script><script src="/__edit/editor.js"></script>'
+    i = out.rfind("</body>")
+    return out[:i] + tag + out[i:] if i >= 0 else out + tag
+
+
+def page_file(url_path):
+    p = (ROOT / url_path.lstrip("/")).resolve()
+    if ROOT not in p.parents and p != ROOT:
+        return None
+    if p.is_dir():
+        p = p / "index.html"
+    return p if p.suffix == ".html" and p.is_file() else None
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=str(ROOT), **kw)
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
+    def send_body(self, code, body, ctype):
+        data = body.encode() if isinstance(body, str) else body
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0].split("#", 1)[0]
+        if path == "/__edit/editor.js":
+            return self.send_body(200, EDITOR.read_bytes(), "text/javascript; charset=utf-8")
+        f = page_file(path)
+        # a folder asked for without its trailing slash: let the base class redirect, so relative links still work
+        if f and not ((ROOT / path.lstrip("/")).is_dir() and not path.endswith("/")):
+            return self.send_body(200, inject(f.read_text(encoding="utf-8")), "text/html; charset=utf-8")
+        return super().do_GET()
+
+    def do_POST(self):
+        if self.path != "/__edit/save":
+            return self.send_body(404, "not found", "text/plain")
+        req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        f = page_file(req.get("path", ""))
+        if not f:
+            return self.send_body(400, json.dumps({"error": "That page isn't an HTML file in this repo."}), "application/json")
+        html = f.read_text(encoding="utf-8")
+        if req.get("version") != version(html):
+            return self.send_body(409, json.dumps({"error": "The file changed on disk since this page loaded. Reload, then make the edits again."}), "application/json")
+        spots = blocks(html)
+        edits = {int(k): v for k, v in req.get("edits", {}).items()}
+        if any(n < 0 or n >= len(spots) for n in edits):
+            return self.send_body(400, json.dumps({"error": "An edited block no longer lines up with the file. Reload."}), "application/json")
+        # write from the end of the file backwards, so earlier positions stay put
+        for n in sorted(edits, reverse=True):
+            _, s, e = spots[n]
+            html = html[:s] + edits[n] + html[e:]
+        f.write_text(html, encoding="utf-8")
+        print(f"saved {len(edits)} block(s) to {f.relative_to(ROOT)}", flush=True)
+        return self.send_body(200, json.dumps({"ok": True, "version": version(html), "saved": len(edits)}), "application/json")
+
+
+if __name__ == "__main__":
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    print(f"Edit mode: http://127.0.0.1:{PORT}/  (Ctrl+C to stop)", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        sys.exit(0)

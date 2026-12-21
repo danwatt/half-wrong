@@ -27,7 +27,7 @@
 <style>
   /* On Bluebonnet 1.2: report layout, .bb-controls with segmented(), stats() tiles, table() tables. The 8% lines,
      returns minus inflation and the four funds' yearly gap are TanStack charts (bluebonnet-marks.js) with figureData();
-     the retirement grid is still drawn by hand (a square per retiree that opens its year-by-year dialog), in a .bb-chart
+     the retirement chart is still drawn by hand (a column per retiree that opens its year-by-year dialog), in a .bb-chart
      with floatingTip() and figureData(). */
   .bb-methods__body .bb-table-wrap { margin-bottom: var(--space-4); }
   .bb-report blockquote ins { text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -42,22 +42,47 @@
   svg.lkey { width: 18px; }
   /* tables whose first column groups the rows by length */
   .fv-after td .bb-subline { margin-left: 16px; }
-  /* the retirement grid: drawn on a fixed viewBox, scrolled sideways on narrow screens */
+  /* the retirement chart: drawn on a fixed viewBox, scrolled sideways on narrow screens */
+  #rw-fig {
+    --rw-kept2: var(--chart-1);
+    --rw-kept: color-mix(in oklab, var(--chart-1) 62%, var(--surface-raised));
+    --rw-shrank: color-mix(in oklab, var(--danger) 34%, var(--surface-raised));
+    --rw-shrank2: color-mix(in oklab, var(--danger) 60%, var(--surface-raised));
+    --rw-out: var(--danger);
+    --rw-gone: color-mix(in oklab, var(--danger) 13%, var(--surface-raised));
+  }
   .rw-grid { overflow-x: auto; }
   .rw-grid svg { display: block; width: 100%; min-width: 760px; height: auto; overflow: visible; }
   .rw-grid svg text { font: 11.5px var(--font-ui); fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
-  .rw-grid svg text.series { font-size: 12.5px; fill: var(--ink); }
-  .rw-grid svg text.group { font-size: 13px; font-weight: 700; fill: var(--ink); }
+  .rw-grid svg text.group { font-size: 14px; font-weight: 700; fill: var(--ink); }
+  .rw-grid svg text.count { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
   .rw-grid svg text.book-label { fill: var(--ink); font-weight: 700; }
   .rw-grid svg text.book-label--first { fill: var(--ink-muted); }
-  .rw-grid svg text.ended-label { fill: var(--ink); font-size: 12px; font-weight: 600; }
-  .rw-grid svg line.book { stroke: var(--ink); stroke-width: 1.75; stroke-dasharray: 4 3; }
-  .rw-grid svg line.book--first { opacity: 0.55; stroke-width: 1.25; }
-  .rw-grid svg line.ended { stroke: var(--ink); stroke-width: 2; }
-  .rw-grid svg rect.cell { cursor: pointer; }
-  .rw-grid svg rect.cell.partial { opacity: 0.5; }
-  .rw-grid svg rect.cell:hover, .rw-grid svg rect.cell.on { stroke: var(--ink); stroke-width: 1.5; }
-  .rw-grid svg rect.cell:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.5; }
+  .rw-kept2 { fill: var(--rw-kept2); } .rw-kept { fill: var(--rw-kept); }
+  .rw-shrank { fill: var(--rw-shrank); } .rw-shrank2 { fill: var(--rw-shrank2); }
+  .rw-out { fill: var(--rw-out); } .rw-gone { fill: var(--rw-gone); }
+  .rw-grid svg line.base { stroke: var(--ink-muted); }
+  .rw-grid svg line.cut { stroke: var(--surface-raised); stroke-width: 2; }
+  .rw-grid svg line.lead { stroke: var(--ink-muted); opacity: 0.6; }
+  .rw-grid svg path.book { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .rw-grid svg path.book--first { stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.8; }
+  .rw-grid svg path.book-halo { fill: none; stroke: var(--surface-raised); stroke-width: 5; opacity: 0.75; }
+  .rw-grid svg rect.col { fill: transparent; cursor: pointer; }
+  .rw-grid svg rect.col.on { stroke: var(--ink); stroke-width: 1.5; }
+  .rw-grid svg rect.col:focus-visible { outline: none; stroke: var(--ink); stroke-width: 2.5; }
+  #rw-tour { margin-block: var(--space-2); }
+  /* the walkthrough: Driver.js, in the page’s own colors and type */
+  .driver-popover.rw-tour { max-width: 320px; padding: var(--space-4); background: var(--surface-raised); color: var(--ink); border: 1px solid var(--ink-muted); --driver-popover-font-family: var(--font-ui); }
+  .rw-tour .driver-popover-title { padding-right: var(--space-6); font: var(--text-ui); font-weight: 700; }
+  .rw-tour .driver-popover-description { font: var(--text-small); font-family: var(--font-ui); font-weight: 400; }
+  .rw-tour .driver-popover-progress-text { color: var(--ink-muted); }
+  .rw-tour .driver-popover-close-btn { color: var(--ink-muted); }
+  .rw-tour .driver-popover-close-btn:is(:hover, :focus-visible) { color: var(--ink); }
+  .rw-tour .driver-popover-footer-btn { padding: var(--space-1) var(--space-3); background: transparent; color: var(--ink); border-color: var(--ink-muted); font: var(--text-control); font-weight: 600; }
+  .rw-tour .driver-popover-footer-btn:hover { background: var(--surface); }
+  .rw-tour .driver-popover-next-btn, .rw-tour .driver-popover-next-btn:hover { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+  .rw-tour button:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+  .rw-tour .driver-popover-arrow { display: none; }
   /* the year-by-year dialog for one real retirement */
   .rw-detail { width: min(880px, calc(100vw - 2 * var(--space-4))); }
   .rw-detail .bb-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
@@ -152,17 +177,19 @@
     </div>
   </div>
   <div class="bb-stats" id="rw-tiles"></div>
-  <p>Each square is one retiree, placed at the year they <b>retired</b>. Click one to see it year by year. Faded squares are still underway. The dashed line marks September 2003, when <i>The Total Money Makeover</i> came out; the fainter one marks 1992, when Ramsey first published <i>Financial Peace</i>. In each block, the solid line splits the retirements that had already ended when the book came out, on its left, from those that hadn’t (<a href="../stretches/#h-book">Reading the stretches</a> has more on that split). The S&amp;P 500 index starts in 1960 here; tick the box to take it back to 1926. VFINX and the four funds start in 1977, where my record of them starts.</p>
+  <p>Each column is one retiree, placed at the year they <b>retired</b>, and it grows upward a year at a time. It’s blue in the years the nest egg was keeping up with inflation, and red in the years it wasn’t. If the money ran out, the strongest red marks the year it happened, and there’s nothing left above it. Columns that stop short of 40 years are still underway. To see how the 20, 25, 30 or 40-year retirements turned out, read across at that line. The count on the right is how many had kept up. Click a column to see it year by year.</p>
+  <p>The solid stepped line is September 2003, when <i>The Total Money Makeover</i> came out. Everything below it had already happened by the end of 2002, so a reader could have checked it (<a href="../stretches/#h-book">Reading the stretches</a> has more on that split). The dashed one is 1992, when Ramsey first published <i>Financial Peace</i>. The S&amp;P 500 index starts in 1960 here; tick the box to take it back to 1926. VFINX and the four funds start in 1977, where my record of them starts.</p>
   <figure class="bb-chart bb-wide" id="rw-fig">
     <div class="bb-chart__head">
       <div>
-        <h3 class="bb-chart__title">Every 20, 25, 30 and 40-year retirement</h3>
+        <h3 class="bb-chart__title">Every retirement, year by year</h3>
         <p class="bb-chart__note" id="rw-note"></p>
+        <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm bb-noprint" id="rw-tour">How to read this chart</button>
       </div>
       <div class="bb-chart__tools bb-noprint"></div>
     </div>
     <div class="bb-legend" id="rw-legend" aria-hidden="true"></div>
-    <div class="bb-chart__plot rw-grid"><svg id="rw" role="img" aria-label="Every 20, 25, 30 and 40-year retirement since 1926 on the S&amp;P 500, and since 1977 on VFINX and Ramsey’s four funds, colored by whether it kept pace with inflation, shrank, or ran out"></svg></div>
+    <div class="bb-chart__plot rw-grid"><svg id="rw" role="group" aria-label="Every retirement since 1926, year by year for up to 40 years, on the S&amp;P 500, and since 1977 on VFINX and Ramsey’s four funds, colored by whether the money was keeping up with inflation, had shrunk, or had run out"></svg></div>
     <p class="bb-chart__source">S&amp;P 500 total returns and inflation (December to December CPI-U): Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928. Fund returns after yearly costs, before the Class A sales charge.</p>
   </figure>
   <h3>How many kept up</h3>
@@ -203,7 +230,7 @@
 </dialog>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="realworld.js?v=27"></script>
+<script type="module" src="realworld.js?v=30"></script>
 <script type="module" src="spread.js?v=6"></script>
 <script src="../findings.js?v=2"></script>
 <script type="module" src="../site.js"></script>

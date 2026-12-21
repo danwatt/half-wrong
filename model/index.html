@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-palette="big-sky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the retirements are modeled · What if I am Half-Wrong?</title>
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
+<link rel="stylesheet" href="../style.css?v=27">
+<style>
+  /* Text only, on Bluebonnet 1.2 report parts. The rules list and the outcomes list are plain HTML; the page table is a
+     static .bb-table. */
+  .bb-report > section { margin-top: var(--space-12); }
+  .bb-report > section > h2 { margin-top: 0; }
+  .md-steps { padding-left: 1.4em; }
+  .md-steps li + li { margin-top: var(--space-2); }
+  .md-outcomes { margin: var(--space-4) 0 0; }
+  .md-outcomes dt { font-weight: 600; margin-top: var(--space-3); }
+  .md-outcomes dt::before { content: ""; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.45em; border-radius: 2px; vertical-align: -0.05em; }
+  .md-outcomes dt.kept::before { background: var(--chart-1); }
+  .md-outcomes dt.shrank::before { background: color-mix(in srgb, var(--danger) 30%, var(--surface-raised)); }
+  .md-outcomes dt.out::before { background: var(--danger); }
+  .md-outcomes dd { margin: var(--space-1) 0 0 1.25em; }
+  .md-outcomes + p { margin-top: var(--space-5); }
+  .bb-report > .bb-table-wrap { margin-block: var(--space-6) var(--space-4); }
+  .md-pages td, .md-pages th { vertical-align: top; }
+  .md-pages td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body>
+<article class="bb-report">
+  <header class="bb-head">
+    <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
+    <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
+    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
+    <h1 class="bb-head__title">How the retirements are modeled</h1>
+    <p class="bb-head__dek">Every real retirement on this site runs on the same few rules: when the money goes in, when the checks come out, how the raise is figured, and what counts as keeping up. They are all here, in one place, so the other pages don’t have to repeat them.</p>
+  </header>
+  <script src="../wip.js?v=3"></script>
+
+  <section aria-labelledby="h-steps">
+    <h2 id="h-steps">One retirement, step by step</h2>
+    <p>The book never says what day you retire, when the checks come out or how often the 12% compounds, so I had to pick. Wherever I could, I picked what I think a reader following the book would actually do. Here is what happens to every retiree on <a href="../eight/">Can you spend 8% a year?</a>, <a href="../2003/">2003, the year the book came out</a> and <a href="../year-by-year/">One retirement, year by year</a>:</p>
+    <ol class="md-steps">
+      <li><b>Retire on December 31.</b> The nest egg, $500,000 in the book’s example, is invested on January 1 of the first year.</li>
+      <li><b>Take the first year’s money in twelve checks.</b> $40,000 the first year, 8% of $500,000, is $3,333 a month. Each check comes out at the <b>end</b> of its month: someone who retires on December 31 probably still has a paycheck or two coming in January, so the first check from the nest egg comes at the end of January.</li>
+      <li><b>Grow the rest at that year’s return, spread evenly over its months.</b> A year that returned 12% grows the money 0.949% a month, which compounds back to exactly 12% by December 31. Each month the money grows first, then the check comes out.</li>
+      <li><b>Give a raise each January.</b> The check goes up once a year, by the past year’s actual inflation or by the book’s flat 4%. Which one depends on the page; <a href="#h-raise">more on that below</a>.</li>
+      <li><b>Stop when the money can’t cover a check.</b> If the balance is less than a month’s check, the retiree gets what is left and the retirement has run out that year.</li>
+      <li><b>Run 20, 25, 30 or 40 years</b>, or through the end of 2025, the last year in the record. A retirement that hasn’t reached its last year yet is judged as it stood at the end of 2025.</li>
+    </ol>
+    <p>I spread each year evenly over its months because the long records only come a year at a time. The S&amp;P 500 series goes back to 1872 and the funds to 1977 as calendar-year returns, and the same rule has to work for all of them. A real year doesn’t climb in a straight line, so a real retiree’s balance in, say, October would differ. <a href="../morningstar/">Checking against Morningstar</a> reruns seven retirements with actual daily prices, and the year-end balances still came out within 0.1% in six of them.</p>
+    <details class="bb-methods">
+      <summary>Why the end of the month matters</summary>
+      <div class="bb-methods__body">
+        <p>Each check that leaves before December 31 misses the rest of that year’s growth. Paid at the end of each month at 12% a year, the most you can spend and still keep up in a perfect world is 7.59%, about $37,955 from $500,000, not the book’s 8%. Paid at the start of each month, each check misses one more month of growth, so it is a little worse. Paid all at once on December 31, after the year’s growth, it is exactly the book’s 12 − 8 = 4. <a href="../year-one/">The first two years, check by check</a> lets you try each of these, and <a href="../eight/#h-timing">Can you spend 8% a year?</a> walks through the math.</p>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="h-outcomes">
+    <h2 id="h-outcomes">Kept up, shrank or ran out</h2>
+    <p>The book promises more than money that lasts. It says the nest egg, “and therefore your income,” stays ahead of inflation ’til death do you part, and leaves a nice inheritance. So I don’t just ask whether the money lasted. At the end of each retirement I take what’s left, put it back into the dollars of the year it started using actual inflation, and compare it to the $500,000 the retiree began with.</p>
+    <dl class="md-outcomes">
+      <dt class="kept">Kept up with inflation</dt>
+      <dd>The money lasted, and what’s left still buys at least what $500,000 bought on the first day. This is the book’s promise.</dd>
+      <dt class="shrank">Lasted, but shrank</dt>
+      <dd>There was money left at the end, but it buys less than $500,000 did at the start. The checks kept coming; the inheritance got smaller.</dd>
+      <dt class="out">Ran out of money</dt>
+      <dd>The balance couldn’t cover a full month’s check before the retirement was over. Nothing left to live on, or to leave behind.</dd>
+    </dl>
+    <p>Retirements that are still underway at the end of 2025 get “on track so far” or “falling behind so far” instead, using the same test on where they stood then.</p>
+  </section>
+
+  <section aria-labelledby="h-raise">
+    <h2 id="h-raise">The raise: actual inflation, or the book’s 4%</h2>
+    <p>The book plans on prices rising 4% a year and says the check rises to match. Real prices didn’t rise 4% every year, so there are two fair ways to give the raise, and the pages don’t all use the same one.</p>
+    <ul>
+      <li><b>The past year’s actual inflation.</b> Each January the check goes up by the December to December change in consumer prices for the year just ended. In the few years prices fell, the check falls with them. This keeps the check worth the same from year to year, which is what the book says the raise is for. <a href="../eight/">Can you spend 8% a year?</a> uses this by default, with a switch for the flat 4%.</li>
+      <li><b>A flat 4% every year.</b> The book’s own number, and what a planner types into Morningstar. <a href="../2003/">2003, the year the book came out</a>, <a href="../morningstar/">Checking against Morningstar</a> and <a href="../year-by-year/">One retirement, year by year</a> use this, so they line up with the reports a financial planner ran. Actual inflation still measures what’s left at the end.</li>
+    </ul>
+    <p>The flat 4% is harder on the retiree. Since 1977, prices rose about 3.6% a year, so a check raised 4% every year grows faster than prices did, and more of the retirements run out. When two pages give different counts for the same years, this is usually why.</p>
+  </section>
+
+  <section aria-labelledby="h-invest">
+    <h2 id="h-invest">What the money is invested in</h2>
+    <p>Each retirement can be run three ways.</p>
+    <ul>
+      <li><b>The S&amp;P 500 index</b>, with dividends reinvested and no costs at all, from 1926 on. Nobody can buy the index itself, so this is a little better than any real fund. It has the longest record, which is why it is the only one that can show the retirements a reader could have checked when the book came out.</li>
+      <li><b>VFINX</b>, Vanguard’s S&amp;P 500 index fund, after its yearly costs of 0.14% to 0.18%. Its record here starts in 1977.</li>
+      <li><b>Ramsey’s four funds</b>, the American Funds described on <a href="../four-funds/">Ramsey’s four funds</a>, 25% in each and rebalanced back to a quarter each every January. Their returns are after each fund’s yearly costs, 0.55% to 0.83% for the Class A shares, but before the sales charge of up to 5.75% when you buy. At $500,000 that charge would be about 2%. Their record starts in 1977. Capital World Growth and Income’s first full year is 1994, so from 1977 to 1993 New Perspective stands in for it, and half the mix is New Perspective.</li>
+    </ul>
+    <p>To be fair to the four funds and to VFINX, both have to start where my record of them starts, in 1977, so none of their 30-year retirements had finished when the book came out. And the four funds were picked looking back: the book names kinds of funds, not funds, and someone choosing a growth fund in 1977 might have picked one that did worse, or one that closed.</p>
+  </section>
+
+  <section aria-labelledby="h-saving">
+    <h2 id="h-saving">Saving uses the same rules, turned around</h2>
+    <p>On <a href="../half-wrong/">Saving $625 a month</a> and in the saving half of <a href="../calculator/">Saving, then spending</a>, each deposit goes in at the <b>start</b> of its month, and each year’s return is spread evenly over its months the same way. The book doesn’t say when the money goes in either. The start of the month is the kinder choice for a saver, since every deposit gets that month’s growth.</p>
+    <p>Ramsey’s own investment calculator works differently: it splits 12% a year into 1% a month and puts each deposit in at the end of the month. When a page measures real savings against the book’s math, it uses the calculator’s way, so the goal is the one Ramsey would print. <a href="../saver-rate/">Funds’ rate vs saver’s rate</a> explains why money added every month can grow faster or slower than the funds it’s in.</p>
+  </section>
+
+  <section aria-labelledby="h-pages">
+    <h2 id="h-pages">Which page uses which rules</h2>
+    <p>Most pages follow everything above. Where one doesn’t, it is listed here.</p>
+    <div class="bb-table-wrap bb-wide">
+      <table class="bb-table bb-table--wraphead md-pages">
+        <thead><tr><th scope="col">Page</th><th scope="col">Money in or out</th><th scope="col">Raise each January</th><th scope="col">Invested in</th></tr></thead>
+        <tbody>
+          <tr><td><a href="../eight/">Can you spend 8% a year?</a></td><td>Checks at the end of each month</td><td>Past year’s inflation, or a flat 4%</td><td>S&amp;P 500, VFINX, four funds</td></tr>
+          <tr><td><a href="../2003/">2003, the year the book came out</a></td><td>Checks at the end of each month</td><td>Flat 4%</td><td>S&amp;P 500, VFINX, four funds</td></tr>
+          <tr><td><a href="../year-by-year/">One retirement, year by year</a></td><td>Checks at the end of each month</td><td>A flat rate you pick (4% to start), or past year’s inflation</td><td>S&amp;P 500, VFINX, four funds</td></tr>
+          <tr><td><a href="../calculator/">Saving, then spending</a></td><td>Deposits at the start of each month (or January 1); checks at the end of each month</td><td>A flat rate you pick</td><td>S&amp;P 500</td></tr>
+          <tr><td><a href="../morningstar/">Checking against Morningstar</a></td><td>Morningstar’s way: one withdrawal a year, the first at the end of the month after the start; then this site’s way, one change at a time</td><td>Flat 4%</td><td>The fund on each report</td></tr>
+          <tr><td><a href="../year-one/">The first two years, check by check</a></td><td>You pick: January 1, December 31, the 1st of each month, or the 1st and 16th</td><td>By the inflation you set (4% to start)</td><td>Made-up years: 12% a year, or the return you set</td></tr>
+          <tr><td><a href="../half-wrong/">Saving $625 a month</a></td><td>Deposits at the start of each month</td><td>None, or a flat 4% on the deposit</td><td>S&amp;P 500, VFINX, four funds</td></tr>
+          <tr><td><a href="../every-time/">$50 a month at 12%, every time?</a></td><td>Deposits at the end of each month, or the start of each year</td><td>None</td><td>S&amp;P 500, VFINX, four funds</td></tr>
+          <tr><td><a href="../social/">Charts to share</a></td><td>Checks at the start of each month</td><td>Flat 4%</td><td>Depends on the card</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The share cards still take each check at the start of the month, which is why one of them says 7.52% where <a href="../eight/">Can you spend 8% a year?</a> says 7.59%. I haven’t updated them yet.</p>
+  </section>
+
+  <section aria-labelledby="h-out">
+    <h2 id="h-out">What the model leaves out</h2>
+    <p>These rules follow the book’s plan as written. Plenty of real retirees would have done something different, and the model doesn’t try to guess at that.</p>
+    <ul>
+      <li><b>Taxes.</b> None. The book’s saving example uses Roth IRAs, where money taken out in retirement is tax-free. From a regular 401(k) or IRA, each check would owe income tax.</li>
+      <li><b>Sales charges and advisor fees.</b> The fund returns are after their yearly costs, but no sales charge or advisor fee comes out. That leaves the four funds looking a little better than a real buyer of Class A shares would have done.</li>
+      <li><b>Cutting back.</b> The check never drops after a bad year, except when actual prices fell. The book doesn’t tell anyone to cut back when markets fall, so neither does the model.</li>
+      <li><b>Other income.</b> No Social Security, pension or part-time work. The nest egg is the whole plan.</li>
+      <li><b>Bonds and cash.</b> Everything stays in stocks, as the book recommends for the long term.</li>
+    </ul>
+  </section>
+
+  <h2 id="h-src">Where the numbers come from</h2>
+  <ol class="bb-sources">
+    <li>S&amp;P 500 total returns and inflation: <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, and <a href="https://shillerdata.com/">Robert Shiller’s data</a> before that, built by <a href="../build-data.py">build-data.py</a>. Inflation is the December to December change in the Consumer Price Index (CPI-U). Shiller’s early years use monthly average prices, which makes them slightly smoother.</li>
+    <li>VFINX and the four funds: calendar-year total returns at NAV with every distribution reinvested, 1977 to 2025, built by <a href="../explainer-4/build-funds.py">build-funds.py</a>. Every year’s source is listed on <a href="../four-funds/">Ramsey’s four funds</a>.</li>
+    <li>The book’s plan: Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9: $500,000, 12% a year, 4% inflation, 8% to spend, and a raise every year.</li>
+  </ol>
+</article>
+
+<script type="module" src="../site.js"></script>
+</body>
+</html>

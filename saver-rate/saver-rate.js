@@ -122,8 +122,8 @@ function render() {
   const g = (rs) => Math.pow(rs.reduce((p, o) => p * (1 + o.r), 1), 1 / rs.length) - 1;
   const d = (cur.mwrr - cur.twrr) * 100;
   $("sr-why").innerHTML = `The saver's rate is ${Math.abs(d).toFixed(2)} points ${d >= 0 ? "above" : "below"} the funds' rate, and the balance ends at ${usd(cur.end)}. ` +
-    `The first five years, when little money was in, grew ${pct1(g(cur.rows.slice(0, 5)))} a year; the last five, when most of it was, ${pct1(g(cur.rows.slice(-5)))}. ` +
-    `Biggest dollar gain: ${best.y}, ${kusd(best.gain)}. Biggest loss: ${worst.y}, ${kusd(worst.gain)}.` +
+    `The first five years, when there was little money in, grew ${pct1(g(cur.rows.slice(0, 5)))} a year. The last five, when most of it was in, grew ${pct1(g(cur.rows.slice(-5)))}. ` +
+    `The best year in dollars was ${best.y}, at ${kusd(best.gain)}, and the worst was ${worst.y}, at ${kusd(worst.gain)}.` +
     (rev ? " Reversed, the funds' rate is unchanged; only the saver's rate moves." : "");
   const cols = [
     { key: "y", label: "Year" }, { key: "slot", label: "Year of saving", value: (o) => o.slot + 1 },

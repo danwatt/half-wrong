@@ -58,14 +58,14 @@
     <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
     <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
     <h1 class="bb-head__title">Funds' rate vs saver's rate</h1>
-    <p class="bb-head__dek">A fund's yearly return says how the fund did. Someone adding $625 a month gets a different rate, because a year counts for more once more money is in it.</p>
+    <p class="bb-head__dek">A fund's yearly return tells you how the fund did. Someone adding $625 a month, like the saver in the book, gets a different rate, because a good or bad year counts for more once more of their money is in it.</p>
   </header>
   <script src="../wip.js?v=3"></script>
 
-  <p class="bb-alert bb-alert--plain"><span><b>Where you'll see both:</b> Portfolio Visualizer lists them for any backtest with monthly deposits. <a href="https://www.portfoliovisualizer.com/backtest-portfolio?s=y&amp;timePeriod=2&amp;startYear=2000&amp;firstMonth=1&amp;endYear=2019&amp;lastMonth=12&amp;initialAmount=625&amp;annualOperation=1&amp;annualAdjustment=625&amp;inflationAdjusted=false&amp;frequency=2&amp;rebalanceType=1&amp;symbol1=AIVSX&amp;allocation1_1=25&amp;symbol2=AGTHX&amp;allocation2_1=25&amp;symbol3=CWGIX&amp;allocation3_1=25&amp;symbol4=ANWPX&amp;allocation4_1=25">These four funds with $625 a month, 2000–2019</a> (a free account is needed for runs this long), show a time-weighted rate (TWRR) of 7.44% and a money-weighted rate (MWRR) of 9.27% (pick 20 years from 2000 below to compare). Portfolio Visualizer works from each fund's actual month-by-month returns. This page has only yearly returns, so it spreads each year evenly over its months and gets 9.20% for the saver. The 38.4% "Annualized Return (CAGR)" at the top of that report is neither one; <a href="#h-how">balance growth below</a> explains why.</span></p>
+  <p class="bb-alert bb-alert--plain"><span><b>Where you'll see both:</b> Portfolio Visualizer lists them for any backtest with monthly deposits. <a href="https://www.portfoliovisualizer.com/backtest-portfolio?s=y&amp;timePeriod=2&amp;startYear=2000&amp;firstMonth=1&amp;endYear=2019&amp;lastMonth=12&amp;initialAmount=625&amp;annualOperation=1&amp;annualAdjustment=625&amp;inflationAdjusted=false&amp;frequency=2&amp;rebalanceType=1&amp;symbol1=AIVSX&amp;allocation1_1=25&amp;symbol2=AGTHX&amp;allocation2_1=25&amp;symbol3=CWGIX&amp;allocation3_1=25&amp;symbol4=ANWPX&amp;allocation4_1=25">These four funds with $625 a month, 2000–2019</a> (you need a free account for runs this long) show a time-weighted rate (TWRR) of 7.44% and a money-weighted rate (MWRR) of 9.27%. You can pick 20 years from 2000 below to compare. Portfolio Visualizer works from each fund's actual month-by-month returns. I only have yearly returns, so I spread each year evenly over its months, and I get 9.20% for the saver. The 38.4% "Annualized Return (CAGR)" at the top of that report is neither one; <a href="#h-how">balance growth below</a> explains why.</span></p>
 
   <h2 id="h-two">The same <span data-n="years">40</span> years, counted two ways</h2>
-  <p>Ramsey's four American Funds, 25% each, with $625 going in at the start of every month. Both charts show the same yearly returns; only the width of each year changes. Runs start no earlier than 1977, where this project's fund record begins (<a href="#why-1977">why 1977</a>).</p>
+  <p>These use Ramsey's four American Funds, 25% in each, with $625 going in at the start of every month. Both charts show the same yearly returns. The only thing that changes is how wide each year is. I start the runs no earlier than 1977, where my fund records begin (<a href="#why-1977">why 1977</a>).</p>
   <div class="bb-controls bb-wide">
     <div class="bb-control"><span class="bb-control__label">Saving</span>
       <div class="bb-seg" id="sr-len" aria-label="How many years"><button type="button" data-value="40">40 years</button><button type="button" data-value="30">30 years</button><button type="button" data-value="20">20 years</button></div></div>
@@ -91,7 +91,7 @@
     <div class="bb-chart__head">
       <div>
         <h3 class="bb-chart__title">Saver's rate: each year counts by the money in it</h3>
-        <p class="bb-chart__note">The same yearly returns, each year as wide as the saver's average balance that year, labelled with dollars gained or lost. The solid line is the saver's rate. Pick a bar to read about its year below the chart.</p>
+        <p class="bb-chart__note">The same yearly returns, each year as wide as the saver's average balance that year, labeled with dollars gained or lost. The solid line is the saver's rate. Pick a bar to read about its year below the chart.</p>
       </div>
       <div class="sr-rate sr-rate--saver"><span id="sr-mwrr"></span><small>a year, money-weighted</small></div>
     </div>
@@ -102,10 +102,12 @@
 
   <p class="bb-alert bb-alert--plain sr-readout" id="sr-readout" aria-live="polite"></p>
   <p id="sr-why"></p>
+  <p>This matters for the book because its saver puts money in every month. When a fund report, or the book, says the funds made 12% a year, that's the funds' rate. What the saver's money actually grew at is the saver's rate, and over these funds' 40-year runs it came out lower every time. The funds' rate reached 12% in 7 of the 10 forty-year runs, but the saver's rate reached it in only 1.</p>
+  <p>To be fair to the book, the saver's rate isn't always lower. A saver whose bad years come early, while the balance is small, can beat the funds' rate. That happened in 9 of the 30 twenty-year runs. And over 20 years the saver's rate reached 12% just as often as the funds' rate did, in 12 of the 30. It's over the longer stretches, 30 years and the book's 40, that the saver came out behind in every run.</p>
   <details class="bb-methods bb-wide">
     <summary>Every 20, 30 and 40-year run</summary>
     <div class="bb-methods__body">
-      <p>Same model as the charts: $625 at the start of every month, the four funds rebalanced each January. Rates that reached the book's 12% are shaded gold and bold. The last two rows are a steady 12% every year, worked out the same way, and “half wrong”: the steady rate that ends at half of steady 12%'s balance; the book's $7.59 million for 40 years would take 12.76% in this model. Pick a row to show that run above.</p>
+      <p>These use the same model as the charts: $625 at the start of every month, with the four funds rebalanced each January. Rates that reached the book's 12% are shaded gold and bold. The last two rows aren't real runs. One is a steady 12% every year, worked out the same way. The other is “half wrong”, the steady rate that ends at half of steady 12%'s balance. For comparison, the book's $7.59 million for 40 years would take 12.76% in this model. Pick a row to show that run above.</p>
       <div class="sr-all" id="sr-all"></div>
     </div>
   </details>
@@ -141,7 +143,7 @@
         <msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>MWRR</mi><mo>)</mo></mrow><mfrac><mn>1</mn><mn>12</mn></mfrac></msup>
         <mo>−</mo><mn>1</mn>
       </math></div>
-      <div class="def-foot"><p>No formula gives it directly; the page tries rates until both sides match. It answers "how did my money do?"</p></div>
+      <div class="def-foot"><p>There's no formula that gives it directly, so I have the page try rates until both sides match. It answers "how did my money do?"</p></div>
     </div>
     <div class="def bb-panel bb-panel--compact">
       <h3>Balance growth</h3>
@@ -153,14 +155,14 @@
         <mo>−</mo><mn>1</mn>
       </math></div>
       <div class="def-foot"><p>It can't tell growth from new money. Here <math><msub><mi>B</mi><mtext>start</mtext></msub></math> is the first $625, so the other <span data-n="rest">479</span> deposits, <span data-n="restusd">$299,375</span>, all count as if the funds had earned them: <b id="sr-cagr"></b> a year. It only works when nothing is added or taken out.</p>
-      <p>Portfolio Visualizer still shows it as "Annualized Return (CAGR)" on runs with monthly deposits. Read its TWRR and MWRR instead.</p></div>
+      <p>Portfolio Visualizer still shows it as "Annualized Return (CAGR)" on runs with monthly deposits. I'd read its TWRR and MWRR instead.</p></div>
     </div>
   </div>
   <p><b>With one starting balance and no deposits or withdrawals after, all three are the same number:</b> the funds' rate (TWRR), the saver's rate (MWRR) and balance growth (CAGR), (end ÷ start)<sup>1 ÷ years</sup> − 1. Multiplying the years' growth together gives exactly end ÷ start, and with a single deposit the saver's rate solves start × (1 + rate)<sup>years</sup> = end. They split only when money goes in or comes out along the way.</p>
   <details class="bb-methods">
     <summary>More detail</summary>
     <div class="bb-methods__body">
-      <p>A saver who starts before a crash comes out ahead of the funds' rate, because the crash hits a small balance and the recovery a big one; a saver whose last years go badly comes out behind. Reverse the years above to see the funds' rate hold still while the saver's rate moves.</p>
+      <p>A saver who starts just before a crash comes out ahead of the funds' rate, because the crash hits a small balance and the recovery hits a big one. A saver whose last years go badly comes out behind. If you reverse the years above, you can see the funds' rate hold still while the saver's rate moves.</p>
       <p>The "half wrong" targets are saver's rates: $625 a month for 40 years reaches the book's $7.59 million at 12.76% a year, $4 million at 10.48%, and $1.26 million at 6.21%.</p>
     </div>
   </details>
@@ -179,7 +181,7 @@
 </article>
 
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="saver-rate.js?v=1"></script>
+<script type="module" src="saver-rate.js?v=2"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

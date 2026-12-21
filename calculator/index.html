@@ -25,32 +25,27 @@
 }
 </script>
 <style>
-  /* On Bluebonnet 1.2: report layout; the plan is two groups of label/field rows; .bb-controls with segmented();
+  /* On Bluebonnet 1.2: report layout; the plan is two .bb-controls--grid groups; .bb-controls with segmented();
      stats() tiles; the balance-path chart is still drawn by hand (up to 600 lines, picked out together with the bars)
      in a .bb-chart with floatingTip() and figureData(); the two bar charts are TanStack rects through chart(); table(). */
-  .cx-plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-4) var(--space-12); margin-block: var(--space-4) var(--space-2); font-family: var(--font-ui); }
+  /* the plan: two groups, each a Bluebonnet control grid, four columns wide, two on tablets, one on phones */
+  .cx-plan { margin-block: var(--space-4) var(--space-2); }
   .cx-group { border: 0; margin: 0; padding: 0; min-width: 0; }
-  .cx-group > legend { padding: 0; margin-bottom: var(--space-1); }
-  .cx-row { display: grid; grid-template-columns: 11rem 1fr; align-items: center; column-gap: var(--space-3); padding-block: var(--space-2); }
-  .cx-row + .cx-row { border-top: var(--rule-hair); }
-  .cx-lbl { font: var(--text-control); color: var(--ink); }
-  .cx-row .bb-choice { align-items: center; max-width: none; }
-  .cx-row .bb-choice__text { font: var(--text-control); color: var(--ink); }
-  .cx-ctl { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-width: 0; }
-  .cx-unit { font: var(--text-control); color: var(--ink-muted); white-space: nowrap; }
-  .cx-hint { flex-basis: 100%; font: var(--text-caption); color: var(--ink-muted); }
-  .cx-hint:empty { display: none; }
-  @media (max-width: 560px) { .cx-row { grid-template-columns: 1fr; row-gap: var(--space-1); } }
-  /* a number field with its unit inside, drawn like .bb-field__control */
-  .num { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--control-h-md); padding: 0 var(--space-3); box-sizing: border-box; border: var(--border-control); border-radius: var(--radius-md); background: var(--surface-raised); flex: none; }
-  .num.money { width: 8rem; }
-  .num.short { width: 4.75rem; }
-  .num.year { width: 5.5rem; }
-  .num:hover { border-color: var(--ink-muted); }
-  .num:focus-within { outline: var(--focus-ring); outline-offset: 1px; border-color: var(--brand); }
-  .num input { font: var(--text-input); font-family: var(--font-ui); width: 100%; min-width: 0; border: 0; background: transparent; color: var(--ink); padding: 0; text-align: right; font-variant-numeric: tabular-nums; outline: none; }
-  .num .pre { color: var(--ink-muted); }
-  .num:has(input:disabled), .num:has(input:disabled) + .cx-unit { opacity: .45; }
+  .cx-legend { padding: 0; font: var(--text-control); font-family: var(--font-ui); font-weight: 600; color: var(--ink); }
+  .cx-group + .cx-group { margin-top: var(--space-4); }
+  .cx-group .cx-grid { margin-top: var(--space-2); }
+  .cx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+  .cx-grid .cx-span { grid-column: span 2; }
+  @media (max-width: 860px) { .cx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .cx-grid { grid-template-columns: minmax(0, 1fr); } .cx-grid .cx-span { grid-column: auto; } }
+  .cx-grid .bb-field__hint { font: var(--text-caption); font-family: var(--font-ui); }
+  .cx-grid .bb-field__hint:empty { display: none; }
+  .cx-grid .bb-choice { display: inline-grid; grid-template-columns: 20px; }
+  /* number fields: Bluebonnet's field, sized to what goes in them */
+  .bb-control .cx-num { width: 8.5rem; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .bb-control .cx-num--short { width: 5rem; }
+  .bb-control .cx-num--year { width: 6rem; }
+  .bb-control__group:has(.cx-num:disabled) > span { opacity: .6; }
   /* the path chart, drawn to the plot's width */
   .cx-path { height: auto; }
   .cx-path svg { display: block; overflow: visible; }
@@ -88,46 +83,52 @@
   <h2 id="h-plan">Your plan</h2>
   <div class="cx-plan bb-wide">
     <fieldset class="cx-group">
-      <legend class="bb-control__label">Saving</legend>
-      <div class="cx-row">
-        <label class="cx-lbl" for="f-bal">Starting balance</label>
-        <div class="cx-ctl"><span class="num money"><span class="pre">$</span><input id="f-bal" type="number" data-k="bal" min="0" step="1000" inputmode="decimal"></span></div>
-      </div>
-      <div class="cx-row">
-        <label class="cx-lbl" for="f-amt" id="l-amt">Each month</label>
-        <div class="cx-ctl"><span class="num money"><span class="pre">$</span><input id="f-amt" type="number" data-k="amt" min="0" step="25" inputmode="decimal"></span>
-          <div class="bb-seg" id="seg-freq" aria-label="How often"><button type="button" data-value="month">Monthly</button><button type="button" data-value="year">Yearly</button></div></div>
-      </div>
-      <div class="cx-row">
-        <label class="cx-lbl" for="f-cy">Years of contributions</label>
-        <div class="cx-ctl"><span class="num short"><input id="f-cy" type="number" data-k="cy" min="0" max="80" step="1" inputmode="numeric"></span><span class="cx-unit">years</span><small class="cx-hint" id="cy-hint"></small></div>
-      </div>
-      <div class="cx-row">
-        <label class="bb-choice"><input type="checkbox" data-k="craise"><span class="bb-choice__text">Raise contributions</span></label>
-        <div class="cx-ctl"><span class="num short"><input type="number" data-k="cg" min="0" max="20" step="0.5" inputmode="decimal" aria-label="Contribution raise a year"></span><span class="cx-unit">% a year</span></div>
-      </div>
-      <div class="cx-row">
-        <label class="cx-lbl" for="f-ny">Years until retirement</label>
-        <div class="cx-ctl"><span class="num short"><input id="f-ny" type="number" data-k="ny" min="0" max="80" step="1" inputmode="numeric"></span><span class="cx-unit">years</span></div>
+      <legend class="cx-legend">Saving</legend>
+      <div class="bb-controls bb-controls--grid cx-grid">
+        <div class="bb-control">
+          <label class="bb-control__label" for="f-bal">Starting balance</label>
+          <div class="bb-control__group"><span>$</span><input class="bb-field__control cx-num" id="f-bal" type="number" data-k="bal" min="0" step="1000" inputmode="decimal"></div>
+        </div>
+        <div class="bb-control cx-span">
+          <label class="bb-control__label" for="f-amt" id="l-amt">Each month</label>
+          <div class="bb-control__group"><span>$</span><input class="bb-field__control cx-num" id="f-amt" type="number" data-k="amt" min="0" step="25" inputmode="decimal">
+            <div class="bb-seg" id="seg-freq" role="group" aria-label="How often"><button type="button" data-value="month">Monthly</button><button type="button" data-value="year">Yearly</button></div></div>
+        </div>
+        <div class="bb-control">
+          <label class="bb-control__label" for="f-cy">Years of contributions</label>
+          <div class="bb-control__group"><input class="bb-field__control cx-num cx-num--short" id="f-cy" type="number" data-k="cy" min="0" max="80" step="1" inputmode="numeric"><span>years</span></div>
+          <p class="bb-field__hint" id="cy-hint"></p>
+        </div>
+        <div class="bb-control">
+          <span class="bb-control__label">Raise contributions</span>
+          <div class="bb-control__group"><label class="bb-choice"><input type="checkbox" data-k="craise" aria-label="Raise contributions"></label><input class="bb-field__control cx-num cx-num--short" type="number" data-k="cg" min="0" max="20" step="0.5" inputmode="decimal" aria-label="Contribution raise a year"><span>% a year</span></div>
+        </div>
+        <div class="bb-control">
+          <label class="bb-control__label" for="f-ny">Years until retirement</label>
+          <div class="bb-control__group"><input class="bb-field__control cx-num cx-num--short" id="f-ny" type="number" data-k="ny" min="0" max="80" step="1" inputmode="numeric"><span>years</span></div>
+        </div>
       </div>
     </fieldset>
     <fieldset class="cx-group">
-      <legend class="bb-control__label">Retirement</legend>
-      <div class="cx-row">
-        <label class="cx-lbl" for="f-ry">Years in retirement</label>
-        <div class="cx-ctl"><span class="num short"><input id="f-ry" type="number" data-k="ry" min="1" max="80" step="1" inputmode="numeric"></span><span class="cx-unit">years</span></div>
-      </div>
-      <div class="cx-row">
-        <label class="cx-lbl" for="f-pay">First year’s pay</label>
-        <div class="cx-ctl"><span class="num short"><input id="f-pay" type="number" data-k="pay" min="0" max="50" step="0.1" inputmode="decimal"></span><span class="cx-unit">% of the balance at retirement</span></div>
-      </div>
-      <div class="cx-row">
-        <label class="bb-choice"><input type="checkbox" data-k="praise"><span class="bb-choice__text">Raise pay</span></label>
-        <div class="cx-ctl"><span class="num short"><input type="number" data-k="pg" min="0" max="20" step="0.5" inputmode="decimal" aria-label="Pay raise a year"></span><span class="cx-unit">% a year</span></div>
-      </div>
-      <div class="cx-row">
-        <label class="cx-lbl" for="f-steady">Compare to a steady rate</label>
-        <div class="cx-ctl"><span class="num short"><input id="f-steady" type="number" data-k="steady" min="0" max="25" step="0.5" inputmode="decimal"></span><span class="cx-unit">% every year</span></div>
+      <legend class="cx-legend">Retirement</legend>
+      <div class="bb-controls bb-controls--grid cx-grid">
+        <div class="bb-control">
+          <label class="bb-control__label" for="f-ry">Years in retirement</label>
+          <div class="bb-control__group"><input class="bb-field__control cx-num cx-num--short" id="f-ry" type="number" data-k="ry" min="1" max="80" step="1" inputmode="numeric"><span>years</span></div>
+        </div>
+        <div class="bb-control">
+          <label class="bb-control__label" for="f-pay">First year’s pay</label>
+          <div class="bb-control__group"><input class="bb-field__control cx-num cx-num--short" id="f-pay" type="number" data-k="pay" min="0" max="50" step="0.1" inputmode="decimal"><span>% of the balance</span></div>
+          <p class="bb-field__hint">at retirement</p>
+        </div>
+        <div class="bb-control">
+          <span class="bb-control__label">Raise pay</span>
+          <div class="bb-control__group"><label class="bb-choice"><input type="checkbox" data-k="praise" aria-label="Raise pay"></label><input class="bb-field__control cx-num cx-num--short" type="number" data-k="pg" min="0" max="20" step="0.5" inputmode="decimal" aria-label="Pay raise a year"><span>% a year</span></div>
+        </div>
+        <div class="bb-control">
+          <label class="bb-control__label" for="f-steady">Compare to a steady rate</label>
+          <div class="bb-control__group"><input class="bb-field__control cx-num cx-num--short" id="f-steady" type="number" data-k="steady" min="0" max="25" step="0.5" inputmode="decimal"><span>% every year</span></div>
+        </div>
       </div>
     </fieldset>
   </div>
@@ -136,15 +137,15 @@
   <p>Every stretch uses the S&amp;P 500's yearly total return, dividends included, from 1872 to 2025. A plan of 60 years or more leaves room for only a few back-to-back stretches, so the calculator can also reuse years: every saving stretch paired with every retirement stretch, even when they overlap.</p>
   <div class="bb-controls bb-wide">
     <div class="bb-control"><span class="bb-control__label">Years</span>
-      <div class="bb-seg" id="seg-mode" aria-label="How to use the years"><button type="button" data-value="run">Back to back</button><button type="button" data-value="mix">Reuse years</button></div></div>
+      <div class="bb-seg" id="seg-mode" role="group" aria-label="How to use the years"><button type="button" data-value="run">Back to back</button><button type="button" data-value="mix">Reuse years</button></div></div>
     <label class="bb-control" data-for="run"><span class="bb-control__label">Start saving from</span>
-      <span class="num year"><input type="number" data-k="from" min="1872" max="2025" step="1" inputmode="numeric"></span></label>
+      <input class="bb-field__control cx-num cx-num--year" type="number" data-k="from" min="1872" max="2025" step="1" inputmode="numeric"></label>
     <label class="bb-control" data-for="mix"><span class="bb-control__label">Saving from</span>
-      <span class="num year"><input type="number" data-k="sfrom" min="1872" max="2025" step="1" inputmode="numeric"></span></label>
+      <input class="bb-field__control cx-num cx-num--year" type="number" data-k="sfrom" min="1872" max="2025" step="1" inputmode="numeric"></label>
     <label class="bb-control" data-for="mix"><span class="bb-control__label">Retiring from</span>
-      <span class="num year"><input type="number" data-k="rfrom" min="1872" max="2025" step="1" inputmode="numeric"></span></label>
+      <input class="bb-field__control cx-num cx-num--year" type="number" data-k="rfrom" min="1872" max="2025" step="1" inputmode="numeric"></label>
     <div class="bb-control"><span class="bb-control__label">Dollars</span>
-      <div class="bb-seg" id="seg-dollars" aria-label="Dollars"><button type="button" data-value="plain">Plain</button><button type="button" data-value="real">Start-year dollars</button></div></div>
+      <div class="bb-seg" id="seg-dollars" role="group" aria-label="Dollars"><button type="button" data-value="plain">Plain</button><button type="button" data-value="real">Start-year dollars</button></div></div>
   </div>
   <p id="hist-note"></p>
 

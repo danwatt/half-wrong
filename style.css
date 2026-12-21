@@ -1,5 +1,8 @@
-/* Colors come from the Bluebonnet design system (vendor/bluebonnet.css, copied from ai-experiments), the same as the
-   explainers. These aliases keep the chart rules below readable. Bluebonnet switches them for dark. */
+/* Colors and type come from Bluebonnet 1.2 (vendor/bluebonnet-1.2/, copied from ai-experiments) in the Big Sky palette
+   (data-palette="big-sky" on <html>). These aliases keep the older chart rules below readable; Bluebonnet switches them
+   for dark. New work should use the bb- components and the tokens directly.
+   Type: --font-body is the serif in 1.2, for reading. Anything you operate or compare (buttons, fields, tables,
+   chart text, tooltips, figures) is --font-ui. */
 :root {
   --page: var(--surface);
   --surface-1: var(--surface-raised);
@@ -13,15 +16,17 @@
   --ok-wash: color-mix(in srgb, var(--bluebonnet) 14%, transparent);
   --fail: var(--danger);
   --running: color-mix(in srgb, var(--ink-muted) 55%, var(--surface));
-  /* the reversed-order line is gold, as in the explainers; darkened toward ink so it holds up on light */
-  --reverse: color-mix(in srgb, var(--firewheel) 80%, var(--ink));
+  /* the reversed-order line is the palette's second series color (Big Sky: deep gold) */
+  --reverse: var(--chart-2);
   --neutral-mid: var(--surface-sunken);
   --accent-bg: var(--bluebonnet-soft);
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+/* Element rules below are scoped to the older pages (main.viz-root), so pages moved to .bb-report get Bluebonnet's
+   own base layer untouched. :where() keeps each rule's specificity what it was before the scoping. */
+.viz-root { font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
 .viz-root {
   background: var(--page);
   color: var(--text-primary);
@@ -31,11 +36,11 @@ body { font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
   align-items: center;
 }
 .viz-root > * { width: 100%; max-width: 1080px; }
-a { color: var(--bluebonnet); }
-h1, h2 { font-family: var(--font-display); }
-h1 { font-size: 34px; line-height: 1.2; margin: 4px 0 12px; letter-spacing: -0.01em; text-wrap: balance; }
-h2 { font-size: 18px; margin: 0; }
-h3 { font-size: 14px; margin: 14px 0 4px; color: var(--text-secondary); font-weight: 600; }
+:where(.viz-root, .share-dialog) a { color: var(--bluebonnet); }
+:where(.viz-root, .share-dialog) :is(h1, h2) { font-family: var(--font-display); }
+:where(.viz-root, .share-dialog) h1 { font-size: 34px; line-height: 1.2; margin: 4px 0 12px; letter-spacing: -0.01em; text-wrap: balance; }
+:where(.viz-root, .share-dialog) h2 { font-size: 18px; margin: 0; }
+:where(.viz-root, .share-dialog) h3 { font-size: 14px; margin: 14px 0 4px; color: var(--text-secondary); font-weight: 600; }
 .kicker { margin: 0; color: var(--bluebonnet); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .lede { margin: 0; max-width: 72ch; color: var(--text-secondary); font-size: 16px; }
 .note { margin: 4px 0 10px; color: var(--text-secondary); font-size: 14px; max-width: 80ch; }
@@ -62,7 +67,7 @@ h3 { font-size: 14px; margin: 14px 0 4px; color: var(--text-secondary); font-wei
 .ctl { position: relative; }
 .ctl { display: flex; flex-direction: column; gap: 2px; }
 .ctl small, .row small { color: var(--muted); font-size: 12px; }
-.ctl-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.ctl-label { font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 .ctl-label output { color: var(--text-primary); font-variant-numeric: tabular-nums; margin-left: 4px; }
 /* every control in a row lines up: name at the top, its value on a line of its own, and the
    slider or menu along the bottom edge */
@@ -70,17 +75,17 @@ h3 { font-size: 14px; margin: 14px 0 4px; color: var(--text-secondary); font-wei
 .ctl > .ctl-label { display: flex; flex-direction: column; margin-bottom: auto; white-space: nowrap; }
 .ctl > .ctl-label output { margin-left: 0; font-size: 15px; font-weight: 700; }
 .ctl > input[type=range] { margin: 6px 0 2px; }
-input[type=range] { width: 100%; accent-color: var(--ok); }
-select { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 4px 6px; margin-top: 2px; width: 100%; }
+:where(.viz-root, .share-dialog) input[type=range] { width: 100%; accent-color: var(--ok); }
+:where(.viz-root, .share-dialog) select { font: inherit; font-family: var(--font-ui); font-size: 13px; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 4px 6px; margin-top: 2px; width: 100%; }
 .presets, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-button {
-  font: inherit; font-size: 13px; color: var(--text-primary);
+:where(.viz-root, .share-dialog) button {
+  font: inherit; font-family: var(--font-ui); font-size: 13px; color: var(--text-primary);
   background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px;
   padding: 5px 11px; cursor: pointer;
 }
-button:hover { border-color: var(--text-secondary); }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-button[aria-pressed="true"], button[aria-checked="true"] { background: var(--accent-bg); border-color: var(--ok); }
+:where(.viz-root, .share-dialog) button:hover { border-color: var(--text-secondary); }
+:where(.viz-root, .share-dialog) button:disabled { opacity: 0.45; cursor: not-allowed; }
+:where(.viz-root, .share-dialog) :is(button[aria-pressed="true"], button[aria-checked="true"]) { background: var(--accent-bg); border-color: var(--ok); }
 .seg { display: inline-flex; }
 .seg button { border-radius: 0; margin-left: -1px; }
 .seg button:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
@@ -88,11 +93,11 @@ button[aria-pressed="true"], button[aria-checked="true"] { background: var(--acc
 .seg button[aria-checked="true"] { position: relative; z-index: 1; }
 @media (max-width: 700px) {
   .controls { position: static; }
-  h1 { font-size: 24px; }
+  :where(.viz-root, .share-dialog) h1 { font-size: 24px; }
 }
 
 /* tiles */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 6px; }
+.tiles { font-family: var(--font-ui); display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 6px; }
 .tile { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
 .tile .label { font-size: 12.5px; color: var(--text-secondary); }
 .tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
@@ -101,7 +106,7 @@ button[aria-pressed="true"], button[aria-checked="true"] { background: var(--acc
 #verdict { margin: 12px 0 0; font-size: 15px; max-width: 80ch; }
 
 /* legend; a legend inside a card head sits flush with the title */
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
+.legend { font-family: var(--font-ui); display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
 .card-head > .legend { margin: 0; }
 .legend span, .sw { display: inline-flex; align-items: center; gap: 6px; }
 .legend span span { display: inline; }
@@ -120,7 +125,7 @@ button[aria-pressed="true"], button[aria-checked="true"] { background: var(--acc
 /* charts */
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; overflow: visible; }
-.chart text { font: 11.5px var(--font-body); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart text { font: 11.5px var(--font-ui); fill: var(--muted); font-variant-numeric: tabular-nums; }
 .chart text.ink { fill: var(--text-primary); }
 .chart text.ink2 { fill: var(--text-secondary); }
 .chart text.strong { font-weight: 600; }
@@ -159,7 +164,7 @@ button[aria-pressed="true"], button[aria-checked="true"] { background: var(--acc
   position: fixed; z-index: 50; pointer-events: none;
   background: var(--surface-1, #fcfcfb); color: var(--text-primary, #0b0b0b);
   border: 1px solid var(--border, rgba(0,0,0,.1)); border-radius: 8px;
-  padding: 8px 10px; font-size: 12.5px; line-height: 1.45; max-width: 280px;
+  padding: 8px 10px; font-family: var(--font-ui); font-size: 12.5px; line-height: 1.45; max-width: 280px;
   box-shadow: 0 6px 20px rgba(0,0,0,0.14);
   font-variant-numeric: tabular-nums;
 }
@@ -168,29 +173,29 @@ button[aria-pressed="true"], button[aria-checked="true"] { background: var(--acc
 .tip .t-row span:first-child { color: var(--text-secondary); }
 
 /* table */
-details summary { cursor: pointer; list-style: revert; }
-details summary h2 { display: inline; }
+:where(.viz-root, .share-dialog) details summary { cursor: pointer; list-style: revert; }
+:where(.viz-root, .share-dialog) details summary h2 { display: inline; }
 .table-wrap { max-height: 480px; overflow: auto; margin-top: 10px; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary); font-weight: 600; }
-th:first-child, td:first-child { text-align: left; }
+:where(.viz-root, .share-dialog) table { border-collapse: collapse; width: 100%; font-family: var(--font-ui); font-size: 13px; font-variant-numeric: tabular-nums; }
+:where(.viz-root, .share-dialog) :is(th, td) { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+:where(.viz-root, .share-dialog) th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary); font-weight: 600; }
+:where(.viz-root, .share-dialog) :is(th, td):first-child { text-align: left; }
 tr.sel td { background: var(--accent-bg); }
 
 .method ul { padding-left: 18px; margin: 8px 0; color: var(--text-secondary); }
 .method li { margin: 6px 0; max-width: 85ch; }
 .method li b { color: var(--text-primary); }
-code { font-size: 0.92em; }
+:where(.viz-root, .share-dialog) code { font-size: 0.92em; }
 
 /* header with the theme switch, as on the explainers */
 .intro { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
 .intro > div { min-width: 0; }
 .icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
 #theme { flex: none; display: inline-flex; align-items: center; gap: 6px; }
-@media (prefers-reduced-motion: no-preference) { button { transition: background-color 120ms, border-color 120ms; } }
+@media (prefers-reduced-motion: no-preference) { :where(.viz-root, .share-dialog) button { transition: background-color 120ms, border-color 120ms; } }
 
 /* filters above the paths chart: one row, wraps on narrow screens */
-.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 4px 0 10px; }
+.filters { font-family: var(--font-ui); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 4px 0 10px; }
 .filters .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .filters .key { margin-right: 6px; vertical-align: middle; }
 .filters .n { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
@@ -275,10 +280,10 @@ a.term:hover { color: var(--bluebonnet); text-decoration-style: solid; }
 .watch__item small { font-size: 12.5px; color: var(--text-secondary); }
 
 /* quotes (every page: the book, the mission statement) and the two readings of 8% */
-blockquote { margin: 10px 0 4px; padding: 12px 16px; border-left: 4px solid var(--firewheel); background: var(--surface-sunken); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 15.5px; line-height: 1.55; }
-blockquote p { margin: 0; }
-blockquote b { color: var(--text-primary); }
-blockquote footer { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
+:where(.viz-root, .share-dialog) blockquote { margin: 10px 0 4px; padding: 12px 16px; border-left: 4px solid var(--firewheel); background: var(--surface-sunken); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 15.5px; line-height: 1.55; }
+:where(.viz-root, .share-dialog) blockquote p { margin: 0; }
+:where(.viz-root, .share-dialog) blockquote b { color: var(--text-primary); }
+:where(.viz-root, .share-dialog) blockquote footer { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .book h3 { margin-top: 16px; }
 .readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 6px 0 8px; }
 .reading { display: flex; flex-direction: column; gap: 6px; } /* box: with .def, below */
@@ -288,13 +293,12 @@ blockquote footer { margin-top: 8px; font-size: 13px; line-height: 1.5; color: v
 
 /* ---------- shared by the article pages (half-wrong, inflation, sequence, averages, twelve, year-one, share, social) ---------- */
 
-/* chart series, in Bluebonnet's order: bluebonnet, paintbrush, winecup, then firewheel gold. Light uses the
-   tokens as they are. Dark lightens the flowers for text (4.5:1), which is too light for fills, so the charts take
-   the same hues a step down. Gold is firewheel darkened so it reads as a mark on white. All validated per theme.
-   Inflation bars: above the 4% claim in gold, at or below in blue. */
-:root { --series-1: var(--bluebonnet); --series-2: var(--paintbrush); --series-3: var(--winecup); --series-gold: #bc7f00;
+/* chart series come from the palette's chart tokens, which are checked for contrast and colorblind neighbors in both
+   themes. In Big Sky: chart-1 azure, chart-2 deep gold, chart-3 teal, chart-5 red. The older names map onto them:
+   series-1 blue, series-2 red, series-3 teal, series-gold gold. Inflation bars: above the 4% claim in gold, at or
+   below in blue. */
+:root { --series-1: var(--chart-1); --series-2: var(--chart-5); --series-3: var(--chart-3); --series-gold: var(--chart-2);
   --infl-low: var(--series-1); --infl-high: var(--series-gold); }
-[data-theme="dark"] { --series-1: #7285dd; --series-2: #dd6c4e; --series-3: #a04c84; --series-gold: #b98a00; }
 
 .back { font-size: 13px; }
 .scroll { overflow-x: auto; }
@@ -355,11 +359,11 @@ table.ex tfoot th, table.ex tfoot td { font-weight: 700; color: var(--text-prima
 table.ex tfoot td[colspan] { font-weight: 400; color: var(--muted); text-align: left; font-size: 13px; }
 
 /* Bluebonnet tables: only number columns right-align */
-.bb-table td:not(.bb-num), .bb-table th:not(.bb-num) { text-align: left; }
+:where(.viz-root) .bb-table td:not(.bb-num), :where(.viz-root) .bb-table th:not(.bb-num) { text-align: left; }
 
 /* hand-drawn SVG charts (svg.chart; the simulator's charts are div.chart) */
 svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
-svg.chart text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+svg.chart text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
 svg.chart .grid { stroke: var(--grid); stroke-width: 1; }
 svg.chart .axis { stroke: var(--axis); stroke-width: 1; }
 svg.chart .hit { fill: transparent; }

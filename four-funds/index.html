@@ -1,260 +1,303 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-palette="big-sky">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ramsey’s four funds · What if I am Half-Wrong?</title>
-<link rel="stylesheet" href="../vendor/bluebonnet.css">
-<link rel="stylesheet" href="../style.css?v=24">
-<script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
+<link rel="stylesheet" href="../style.css?v=27">
+<!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
 <style>
-  .def .tick { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
-  .def .tick b { font-family: var(--font-mono, ui-monospace, monospace); color: var(--bluebonnet); font-weight: 600; }
-  .def .alias { margin-top: 6px; font-size: 13px; color: var(--muted); }
-  .def .fit { margin-top: 6px; font-size: 13px; }
+  /* On Bluebonnet 1.2: report layout, .bb-panel definitions, a .bb-controls share-class switch with segmented(),
+     the two year grids as heatStrip() rows with legend() and dataTable(), and table() for the computed tables. */
+  .bb-report blockquote footer { margin-top: var(--space-2); font: var(--text-control); font-weight: 400; color: var(--ink-muted); }
+  .ff-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3) var(--space-4); margin-block: var(--space-4); }
+  .ff-defs--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 40rem) { .ff-defs--four { grid-template-columns: 1fr; } }
+  .ff-defs > .bb-panel { margin: 0; }
+  .ff-defs h3 { margin: 0 0 var(--space-1); font: var(--text-h3); }
+  .ff-defs p { margin: 0; font: var(--text-small); }
+  .ff-defs p + p { margin-top: var(--space-2); }
+  .ff-defs .ff-alias { color: var(--ink-muted); }
+  .ff-defs .ff-tick { font: var(--text-caption); font-family: var(--font-ui); color: var(--ink-muted); }
+  .ff-defs .ff-tick b { margin-right: var(--space-1); color: var(--brand); font-weight: 700; }
+  .ff-defs .ff-fit { font: var(--text-caption); }
 
-  .strip { display: block; min-width: 760px; width: 100%; height: auto; }
-  .strip text { font-size: 14px; fill: var(--text-secondary); font-family: var(--font-body); }
-  .strip .row-label { fill: var(--text-primary); }
-  .strip .row-label.sub { fill: var(--text-secondary); font-size: 12.5px; }
-  .strip .cell { stroke: var(--surface-1); stroke-width: 1; }
-  .strip .cell.stand-in { opacity: 0.45; }
-  .strip .cell.hot { stroke: var(--text-primary); stroke-width: 1.5; }
-  .strip .book { stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 3; }
-  .scale { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 13px; color: var(--text-secondary); }
-  .scale span { display: inline-flex; align-items: center; gap: 6px; }
-  .scale i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
-
-  table.rates th, table.rates td { padding: 5px 12px; }
-  table.rates tbody tr.mix th, table.rates tbody tr.mix td { font-weight: 700; color: var(--text-primary); border-top: 2px solid var(--border); }
-  table.rates td.neg { color: var(--fail, var(--danger)); }
-  table.rates th small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
-  .strip .cell.none { fill: none; stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 2; }
-  .scale i.none { border: 1px dashed var(--text-secondary); }
+  .ff-class-note { margin: 0; font: var(--text-small); color: var(--ink-muted); max-width: var(--measure-text); }
   body[data-cls="r"] .only-a { display: none; }
-  #class-seg { flex-wrap: wrap; }
-  .class-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 6px; }
-  .class-pick .ctl-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
-  table.ex.fees td a { color: inherit; }
-  @media (max-width: 560px) { #class-seg { flex-wrap: nowrap; } #class-seg button { padding-left: 9px; padding-right: 9px; } #class-seg .long { display: none; } }
-  @media (max-width: 560px) { table.rates .nm { display: none; } table.rates th, table.rates td { padding: 5px 8px; } }
-  table.top10 th small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
-  table.top10 td.nil { color: var(--muted); }
-  table.top10 :is(th, td) { padding: 4px 10px; }
-  table.top10 tfoot :is(th, td) { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
-  .card h3#h-top { margin-top: 18px; }
+  @media (max-width: 560px) { #class-seg { flex-wrap: nowrap; } #class-seg button { padding-inline: 9px; } #class-seg .ff-long { display: none; } }
+
+  /* the year grids: heatStrip() rows; the label column holds the fund and its ticker; the dashed line marks the book */
+  .ff-scroll { overflow-x: auto; }
+  .ff-strip { --ff-label: 10.5rem; --bb-heatstrip-label: var(--ff-label); --bb-heatstrip-label-sm: var(--ff-label); --ff-pad: var(--space-4); position: relative; min-width: 40rem; padding: var(--space-5) var(--ff-pad) 0 0; }
+  .ff-strip .bb-heatstrip__label { position: sticky; left: 0; z-index: 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-right: var(--space-2); background: var(--surface); color: var(--ink); line-height: 1.25; }
+  .ff-strip .bb-heatstrip__row:first-child .bb-heatstrip__label { box-shadow: 0 calc(-1 * var(--space-5)) 0 var(--surface); }
+  .ff-strip .bb-heatstrip__axis::before { content: ""; position: sticky; left: 0; z-index: 1; display: block; width: var(--ff-label); height: 100%; margin-left: calc(-1 * var(--ff-label)); background: var(--surface); }
+  @media (max-width: 40rem) { .ff-strip { --ff-label: 7.5rem; } }
+  .ff-strip .bb-heatstrip__cells rect { stroke: var(--surface); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+  .ff-strip .bb-heatstrip__cells rect.is-hot { stroke: var(--ink); stroke-width: 1.5px; }
+  .ff-strip .ff-book-rule { stroke: var(--ink); stroke-width: 1.5px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; shape-rendering: auto; pointer-events: none; }
+  .ff-book { position: absolute; top: 0; height: var(--space-5); left: calc(var(--ff-label) + (100% - var(--ff-label) - var(--ff-pad)) * var(--at)); border-left: 1.5px dashed var(--ink); pointer-events: none; }
+  .ff-book span { position: absolute; top: -2px; left: var(--space-1); white-space: nowrap; font: var(--text-caption); font-family: var(--font-ui); color: var(--ink); }
+  .ff-strip--tsp { min-width: 0; max-width: 46rem; }
+
+  .ff-table td { white-space: nowrap; }
+  .ff-table .ff-mix :is(th, td) { font-weight: 700; border-top: 2px solid var(--line-strong); }
+  @media (max-width: 560px) { .ff-table .ff-nm { display: none; } }
+  .ff-top10 td.ff-nil { color: var(--ink-muted); }
+  .ff-top10 tfoot :is(th, td) { font-weight: 700; }
+  .ff-expense td a { color: inherit; }
 </style>
 </head>
 <body>
-<main class="viz-root">
-  <header class="intro">
-    <div>
-      <p class="kicker"><a class="back" href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
-      <h1>Ramsey’s four funds</h1>
-      <p class="lede">The book splits retirement money evenly across four kinds of stock mutual fund. What each label means, which real funds this project uses for them, and how differently they actually behaved.</p>
-    </div>
-    <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
-    </button>
+<article class="bb-report">
+  <header class="bb-head">
+    <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
+    <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
+    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
+    <h1 class="bb-head__title">Ramsey’s four funds</h1>
+    <p class="bb-head__dek">The book splits retirement money evenly across four kinds of stock mutual fund. What each label means, which real funds this project uses for them, and how differently they actually behaved.</p>
   </header>
-  <script src="../wip.js?v=2"></script>
+  <script src="../wip.js?v=3"></script>
 
-  <section class="card" aria-labelledby="h-book">
-    <h2 id="h-book">A quarter in each</h2>
-    <blockquote>
-      <p>“I spread my retirement, investing evenly across four types of funds. <b>Growth and Income</b> funds get 25 percent of my investment… <b>Growth</b> funds get 25 percent of my investment… <b>International</b> funds get 25 percent of my investment… <b>Aggressive Growth</b> funds get the last 25 percent of my investment.”</p>
-      <footer>Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). The book’s asides giving other names for each kind of fund are cut, marked with ellipses.</footer>
-    </blockquote>
-    <p class="note">The book names kinds of fund, not funds. The labels are old fund-industry “objectives”: a fund’s stated goal, not a strict rule about what it holds. To put numbers on the advice, this project uses four American Funds that carry those labels, the family a Ramsey-endorsed advisor sold the author.</p>
-    <div class="defs">
-      <div class="def">
-        <h3>Growth and income</h3>
-        <p>Big, established companies that pay dividends. The aim is steady growth plus income.</p>
-        <p class="alias">Also called: large-cap, blue chip.</p>
-        <span class="tick"><b data-fund-tick="AIVSX">AIVSX</b> The Investment Company of America, since 1934</span>
-      </div>
-      <div class="def">
-        <h3>Growth</h3>
-        <p>Companies expected to grow profits faster than average. Fewer dividends, bigger swings.</p>
-        <p class="alias">Also called: mid-cap, equity. The book says an S&amp;P 500 index fund also qualifies.</p>
-        <span class="tick"><b data-fund-tick="AGTHX">AGTHX</b> The Growth Fund of America, since 1973</span>
-      </div>
-      <div class="def">
-        <h3>International</h3>
-        <p>Companies based outside the US, so returns also move with exchange rates.</p>
-        <p class="alias">Also called: foreign, overseas.</p>
-        <span class="tick"><b data-fund-tick="CWGIX">CWGIX</b> Capital World Growth and Income Fund, since 1993</span>
-        <p class="fit">A world fund: it holds US companies too. For 1977–1993, before its first full year, New Perspective stands in.</p>
-      </div>
-      <div class="def">
-        <h3>Aggressive growth</h3>
-        <p>Smaller or younger companies, or emerging markets. The most risk for the most hoped-for growth.</p>
-        <p class="alias">Also called: small-cap, emerging markets.</p>
-        <span class="tick"><b data-fund-tick="ANWPX">ANWPX</b> New Perspective Fund, since 1973</span>
-        <p class="fit">A loose fit: a global growth fund that mostly holds large multinational companies.</p>
-      </div>
+  <h2 id="h-book">A quarter in each</h2>
+  <blockquote>
+    <p>“I spread my retirement, investing evenly across four types of funds. <b>Growth and Income</b> funds get 25 percent of my investment… <b>Growth</b> funds get 25 percent of my investment… <b>International</b> funds get 25 percent of my investment… <b>Aggressive Growth</b> funds get the last 25 percent of my investment.”</p>
+    <footer>Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). The book’s asides giving other names for each kind of fund are cut, marked with ellipses.</footer>
+  </blockquote>
+  <p>The book names kinds of fund, not funds. The labels are old fund-industry “objectives”: a fund’s stated goal, not a strict rule about what it holds. To put numbers on the advice, this project uses four American Funds that carry those labels, the family a Ramsey-endorsed advisor sold the author.</p>
+  <div class="ff-defs ff-defs--four bb-wide">
+    <div class="bb-panel bb-panel--compact">
+      <h3>Growth and income</h3>
+      <p>Big, established companies that pay dividends. The aim is steady growth plus income.</p>
+      <p class="ff-alias">Also called: large-cap, blue chip.</p>
+      <p class="ff-tick"><b data-fund-tick="AIVSX">AIVSX</b> The Investment Company of America, since 1934</p>
     </div>
-    <p class="note">All four are stock funds. The mix has no bonds and no cash, so it is 100% stocks, split four ways.</p>
-  </section>
+    <div class="bb-panel bb-panel--compact">
+      <h3>Growth</h3>
+      <p>Companies expected to grow profits faster than average. Fewer dividends, bigger swings.</p>
+      <p class="ff-alias">Also called: mid-cap, equity. The book says an S&amp;P 500 index fund also qualifies.</p>
+      <p class="ff-tick"><b data-fund-tick="AGTHX">AGTHX</b> The Growth Fund of America, since 1973</p>
+    </div>
+    <div class="bb-panel bb-panel--compact">
+      <h3>International</h3>
+      <p>Companies based outside the US, so returns also move with exchange rates.</p>
+      <p class="ff-alias">Also called: foreign, overseas.</p>
+      <p class="ff-tick"><b data-fund-tick="CWGIX">CWGIX</b> Capital World Growth and Income Fund, since 1993</p>
+      <p class="ff-fit">A world fund: it holds US companies too. For 1977–1993, before its first full year, New Perspective stands in.</p>
+    </div>
+    <div class="bb-panel bb-panel--compact">
+      <h3>Aggressive growth</h3>
+      <p>Smaller or younger companies, or emerging markets. The most risk for the most hoped-for growth.</p>
+      <p class="ff-alias">Also called: small-cap, emerging markets.</p>
+      <p class="ff-tick"><b data-fund-tick="ANWPX">ANWPX</b> New Perspective Fund, since 1973</p>
+      <p class="ff-fit">A loose fit: a global growth fund that mostly holds large multinational companies.</p>
+    </div>
+  </div>
+  <p>All four are stock funds. The mix has no bonds and no cash, so it is 100% stocks, split four ways.</p>
 
-  <section class="card" aria-labelledby="h-class">
-    <h2 id="h-class">Class A or R shares</h2>
-    <p class="note">Each fund sells the same portfolio in several share classes. The holdings are identical; only the fees differ. <b>Class A</b> is what an advisor sells to an individual, as in an IRA: a sales charge of up to 5.75% on each purchase, then a yearly expense ratio. <b>R shares</b> are the classes American Funds sells to employer retirement plans such as 401(k)s: no sales charge, but yearly expenses from 0.27% to 1.51% depending on the class. The plan picks the class, not the saver, and the same fund can cost three to five times as much a year in one plan as in another.</p>
-    <aside class="note inherit" id="lampo">
-      <b>Ramsey Solutions’ own 401(k) holds these funds in R-6.</b> The 2025 annual report for The Lampo Group, LLC 401(k) Plan, filed with the Department of Labor on Form 5500, lists all four in R6 shares at the end of 2025: Growth Fund of America $25.7 million, New Perspective $11.6 million, Investment Company of America $10.9 million and Capital World Growth and Income $3.5 million, out of $114.7 million invested for 944 participants. The plan also offers index funds, such as Fidelity 500 Index ($8.1 million). <a href="https://efast2-filings-public.s3.amazonaws.com/prd/2026/10/13/20261013135946NAL0003985697001.pdf#page=35">Schedule of assets, page 13 of the audit report</a> (page 35 of the PDF).
-    </aside>
-    <div class="class-pick">
-      <span class="ctl-label">Show the funds as</span>
-      <div class="seg" id="class-seg" role="radiogroup" aria-label="Share class"></div>
-    </div>
-    <p class="note" id="class-note" aria-live="polite"></p>
-    <details class="more">
-      <summary>Yearly expenses by class</summary>
-      <div class="scroll"><table class="ex fees" id="expense-table"></table></div>
-      <p class="note">Expense ratios from each class’s Capital Group fund page, as of its latest prospectus (Investment Company of America 3/1/2026, Growth Fund 11/1/2026, Capital World 2/1/2026, New Perspective 12/1/2025). They were different in past years. The 12b-1 fee is the part of the expense ratio that pays for selling and servicing the shares. R-1 to R-5 began in 2002, so their first full year is 2003; R-6 began in 2009, first full year 2010.</p>
-      <aside class="note inherit author-note" aria-label="A note from the author">
+  <h2 id="h-class">Class A or R shares</h2>
+  <p>Each fund sells the same portfolio in several share classes. The holdings are identical; only the fees differ. <b>Class A</b> is what an advisor sells to an individual, as in an IRA: a sales charge of up to 5.75% on each purchase, then a yearly expense ratio. <b>R shares</b> are the classes American Funds sells to employer retirement plans such as 401(k)s: no sales charge, but yearly expenses from 0.27% to 1.51% depending on the class. The plan picks the class, not the saver, and the same fund can cost three to five times as much a year in one plan as in another.</p>
+  <aside class="bb-alert bb-alert--plain" id="lampo"><span>
+    <b>Ramsey Solutions’ own 401(k) holds these funds in R-6.</b> The 2025 annual report for The Lampo Group, LLC 401(k) Plan, filed with the Department of Labor on Form 5500, lists all four in R6 shares at the end of 2025: Growth Fund of America $25.7 million, New Perspective $11.6 million, Investment Company of America $10.9 million and Capital World Growth and Income $3.5 million, out of $114.7 million invested for 944 participants. The plan also offers index funds, such as Fidelity 500 Index ($8.1 million). <a href="https://efast2-filings-public.s3.amazonaws.com/prd/2026/10/13/20261013135946NAL0003985697001.pdf#page=35">Schedule of assets, page 13 of the audit report</a> (page 35 of the PDF).
+  </span></aside>
+  <div class="bb-controls">
+    <div class="bb-control"><span class="bb-control__label">Show the funds as</span>
+      <div class="bb-seg" id="class-seg" aria-label="Share class"></div></div>
+    <div class="bb-controls__row"><p class="ff-class-note" id="class-note" aria-live="polite"></p></div>
+  </div>
+  <details class="bb-methods">
+    <summary>Yearly expenses by class</summary>
+    <div class="bb-methods__body">
+      <div class="bb-table-wrap" id="expense-table"></div>
+      <p>Expense ratios from each class’s Capital Group fund page, as of its latest prospectus (Investment Company of America 3/1/2026, Growth Fund 11/1/2026, Capital World 2/1/2026, New Perspective 12/1/2025). They were different in past years. The 12b-1 fee is the part of the expense ratio that pays for selling and servicing the shares. R-1 to R-5 began in 2002, so their first full year is 2003; R-6 began in 2009, first full year 2010.</p>
+      <aside class="bb-alert bb-alert--plain" aria-label="A note from the author"><span>
         <b>A note from the author.</b> As best as I can recall, at least part of the time I was employed by Ramsey Solutions I followed the 4 fund allocation within the 401(k) plan. I did not realize the difference at the time between the fund class shares. I appreciate that the company put us in R-6 shares at some point. Per Capital Group’s own website, the “Plan sponsor pays all expenses separately, including financial professional compensation”. So, Ramsey Solutions appears to be eating the maintenance costs, which decreases the fees paid for those of us in the plan. The R-6 shares perform a few tenths of a percent ahead of class A shares, and more than a full point ahead of R-1, which adds up over time.
-      </aside>
-    </details>
-  </section>
-
-  <section class="card" aria-labelledby="h-sp">
-    <h2 id="h-sp">The S&amp;P 500, and the fund that copies it</h2>
-    <p class="note">The S&amp;P 500 is a list of about 500 of the largest US companies, picked by a committee at S&amp;P Dow Jones Indices. Bigger companies count for more: a company worth twice as much moves the index twice as much. The 500-company version started in 1957. The longer history on this site uses S&amp;P's earlier, smaller index back to 1928, and Robert Shiller's rebuilt numbers before that. The returns here add the dividends back in, as if they were reinvested. The index level you see on the news leaves them out.</p>
-    <p class="note">You can't buy the index itself. It's just a number someone calculates. What you can buy is an index fund that holds the same companies in the same amounts. The one used on this site is <b>Vanguard 500 Index (VFINX)</b>, which started in August 1976. It was the first index fund most regular investors could buy, and it gives this project a real fund's record to put next to the American Funds from 1977 on.</p>
-    <p class="note">VFINX lands very close to the index, but a little behind, for a few reasons:</p>
-    <ul class="src">
-      <li><b>It costs something to run.</b> The fund pays its expenses out of its own assets. From 1998 to 2025 that was 0.14% to 0.18% a year. The index has no costs at all.</li>
-      <li><b>It can't copy the index perfectly.</b> A fund holds a little cash to pay people who sell, pays trading costs when companies join or leave the index, and gets its dividends on its own schedule.</li>
-      <li><b>The numbers come from different places.</b> The index returns are from Aswath Damodaran (NYU Stern), and the fund's are from Vanguard's filings and Yahoo Finance. A few hundredths of a point either way can just be how each source counts.</li>
-    </ul>
-    <div class="scroll"><table class="ex" id="sp-gap">
-      <thead><tr><th scope="col">Years</th><th scope="col">S&amp;P 500 index</th><th scope="col">VFINX</th><th scope="col">Gap</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">1977–1989</th><td>14.50%</td><td>14.11%</td><td>0.39</td></tr>
-        <tr><th scope="row">1990–2002</th><td>9.59%</td><td>9.57%</td><td>0.02</td></tr>
-        <tr><th scope="row">2003–2025</th><td>11.33%</td><td>11.30%</td><td>0.03</td></tr>
-        <tr><th scope="row">1977–2025</th><td>11.69%</td><td>11.57%</td><td>0.12</td></tr>
-      </tbody>
-    </table></div>
-    <p class="note">Compounded yearly rates, with the gap in percentage points. Over the whole 49 years, $10,000 in the index grew to about $2.26 million, and in VFINX to about $2.14 million. Most of that difference came in the fund's first 13 years. Since 1990 it has trailed by only a few hundredths of a point a year.</p>
-    <h3 id="h-top">The top 10, side by side</h3>
-    <p class="note">Here are the 10 biggest holdings in the index and in each of the four funds. A dot means it's not in that fund's top 10 (it may still own some). Big US tech companies sit at the top of all five. The Investment Company of America, the "growth and income" pick, is actually more concentrated than the index: its top 10 make up 43.4% of the fund, against 35.7% for the S&amp;P 500. The two world funds lead with TSMC, a Taiwanese company the S&amp;P 500 can't hold.</p>
-    <div class="scroll"><table class="ex top10">
-      <thead><tr><th scope="col">Company</th><th scope="col">S&amp;P 500</th><th scope="col">AIVSX<small>growth and income</small></th><th scope="col">AGTHX<small>growth</small></th><th scope="col">CWGIX<small>international</small></th><th scope="col">ANWPX<small>aggressive growth</small></th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Apple</th><td>8.02%</td><td class="nil">·</td><td>2.1%</td><td>2.2%</td><td class="nil">·</td></tr>
-        <tr><th scope="row">NVIDIA</th><td>5.34%</td><td>7.1%</td><td>5.2%</td><td>2.3%</td><td>3.0%</td></tr>
-        <tr><th scope="row">Microsoft</th><td>5.31%</td><td>7.3%</td><td>5.3%</td><td>2.8%</td><td>3.0%</td></tr>
-        <tr><th scope="row">Alphabet</th><td>4.79%*</td><td>4.1%</td><td>4.4%</td><td>3.1%</td><td>2.5%</td></tr>
-        <tr><th scope="row">Amazon</th><td>3.97%</td><td>5.1%</td><td>3.3%</td><td>2.1%</td><td>1.7%</td></tr>
-        <tr><th scope="row">Broadcom</th><td>2.40%</td><td>5.1%</td><td>3.9%</td><td>3.1%</td><td>2.8%</td></tr>
-        <tr><th scope="row">Meta Platforms</th><td>2.19%</td><td>4.0%</td><td>4.8%</td><td class="nil">·</td><td>3.9%</td></tr>
-        <tr><th scope="row">Tesla</th><td>1.84%</td><td class="nil">·</td><td>2.3%</td><td class="nil">·</td><td>2.8%</td></tr>
-        <tr><th scope="row">Eli Lilly</th><td>1.81%</td><td>3.0%</td><td>3.2%</td><td>2.0%</td><td>2.1%</td></tr>
-        <tr><th scope="row">Philip Morris International</th><td class="nil">·</td><td>2.9%</td><td class="nil">·</td><td>2.7%</td><td class="nil">·</td></tr>
-        <tr><th scope="row">Taiwan Semiconductor (TSMC)</th><td class="nil">not in it</td><td>2.6%</td><td>2.5%</td><td>5.4%</td><td>4.8%</td></tr>
-        <tr><th scope="row">ASML</th><td class="nil">not in it</td><td class="nil">·</td><td class="nil">·</td><td>1.4%</td><td>2.4%</td></tr>
-        <tr><th scope="row">British American Tobacco</th><td class="nil">not in it</td><td>2.2%</td><td class="nil">·</td><td class="nil">·</td><td class="nil">·</td></tr>
-      </tbody>
-      <tfoot><tr><th scope="row">Top 10 together</th><td>35.7%</td><td>43.4%</td><td>37.0%</td><td>27.1%</td><td>29.0%</td></tr></tfoot>
-    </table></div>
-    <p class="note">S&amp;P 500 weights as of December 4, 2026, from State Street's <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">SPY page</a>. Fund holdings as of October 31, 2026, from each fund's Capital Group page (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/wgi-a">Capital World</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>), which update monthly. *The index lists Alphabet's two share classes separately (2.66% and 2.13%); they're added together here, so the S&amp;P 500 column has nine companies in its top 10.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-together">
-    <h2 id="h-together">Four labels, one market</h2>
-    <p class="note">Every calendar year since 1977, one square per fund. Blue years gained, red years lost. They mostly change color together.</p>
-    <div class="scroll"><svg class="strip" id="strip" role="img" aria-label="Yearly returns of the four funds, the four-fund mix and an S&amp;P 500 index fund, 1977 to 2025"></svg></div>
-    <div class="scale" id="scale"></div>
-    <p class="note">From 1994, when all four funds have their own records, their yearly returns move together closely: correlations of 0.87 to 0.96 between any two, where 1.0 is lockstep. The Investment Company of America and an S&amp;P 500 index fund come in at 0.98. All four lost money in the same six years: 2001, 2002, 2008, 2011, 2018 and 2022. When one fund lost, the others gained little: since 1994 the widest split was 2000, with New Perspective down 7% and Growth Fund up 7.5%. In 2008 they fell 35% to 39%, next to 37% for the index fund.</p>
-    <details class="more">
-      <summary>What “correlation” means here</summary>
-      <p class="note">It measures how two funds’ yearly returns rise and fall together, from −1 (always opposite) through 0 (unrelated) to 1 (always together). Spreading money out lowers risk only to the extent the pieces don’t move together. Four funds at 0.9 work much like one fund. A mix that included bonds, which often hold steady or gain when stocks drop, would sit much lower. Correlations here are for 1994–2025, from the yearly returns in the chart.</p>
-    </details>
-  </section>
-
-  <section class="card" aria-labelledby="h-rates">
-    <h2 id="h-rates">What each one earned</h2>
-    <p class="note">Compounded yearly rates: the steady rate that matches where the money ended up (see <a href="../averages/">simple average vs compound growth</a>). The mix puts 25% in each fund and rebalances every January.</p>
-    <div class="scroll"><table class="rates" id="rates"></table></div>
-    <div id="rates-r"></div>
-    <p class="note only-a">Before the book, every one of the four compounded above 12%, and the mix beat an S&amp;P 500 index fund by about 2½ points a year. Since the book came out, only Growth Fund has, and the mix and the index fund are about even, near 11%.</p>
-    <p class="note only-a">All returns are at NAV: fund expenses are taken out, sales charges are not. International’s years before 1994 use New Perspective’s returns.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-cost">
-    <h2 id="h-cost">What buying them costs</h2>
-    <p class="note">American Funds Class A shares charge up to 5.75% of each purchase up front, less on larger purchases and nothing from $1 million. At 5.75%, $10,000 puts $9,425 to work. Ramsey Solutions argues that an up-front charge pays for an advisor’s help, and the SmartVestor Pros it recommends pay Ramsey Solutions fees. An S&amp;P 500 index fund bought directly charges nothing up front.</p>
-    <p class="note">R shares skip the sales charge and take their cost out every year instead. Over two decades, a yearly cost adds up to more than a one-time one: from 2003 through 2025, $10,000 in the mix did worse in R-1, R-2 and R-3 shares than in Class A even after Class A’s full 5.75% charge. R-4 came out about even with Class A before the charge. R-5 did better, and so has R-6 since its first full year, 2010. R-6, the cheapest class and the one Ramsey Solutions’ own 401(k) plan uses, has no sales charge and no 12b-1 fee. Use the switch above to see each one.</p>
-  </section>
-
-  <section class="card" aria-labelledby="h-tsp">
-    <h2 id="h-tsp">In the TSP: 80% C, 10% S, 10% I</h2>
-    <p class="note">Federal employees and service members save in the Thrift Savings Plan. It has no American Funds and no fund labeled growth and income or aggressive growth: its stock choices are three index funds. <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">Ramsey Solutions’ guide to the TSP</a> (updated September 30, 2024) doesn’t use the four types there. It recommends:</p>
-    <blockquote>
-      <p>“80% in the C Fund, which is tied to the performance of the S&amp;P 500” … “10% in the S Fund” … “10% in the I Fund.”</p>
-      <footer>As “the ratio we recommend,” with 60% C, 20% S and 20% I as an alternative. The same guide says to “stay away from the G and F Funds,” the TSP’s bond funds, and recommends against its Lifecycle (L) funds.</footer>
-    </blockquote>
-    <div class="defs">
-      <div class="def">
-        <h3>C Fund <small>since 1988 · 0.035% a year</small></h3>
-        <p>Tracks the S&amp;P 500: 500 large US companies.</p>
-      </div>
-      <div class="def">
-        <h3>S Fund <small>since 2001 · 0.051% a year</small></h3>
-        <p>Tracks the Dow Jones U.S. Completion Total Stock Market Index: the small and medium US companies the S&amp;P 500 leaves out.</p>
-      </div>
-      <div class="def">
-        <h3>I Fund <small>since 2001 · 0.048% a year</small></h3>
-        <p>Tracks the MSCI ACWI IMI ex USA ex China ex Hong Kong Index: companies in developed and emerging markets outside the US. Earlier years tracked MSCI EAFE, developed markets only.</p>
-      </div>
+      </span></aside>
     </div>
-    <p class="note">Every year from 2002, the S and I Funds’ first full year. The last row is the four American Funds in the class chosen above.</p>
-    <div class="scroll"><svg class="strip" id="tsp-strip" role="img" aria-label="Yearly returns of the TSP C, S and I Funds, Ramsey Solutions' two TSP mixes and the four American Funds, 2002 to 2025"></svg></div>
-    <div class="scale" id="tsp-scale"></div>
-    <div class="scroll"><table class="rates" id="tsp-rates"></table></div>
-    <p class="note">Since the book, the recommended 80/10/10 compounded 11.1% a year: about the same as the four funds in Class A before the sales charge (11.2%), and ahead of them in R-2 shares (10.3%). The 60/20/20 alternative earned 10.8%, held back by the I Fund’s 8.0%. The C Fund alone earned 11.4%. From 2010 on, 80/10/10 earned 13.3% against 12.4% for the four funds in R-6, the class Ramsey Solutions’ own 401(k) uses.</p>
-    <p class="note">The mixes and the four funds rode the same market: their yearly returns from 2002 to 2025 correlate at 0.98, and in 2008 all three fell 37% to 38%. The difference is cost. The TSP’s stock funds charge 0.035% to 0.051% a year, about $4 on $10,000 for either mix, against $64 for the four funds in Class A and $34 in R-6, with no sales charge.</p>
-    <p class="note">TSP returns are as the TSP publishes them, after the funds’ expenses. The mixes here are reset to their percentages every January.</p>
-  </section>
+  </details>
 
-  <section class="card" aria-labelledby="h-where">
-    <h2 id="h-where">Where it comes up</h2>
-    <ul class="src">
-      <li><a href="../saver-rate/">Funds’ rate vs saver’s rate</a>: what $625 a month in the four funds actually earned.</li>
-      <li><a href="../sequence/">Sequence of returns</a>: why the order of those red and blue years matters once a retiree starts taking money out.</li>
-    </ul>
-  </section>
+  <h2 id="h-sp">The S&amp;P 500, and the fund that copies it</h2>
+  <p>The S&amp;P 500 is a list of about 500 of the largest US companies, picked by a committee at S&amp;P Dow Jones Indices. Bigger companies count for more: a company worth twice as much moves the index twice as much. The 500-company version started in 1957. The longer history on this site uses S&amp;P's earlier, smaller index back to 1928, and Robert Shiller's rebuilt numbers before that. The returns here add the dividends back in, as if they were reinvested. The index level you see on the news leaves them out.</p>
+  <p>You can't buy the index itself. It's just a number someone calculates. What you can buy is an index fund that holds the same companies in the same amounts. The one used on this site is <b>Vanguard 500 Index (VFINX)</b>, which started in August 1976. It was the first index fund most regular investors could buy, and it gives this project a real fund's record to put next to the American Funds from 1977 on.</p>
+  <p>VFINX lands very close to the index, but a little behind, for a few reasons:</p>
+  <ul>
+    <li><b>It costs something to run.</b> The fund pays its expenses out of its own assets. From 1998 to 2025 that was 0.14% to 0.18% a year. The index has no costs at all.</li>
+    <li><b>It can't copy the index perfectly.</b> A fund holds a little cash to pay people who sell, pays trading costs when companies join or leave the index, and gets its dividends on its own schedule.</li>
+    <li><b>The numbers come from different places.</b> The index returns are from Aswath Damodaran (NYU Stern), and the fund's are from Vanguard's filings and Yahoo Finance. A few hundredths of a point either way can just be how each source counts.</li>
+  </ul>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact" id="sp-gap">
+    <thead><tr><th scope="col">Years</th><th scope="col">S&amp;P 500 index</th><th scope="col">VFINX</th><th scope="col">Gap</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1977–1989</th><td>14.50%</td><td>14.11%</td><td>0.39</td></tr>
+      <tr><th scope="row">1990–2002</th><td>9.59%</td><td>9.57%</td><td>0.02</td></tr>
+      <tr><th scope="row">2003–2025</th><td>11.33%</td><td>11.30%</td><td>0.03</td></tr>
+      <tr><th scope="row">1977–2025</th><td>11.69%</td><td>11.57%</td><td>0.12</td></tr>
+    </tbody>
+  </table></div>
+  <p>Compounded yearly rates, with the gap in percentage points. Over the whole 49 years, $10,000 in the index grew to about $2.26 million, and in VFINX to about $2.14 million. Most of that difference came in the fund's first 13 years. Since 1990 it has trailed by only a few hundredths of a point a year.</p>
+  <h3 id="h-top">The top 10, side by side</h3>
+  <p>Here are the 10 biggest holdings in the index and in each of the four funds. A dot means it's not in that fund's top 10 (it may still own some). Big US tech companies sit at the top of all five. The Investment Company of America, the "growth and income" pick, is actually more concentrated than the index: its top 10 make up 43.4% of the fund, against 35.7% for the S&amp;P 500. The two world funds lead with TSMC, a Taiwanese company the S&amp;P 500 can't hold.</p>
+  <div class="bb-table-wrap bb-wide"><table class="bb-table bb-table--nums bb-table--compact ff-top10">
+    <thead><tr><th scope="col">Company</th><th scope="col">S&amp;P 500</th><th scope="col">AIVSX<span class="bb-subline">growth and income</span></th><th scope="col">AGTHX<span class="bb-subline">growth</span></th><th scope="col">CWGIX<span class="bb-subline">international</span></th><th scope="col">ANWPX<span class="bb-subline">aggressive growth</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Apple</th><td>8.02%</td><td class="ff-nil">·</td><td>2.1%</td><td>2.2%</td><td class="ff-nil">·</td></tr>
+      <tr><th scope="row">NVIDIA</th><td>5.34%</td><td>7.1%</td><td>5.2%</td><td>2.3%</td><td>3.0%</td></tr>
+      <tr><th scope="row">Microsoft</th><td>5.31%</td><td>7.3%</td><td>5.3%</td><td>2.8%</td><td>3.0%</td></tr>
+      <tr><th scope="row">Alphabet</th><td>4.79%*</td><td>4.1%</td><td>4.4%</td><td>3.1%</td><td>2.5%</td></tr>
+      <tr><th scope="row">Amazon</th><td>3.97%</td><td>5.1%</td><td>3.3%</td><td>2.1%</td><td>1.7%</td></tr>
+      <tr><th scope="row">Broadcom</th><td>2.40%</td><td>5.1%</td><td>3.9%</td><td>3.1%</td><td>2.8%</td></tr>
+      <tr><th scope="row">Meta Platforms</th><td>2.19%</td><td>4.0%</td><td>4.8%</td><td class="ff-nil">·</td><td>3.9%</td></tr>
+      <tr><th scope="row">Tesla</th><td>1.84%</td><td class="ff-nil">·</td><td>2.3%</td><td class="ff-nil">·</td><td>2.8%</td></tr>
+      <tr><th scope="row">Eli Lilly</th><td>1.81%</td><td>3.0%</td><td>3.2%</td><td>2.0%</td><td>2.1%</td></tr>
+      <tr><th scope="row">Philip Morris International</th><td class="ff-nil">·</td><td>2.9%</td><td class="ff-nil">·</td><td>2.7%</td><td class="ff-nil">·</td></tr>
+      <tr><th scope="row">Taiwan Semiconductor (TSMC)</th><td class="ff-nil">not in it</td><td>2.6%</td><td>2.5%</td><td>5.4%</td><td>4.8%</td></tr>
+      <tr><th scope="row">ASML</th><td class="ff-nil">not in it</td><td class="ff-nil">·</td><td class="ff-nil">·</td><td>1.4%</td><td>2.4%</td></tr>
+      <tr><th scope="row">British American Tobacco</th><td class="ff-nil">not in it</td><td>2.2%</td><td class="ff-nil">·</td><td class="ff-nil">·</td><td class="ff-nil">·</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row">Top 10 together</th><td>35.7%</td><td>43.4%</td><td>37.0%</td><td>27.1%</td><td>29.0%</td></tr></tfoot>
+  </table></div>
+  <p class="bb-muted">S&amp;P 500 weights as of December 4, 2026, from State Street's <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">SPY page</a>. Fund holdings as of October 31, 2026, from each fund's Capital Group page (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/wgi-a">Capital World</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>), which update monthly. *The index lists Alphabet's two share classes separately (2.66% and 2.13%); they're added together here, so the S&amp;P 500 column has nine companies in its top 10.</p>
 
-  <section class="card" aria-labelledby="h-src">
-    <h2 id="h-src">Where the numbers come from</h2>
-    <ul class="src">
-      <li>The quote: <cite>The Total Money Makeover</cite>, chapter 9.</li>
-      <li>Fund returns, 1977–2025: calendar-year total returns at NAV with every distribution reinvested, built by <a href="../explainer-4/build-funds.py">build-funds.py</a>. Through the mid-1990s they are the funds’ own published returns from their SEC filings and Capital Group’s fund pages (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>); after that, Yahoo Finance daily NAVs and distributions. Hover a square for its source.</li>
-      <li>The S&amp;P 500 index fund is Vanguard 500 Index (VFINX), from the same script.</li>
-      <li>Top 10 holdings: S&amp;P 500 index weights from <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">State Street’s SPY page</a> (December 4, 2026); each fund’s top equity holdings from its Capital Group page (October 31, 2026).</li>
-      <li>The S&amp;P 500 index, with dividends reinvested: Robert Shiller’s data to 1927 and Aswath Damodaran’s (NYU Stern) from 1928, the same series used throughout this site.</li>
-      <li>R share returns, from each class’s first full year to 2025: Yahoo Finance daily NAVs and distributions, reinvested, built by <a href="build-r-shares.py">build-r-shares.py</a>. Five one-off distributions that only one class showed (Growth Fund R-6 in January–April 2019, New Perspective R-6 in March 2019) are left out as data errors; the script lists them.</li>
-      <li>Ramsey Solutions’ 401(k): <a href="https://efast2-filings-public.s3.amazonaws.com/prd/2026/10/13/20261013135946NAL0003985697001.pdf#page=35">Form 5500 for The Lampo Group, LLC 401(k) Plan</a> (EIN 62-1593846, plan 001), plan year 2025, filed October 13, 2026 through the Department of Labor’s EFAST2 system. Fund holdings from the attached Schedule H, line 4i schedule of assets held at the end of the year (page 13 of the audit report); participant count from line 6g(2).</li>
-      <li>TSP returns, 1988–2025: the TSP’s own monthly and yearly returns, the <a href="https://www.tsp.gov/data/getMonthlyReturnsSummary.csv?Lfunds=1&amp;InvFunds=1&amp;IndexFunds=1&amp;Lifetime=1&amp;Inception=1&amp;Trailing=1">file behind tsp.gov’s rates-of-return page</a>, built by <a href="build-tsp.py">build-tsp.py</a>, which checks each year against its months. Expense ratios and indexes from the <a href="https://www.tsp.gov/c-fund/">C</a>, <a href="https://www.tsp.gov/s-fund/">S</a> and <a href="https://www.tsp.gov/i-fund/">I Fund</a> pages, as of December 31, 2025. Ramsey Solutions’ TSP mixes: <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">its guide to the Thrift Savings Plan</a>.</li>
-      <li>Sales charges: <a href="https://www.capitalgroup.com/advisor/investments/share-class-information/share-class-pricing.html">Capital Group share-class pricing</a>. Ramsey Solutions on fees: <a href="https://www.daveramsey.com/blog/why-dave-prefers-up-front-fees">why Dave prefers up-front fees</a>, <a href="https://www.ramseysolutions.com/retirement/do-not-be-confused-by-mutual-fund-fees">mutual fund fees</a>, <a href="https://www.ramseysolutions.com/retirement/us/ga">SmartVestor</a>.</li>
-    </ul>
-  </section>
-</main>
-<div class="tip" id="tip" hidden></div>
+  <h2 id="h-together">Four labels, one market</h2>
+  <p>Every calendar year since 1977, one square per fund. Blue years gained, red years lost. They mostly change color together.</p>
+  <figure class="bb-chart bb-wide" id="strip-fig">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">Yearly return of each fund, 1977–2025</h3>
+        <p class="bb-chart__note" id="strip-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot ff-scroll"><div class="ff-strip" id="strip"></div></div>
+    <div class="bb-legend" id="scale"></div>
+    <p class="bb-chart__source">Calendar-year total returns at NAV, distributions reinvested; see <a href="#h-src">where the numbers come from</a>. Hover a square for every fund’s return that year.</p>
+  </figure>
+  <p>From 1994, when all four funds have their own records, their yearly returns move together closely: correlations of 0.87 to 0.96 between any two, where 1.0 is lockstep. The Investment Company of America and an S&amp;P 500 index fund come in at 0.98. All four lost money in the same six years: 2001, 2002, 2008, 2011, 2018 and 2022. When one fund lost, the others gained little: since 1994 the widest split was 2000, with New Perspective down 7% and Growth Fund up 7.5%. In 2008 they fell 35% to 39%, next to 37% for the index fund.</p>
+  <details class="bb-methods">
+    <summary>What “correlation” means here</summary>
+    <div class="bb-methods__body">
+      <p>It measures how two funds’ yearly returns rise and fall together, from −1 (always opposite) through 0 (unrelated) to 1 (always together). Spreading money out lowers risk only to the extent the pieces don’t move together. Four funds at 0.9 work much like one fund. A mix that included bonds, which often hold steady or gain when stocks drop, would sit much lower. Correlations here are for 1994–2025, from the yearly returns in the chart.</p>
+    </div>
+  </details>
+
+  <h2 id="h-corr">Did they always move with the S&amp;P 500?</h2>
+  <p>A single number for 1994 to 2025 hides whether the funds have drifted closer to the S&amp;P 500 over time. Yearly returns give too few points to check a few years at a time, so here I use monthly returns instead, from 1996 on (1998 for International). Each point is the correlation with VFINX over one 3 or 5-year stretch of months.</p>
+  <div class="bb-controls">
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-corr-len">Each stretch</span>
+      <div class="bb-seg" id="corr-len" aria-labelledby="l-corr-len"><button type="button" data-value="36">3 years</button><button type="button" data-value="60">5 years</button></div>
+    </div>
+  </div>
+  <figure class="bb-chart bb-wide" id="corr-fig">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="corr-title"></h3>
+        <p class="bb-chart__note" id="corr-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-legend" id="corr-legend" aria-hidden="true"></div>
+    <div class="bb-chart__plot" id="corr-plot"></div>
+    <p class="bb-chart__source">Monthly total returns at NAV, Class A, distributions reinvested, from Yahoo Finance daily prices; the S&amp;P 500 is VFINX. Through the last complete month.</p>
+  </figure>
+  <div class="bb-table-wrap bb-wide" id="corr-table"></div>
+  <p>Yes, a little closer, and mostly for International. Twenty years ago, over 2003 to 2005, International’s monthly returns had a correlation of 0.87 with the S&amp;P 500 index fund; over 2023 to 2025 it was 0.94. Put another way, about three quarters of its month-to-month swings lined up with the S&amp;P 500’s then, and close to nine in ten now. Aggressive growth went from 0.92 to 0.95 and the mix from 0.95 to 0.97. Growth and income was already at 0.97 and Growth at 0.95, so they had little room to move.</p>
+  <p>The loosest stretches came before that. Growth fell to 0.76 in the three years to March 2000, while tech stocks were soaring, and International got down to 0.82 in the three years to May 2002. Aggressive growth was at 0.83 in the three years to October 2007, when foreign stocks were beating US ones. Since the 2008 crash it hasn’t been a straight line either: in the three years to May 2015, International was back down to 0.84 and the mix to 0.93. Today the mix sits at 0.97, close to its highest, and its lowest five-year stretch since 2008 is 0.94.</p>
+  <p>Correlation only says whether they rise and fall together, not by how much. A fund can track the S&amp;P 500’s ups and downs closely and still end up ahead of it or behind it; that’s the next section.</p>
+
+  <h2 id="h-rates">What each one earned</h2>
+  <p>Compounded yearly rates: the steady rate that matches where the money ended up (see <a href="../averages/">simple average vs compound growth</a>). The mix puts 25% in each fund and rebalances every January.</p>
+  <div class="bb-table-wrap bb-wide" id="rates"></div>
+  <div id="rates-r"></div>
+  <p class="only-a">Before the book, every one of the four compounded above 12%, and the mix beat an S&amp;P 500 index fund by about 2½ points a year. Since the book came out, only Growth Fund has, and the mix and the index fund are about even, near 11%.</p>
+  <p class="only-a">All returns are at NAV: fund expenses are taken out, sales charges are not. International’s years before 1994 use New Perspective’s returns.</p>
+
+  <h2 id="h-cost">What buying them costs</h2>
+  <p>American Funds Class A shares charge up to 5.75% of each purchase up front, less on larger purchases and nothing from $1 million. At 5.75%, $10,000 puts $9,425 to work. Ramsey Solutions argues that an up-front charge pays for an advisor’s help, and the SmartVestor Pros it recommends pay Ramsey Solutions fees. An S&amp;P 500 index fund bought directly charges nothing up front.</p>
+  <p>R shares skip the sales charge and take their cost out every year instead. Over two decades, a yearly cost adds up to more than a one-time one: from 2003 through 2025, $10,000 in the mix did worse in R-1, R-2 and R-3 shares than in Class A even after Class A’s full 5.75% charge. R-4 came out about even with Class A before the charge. R-5 did better, and so has R-6 since its first full year, 2010. R-6, the cheapest class and the one Ramsey Solutions’ own 401(k) plan uses, has no sales charge and no 12b-1 fee. Use the switch above to see each one.</p>
+
+  <h2 id="h-tsp">In the TSP: 80% C, 10% S, 10% I</h2>
+  <p>Federal employees and service members save in the Thrift Savings Plan. It has no American Funds and no fund labeled growth and income or aggressive growth: its stock choices are three index funds. <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">Ramsey Solutions’ guide to the TSP</a> (updated September 30, 2024) doesn’t use the four types there. It recommends:</p>
+  <blockquote>
+    <p>“80% in the C Fund, which is tied to the performance of the S&amp;P 500” … “10% in the S Fund” … “10% in the I Fund.”</p>
+    <footer>As “the ratio we recommend,” with 60% C, 20% S and 20% I as an alternative. The same guide says to “stay away from the G and F Funds,” the TSP’s bond funds, and recommends against its Lifecycle (L) funds.</footer>
+  </blockquote>
+  <div class="ff-defs bb-wide">
+    <div class="bb-panel bb-panel--compact">
+      <h3>C Fund <span class="bb-subline">since 1988 · 0.035% a year</span></h3>
+      <p>Tracks the S&amp;P 500: 500 large US companies.</p>
+    </div>
+    <div class="bb-panel bb-panel--compact">
+      <h3>S Fund <span class="bb-subline">since 2001 · 0.051% a year</span></h3>
+      <p>Tracks the Dow Jones U.S. Completion Total Stock Market Index: the small and medium US companies the S&amp;P 500 leaves out.</p>
+    </div>
+    <div class="bb-panel bb-panel--compact">
+      <h3>I Fund <span class="bb-subline">since 2001 · 0.048% a year</span></h3>
+      <p>Tracks the MSCI ACWI IMI ex USA ex China ex Hong Kong Index: companies in developed and emerging markets outside the US. Earlier years tracked MSCI EAFE, developed markets only.</p>
+    </div>
+  </div>
+  <p>Every year from 2002, the S and I Funds’ first full year. The last row is the four American Funds in the class chosen above.</p>
+  <figure class="bb-chart bb-wide" id="tsp-fig">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">Yearly return of each TSP fund and mix, 2002–2025</h3>
+        <p class="bb-chart__note" id="tsp-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot ff-scroll"><div class="ff-strip ff-strip--tsp" id="tsp-strip"></div></div>
+    <div class="bb-legend" id="tsp-scale"></div>
+    <p class="bb-chart__source">TSP returns from tsp.gov; the four funds as in the chart above.</p>
+  </figure>
+  <div class="bb-table-wrap bb-wide" id="tsp-rates"></div>
+  <p>Since the book, the recommended 80/10/10 compounded 11.1% a year: about the same as the four funds in Class A before the sales charge (11.2%), and ahead of them in R-2 shares (10.3%). The 60/20/20 alternative earned 10.8%, held back by the I Fund’s 8.0%. The C Fund alone earned 11.4%. From 2010 on, 80/10/10 earned 13.3% against 12.4% for the four funds in R-6, the class Ramsey Solutions’ own 401(k) uses.</p>
+  <p>The mixes and the four funds rode the same market: their yearly returns from 2002 to 2025 correlate at 0.98, and in 2008 all three fell 37% to 38%. The difference is cost. The TSP’s stock funds charge 0.035% to 0.051% a year, about $4 on $10,000 for either mix, against $64 for the four funds in Class A and $34 in R-6, with no sales charge.</p>
+  <p>TSP returns are as the TSP publishes them, after the funds’ expenses. The mixes here are reset to their percentages every January.</p>
+
+  <h2 id="h-where">Where it comes up</h2>
+  <ul>
+    <li><a href="../saver-rate/">Funds’ rate vs saver’s rate</a>: what $625 a month in the four funds actually earned.</li>
+    <li><a href="../sequence/">Sequence of returns</a>: why the order of those red and blue years matters once a retiree starts taking money out.</li>
+  </ul>
+
+  <h2 id="h-src">Where the numbers come from</h2>
+  <ol class="bb-sources">
+    <li>The quote: <cite>The Total Money Makeover</cite>, chapter 9.</li>
+    <li>Fund returns, 1977–2025: calendar-year total returns at NAV with every distribution reinvested, built by <a href="../explainer-4/build-funds.py">build-funds.py</a>. Through the mid-1990s they are the funds’ own published returns from their SEC filings and Capital Group’s fund pages (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>); after that, Yahoo Finance daily NAVs and distributions. Hover a square for its source.</li>
+    <li>The S&amp;P 500 index fund is Vanguard 500 Index (VFINX), from the same script.</li>
+    <li>Top 10 holdings: S&amp;P 500 index weights from <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">State Street’s SPY page</a> (December 4, 2026); each fund’s top equity holdings from its Capital Group page (October 31, 2026).</li>
+    <li>The S&amp;P 500 index, with dividends reinvested: Robert Shiller’s data to 1927 and Aswath Damodaran’s (NYU Stern) from 1928, the same series used throughout this site.</li>
+    <li>R share returns, from each class’s first full year to 2025: Yahoo Finance daily NAVs and distributions, reinvested, built by <a href="build-r-shares.py">build-r-shares.py</a>. Five one-off distributions that only one class showed (Growth Fund R-6 in January–April 2019, New Perspective R-6 in March 2019) are left out as data errors; the script lists them.</li>
+    <li>Ramsey Solutions’ 401(k): <a href="https://efast2-filings-public.s3.amazonaws.com/prd/2026/10/13/20261013135946NAL0003985697001.pdf#page=35">Form 5500 for The Lampo Group, LLC 401(k) Plan</a> (EIN 62-1593846, plan 001), plan year 2025, filed October 13, 2026 through the Department of Labor’s EFAST2 system. Fund holdings from the attached Schedule H, line 4i schedule of assets held at the end of the year (page 13 of the audit report); participant count from line 6g(2).</li>
+    <li>TSP returns, 1988–2025: the TSP’s own monthly and yearly returns, the <a href="https://www.tsp.gov/data/getMonthlyReturnsSummary.csv?Lfunds=1&amp;InvFunds=1&amp;IndexFunds=1&amp;Lifetime=1&amp;Inception=1&amp;Trailing=1">file behind tsp.gov’s rates-of-return page</a>, built by <a href="build-tsp.py">build-tsp.py</a>, which checks each year against its months. Expense ratios and indexes from the <a href="https://www.tsp.gov/c-fund/">C</a>, <a href="https://www.tsp.gov/s-fund/">S</a> and <a href="https://www.tsp.gov/i-fund/">I Fund</a> pages, as of December 31, 2025. Ramsey Solutions’ TSP mixes: <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">its guide to the Thrift Savings Plan</a>.</li>
+    <li>Sales charges: <a href="https://www.capitalgroup.com/advisor/investments/share-class-information/share-class-pricing.html">Capital Group share-class pricing</a>. Ramsey Solutions on fees: <a href="https://www.daveramsey.com/blog/why-dave-prefers-up-front-fees">why Dave prefers up-front fees</a>, <a href="https://www.ramseysolutions.com/retirement/do-not-be-confused-by-mutual-fund-fees">mutual fund fees</a>, <a href="https://www.ramseysolutions.com/retirement/us/ga">SmartVestor</a>.</li>
+  </ol>
+</article>
 
 <script src="../explainer-4/funds.js"></script>
 <script src="r-shares.js?v=1"></script>
 <script src="tsp.js?v=1"></script>
-<script src="four-funds.js?v=11"></script>
-<script>
-(() => {
-  const root = document.documentElement, btn = document.getElementById("theme");
-  const sync = () => { const dark = root.dataset.theme === "dark"; btn.querySelector("span").textContent = dark ? "Light" : "Dark"; btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
-  btn.addEventListener("click", () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("retire-theme", root.dataset.theme); } catch (e) {} sync(); });
-  sync();
-})();
-</script>
+<script type="module" src="four-funds.js?v=18"></script>
+<script src="monthly.js?v=1"></script>
+<script type="module" src="correlation.js?v=1"></script>
+<script type="module" src="../site.js"></script>
 </body>
 </html>

@@ -46,10 +46,13 @@
   }
 
   // ---------- the dialog: one card, its options, its caption
+  // Bluebonnet 1.2 chrome: .bb-dialog, .bb-controls with .bb-seg switches (aria-pressed), a .bb-field__control caption.
+  // The share-dialog class keeps style.css's sizing for the stage and the status line.
   let dlg = null, card = null, link = "";
   const state = { square: false, theme: "light" };
-  const seg = (attr, label, opts) => `<div class="grp">${label}<div class="seg" role="radiogroup" aria-label="${label}">` +
-    opts.map(([v, t]) => `<button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" ${attr}="${v}" aria-checked="false">${t}</button>`).join("") + `</div></div>`;
+  const seg = (attr, label, opts) => `<div class="bb-control"><span class="bb-control__label">${label}</span><div class="bb-seg" role="group" aria-label="${label}">` +
+    opts.map(([v, t]) => `<button type="button" ${attr}="${v}" aria-pressed="false">${t}</button>`).join("") + `</div></div>`;
+  const CLOSE = `<svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
 
   function build() {
     dlg = document.createElement("dialog");
@@ -57,11 +60,11 @@
     dlg.setAttribute("aria-labelledby", "share-title");
     dlg.innerHTML =
       `<div class="bb-dialog__head share-head"><h2 class="bb-dialog__title" id="share-title">Share this chart</h2>` +
-      `<button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" data-act="close" aria-label="Close">✕</button></div>` +
+      `<button class="bb-btn bb-btn--quiet bb-btn--sm bb-btn--icon" type="button" data-act="close" aria-label="Close">${CLOSE}</button></div>` +
       `<div class="bb-dialog__body">` +
-      `<div class="share-opts">${seg("data-shape", "Shape", [["wide", "Wide 16:9"], ["square", "Square 1:1"]])}${seg("data-look", "Picture colors", [["light", "Light"], ["dark", "Dark"]])}</div>` +
+      `<div class="bb-controls share-opts">${seg("data-shape", "Shape", [["wide", "Wide 16:9"], ["square", "Square 1:1"]])}${seg("data-look", "Picture colors", [["light", "Light"], ["dark", "Dark"]])}</div>` +
       `<div class="stage"></div>` +
-      `<label class="share-cap-label" for="share-cap">Caption</label><textarea id="share-cap"></textarea>` +
+      `<label class="bb-field__label share-cap-label" for="share-cap">Caption</label><textarea class="bb-field__control" id="share-cap"></textarea>` +
       `</div>` +
       `<div class="bb-dialog__foot"><span class="status" role="status"></span>` +
       `<button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-act="copy-text">Copy caption</button>` +
@@ -83,8 +86,8 @@
     });
   }
   function draw() {
-    dlg.querySelectorAll("[data-shape]").forEach((b) => b.setAttribute("aria-checked", String((b.dataset.shape === "square") === state.square)));
-    dlg.querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.look === state.theme)));
+    dlg.querySelectorAll("[data-shape]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.shape === "square") === state.square)));
+    dlg.querySelectorAll("[data-look]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.look === state.theme)));
     dlg.classList.toggle("square", state.square);
     dlg.querySelector(".stage").replaceChildren(window.CARDS.render(card, 0, state));
     dlg.querySelector(".status").textContent = "";
@@ -92,7 +95,8 @@
   function open(c, url) {
     if (!dlg) build();
     card = c; link = url || location.href.split("#")[0];
-    state.theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    const t = document.documentElement.dataset.theme;
+    state.theme = (t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
     dlg.querySelector("#share-title").textContent = "Share: " + card.title;
     dlg.querySelector("textarea").value = card.caption() + `\n\nCharts and sources: ${link}`;
     draw();

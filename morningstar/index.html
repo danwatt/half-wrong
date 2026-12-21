@@ -47,16 +47,16 @@
     <p class="bb-head__dek">When a financial advisor wants to show a client how a fund would have done, they can print a Morningstar Hypothetical Portfolio Illustration. I wanted to know whether the retirement model I built for <a href="../eight/">Can you spend 8% a year?</a>, from public data, gives the same answers as that report.</p>
   </header>
   <script src="../wip.js?v=3"></script>
-  <p>I can't run these reports myself. Morningstar only includes the tool in its more expensive plans. A friend who is a financial planner generously offered to run a few for me, so I could check them against the math and public data I have been using here. Six of the seven came out within 0.1% of what I got from public data, and the seventh within 0.3%.</p>
-  <p>For each report, I pulled the settings and the results off the PDF and reran the same retirement two ways. First I used Morningstar's rules, to make sure I had read the report right. Then I switched to this site's timing, one change at a time, to see which differences matter. Every run on this page keeps Morningstar's flat 4% raise.</p>
+  <p>I can’t run these reports myself. Morningstar only includes the tool in its more expensive plans. A friend who is a financial planner generously offered to run a few for me, so I could check them against the math and public data I have been using here. I picked Morningstar because I heard Dave talk about how he and the head of his investment referral program both used it, so it is a report he would know how to run. Six of the seven came out within 0.1% of what I got from public data, and the seventh within 0.3%.</p>
+  <p>For each report, I pulled the settings and the results off the PDF and reran the same retirement two ways. First I used Morningstar’s rules, to make sure I had read the report right. Then I switched to this site’s timing, one change at a time, to see which differences matter. Every run on this page keeps Morningstar’s flat 4% raise.</p>
 
   <h2 id="h-reports">The reports</h2>
-  <p>Each row is one report: what went in, what came out each year, what Morningstar printed at the end, and what I got when I reran it with the same settings. The last column is how far apart Morningstar's balance and mine were at the end of each year, on average. Under 0.1% means I read the settings right. You can pick any of them further down to see it year by year.</p>
+  <p>Each row is one report: what went in, what came out each year, what Morningstar printed at the end, and what I got when I reran it with the same settings. The last column is how far apart Morningstar’s balance and mine were at the end of each year, on average. Under 0.1% means I read the settings right. You can pick any of them further down to see it year by year.</p>
   <p class="bb-alert bb-alert--plain" data-hy-empty hidden><span>No reports yet. Run <code>check_hypo.py --js</code> on the PDFs to fill this in (see <a href="#h-pulled">How the numbers were pulled</a>).</span></p>
   <div class="bb-table-wrap bb-wide" id="hy-summary" data-hy-full hidden></div>
 
   <h2 id="h-rules">One rule at a time</h2>
-  <p>Morningstar and this site time a retirement differently in two ways. Morningstar takes the whole year's withdrawal at once and starts on whatever date the advisor picks. This site pays it at the end of each month and starts every retirement in January. The rest of this site’s rules are on <a href="../model/">How the retirements are modeled</a>. Each column below makes one more of those changes, so you can see which one moves the result the most. Every column follows the same flat 4% annual raise, same as was used in the Morningstar reports.</p>
+  <p>Morningstar and this site time a retirement differently in two ways. Morningstar takes the whole year’s withdrawal at once and starts on whatever date the advisor picks. This site pays it at the end of each month and starts every retirement in January. The rest of this site’s rules are on <a href="../model/">How the retirements are modeled</a>. Each column below makes one more of those changes, so you can see which one moves the result the most. Every column follows the same flat 4% annual raise, same as was used in the Morningstar reports.</p>
   <p class="bb-alert bb-alert--plain" data-hy-empty hidden><span>Waiting on reports.</span></p>
   <div class="bb-table-wrap bb-wide" id="hy-rules" data-hy-full hidden></div>
 
@@ -69,14 +69,14 @@
   <figure class="bb-chart bb-wide" id="hy-fig" data-hy-full hidden>
     <div class="bb-chart__head">
       <div>
-        <h3 class="bb-chart__title">Year-end balance, Morningstar's report and the rerun</h3>
+        <h3 class="bb-chart__title">Year-end balance, Morningstar’s report and the rerun</h3>
         <p class="bb-chart__note" id="hy-note"></p>
       </div>
       <div class="bb-chart__tools bb-noprint"></div>
     </div>
     <div class="bb-legend" id="hy-legend" aria-hidden="true"></div>
     <div class="bb-chart__plot" id="hy-chart"></div>
-    <p class="bb-chart__source">Morningstar's figures as printed on the report; the rerun from Yahoo Finance daily prices with every distribution reinvested, by <code>check_hypo.py</code>.</p>
+    <p class="bb-chart__source">Morningstar’s figures as printed on the report; the rerun from Yahoo Finance daily prices with every distribution reinvested, by <code>check_hypo.py</code>.</p>
   </figure>
   <div class="bb-table-wrap" id="hy-years" data-hy-full hidden></div>
 
@@ -85,21 +85,21 @@
   <ul>
     <li>The amount put in is before the sales charge. $510,204 less a 2% charge leaves $500,000 actually invested.</li>
     <li>The first withdrawal comes at the end of the month after the start, then once every 12 months after that. A retirement that starts October 31 takes its money out each November 30.</li>
-    <li>The raise is a flat percentage the advisor picks, not actual inflation. The report doesn't print it, so I worked it out from the withdrawal column.</li>
-    <li>Dividends and capital gains are reinvested, and the fund's yearly costs are already taken out of its returns. No taxes.</li>
+    <li>The raise is a flat percentage the advisor picks, not actual inflation. The report doesn’t print it, so I worked it out from the withdrawal column.</li>
+    <li>Dividends and capital gains are reinvested, and the fund’s yearly costs are already taken out of its returns. No taxes.</li>
   </ul>
-  <p><b>SPY, VFINX and the S&amp;P 500.</b> These reports use SPY, a fund that holds the S&amp;P 500 and trades like a stock. The 8% page uses VFINX, Vanguard's S&amp;P 500 index mutual fund, because its record goes back further than SPY's, and the S&amp;P 500 index itself, which goes back further than either fund. All three track the same 500 stocks. From 1996 through 2025 they grew between 10.24% and 10.26% a year, so which one a retirement uses barely changes the result.</p>
+  <p><b>SPY, VFINX and the S&amp;P 500.</b> These reports use SPY, a fund that holds the S&amp;P 500 and trades like a stock. The 8% page uses VFINX, Vanguard’s S&amp;P 500 index mutual fund, because its record goes back further than SPY’s, and the S&amp;P 500 index itself, which goes back further than either fund. All three track the same 500 stocks. From 1996 through 2025 they grew between 10.24% and 10.26% a year, so which one a retirement uses barely changes the result.</p>
 
   <h2 id="h-meaning">What it means for the 8% page</h2>
-  <p><b>The model holds up.</b> With Morningstar's rules, my rerun matched six of the seven reports within 0.1% at every year end, and the seventh within 0.3%. So the returns data and the math behind <a href="../eight/">Can you spend 8% a year?</a> line up with what an advisor would print. Where the two disagree, it comes from when the money comes out and when the retirement starts, not from the data.</p>
-  <p><b>Paying monthly is a little easier on the book.</b> Taking the year's money out a month at a time leaves more of it invested for longer, and it helped in all seven reports. The SPY retirement from November 1996 lasts until November 2012 instead of December 2011, and the AGTHX retirement from October 2003 lasts until January 2022 instead of November 2019.</p>
-  <p><b>The start date matters as much as anything.</b> Moving the start back to the January before, ten or eleven months earlier, helped four of the seven retirements and hurt three. Starting in January 2003 catches most of that year's rebound, and the AGTHX retirement ends with $157,471 left instead of running out in 2022. Starting in January 2000 catches that year's drop, and the SPY retirement runs out in January 2009 instead of September 2010. That's the <a href="../sequence/">sequence of returns</a> at work, and it's why the 8% page runs every start year instead of picking a few.</p>
-  <p><b>To be fair to the book,</b> these reports also show the plan working. AGTHX from October 1996 grew 11.79% a year over 30 years, close to the book's 12%. Even run Morningstar's way it lasted, with $308,643 left, and it could have paid as much as 8.18% the first year. The SPY retirement from November 2010 grew 14.05% a year and could have paid 11.53%. When the years come in near 12% or better, and the good ones come early, 8% can work.</p>
-  <p>The six that began from 1996 to 2003, the years around when the book came out, mostly didn't. Run Morningstar's way, five of the six ran out of money, and the most any of those five could have paid the first year and still lasted was between 4.06% and 6.89%. Paid monthly from January, four of the six still ran out.</p>
-  <p>These are seven reports, not every retirement. What they show is that where this site's model and an advisor's tool cover the same years, they agree. One thing this page doesn't check is actual inflation. The 8% page's real retirements raise each year's check by actual inflation unless you switch them to the book's flat 4%, and every run here uses the flat 4%, the same as that switch.</p>
+  <p><b>The model holds up.</b> With Morningstar’s rules, my rerun matched six of the seven reports within 0.1% at every year end, and the seventh within 0.3%. So the returns data and the math behind <a href="../eight/">Can you spend 8% a year?</a> line up with what an advisor would print. Where the two disagree, it comes from when the money comes out and when the retirement starts, not from the data.</p>
+  <p><b>Paying monthly is a little easier on the book.</b> Taking the year’s money out a month at a time leaves more of it invested for longer, and it helped in all seven reports. The SPY retirement from November 1996 lasts until November 2012 instead of December 2011, and the AGTHX retirement from October 2003 lasts until January 2022 instead of November 2019.</p>
+  <p><b>The start date matters as much as anything.</b> Moving the start back to the January before, ten or eleven months earlier, helped four of the seven retirements and hurt three. Starting in January 2003 catches most of that year’s rebound, and the AGTHX retirement ends with $157,471 left instead of running out in 2022. Starting in January 2000 catches that year’s drop, and the SPY retirement runs out in January 2009 instead of September 2010. That’s the <a href="../sequence/">sequence of returns</a> at work, and it’s why the 8% page runs every start year instead of picking a few.</p>
+  <p><b>To be fair to the book,</b> these reports also show the plan working. AGTHX from October 1996 grew 11.79% a year over 30 years, close to the book’s 12%. Even run Morningstar’s way it lasted, with $308,643 left, and it could have paid as much as 8.18% the first year. The SPY retirement from November 2010 grew 14.05% a year and could have paid 11.53%. When the years come in near 12% or better, and the good ones come early, 8% can work.</p>
+  <p>The six that began from 1996 to 2003, the years around when the book came out, mostly didn’t. Run Morningstar’s way, five of the six ran out of money, and the most any of those five could have paid the first year and still lasted was between 4.06% and 6.89%. Paid monthly from January, four of the six still ran out.</p>
+  <p>These are seven reports, not every retirement. What they show is that where this site’s model and an advisor’s tool cover the same years, they agree. One thing this page doesn’t check is actual inflation. The 8% page’s real retirements raise each year’s check by actual inflation unless you switch them to the book’s flat 4%, and every run here uses the flat 4%, the same as that switch.</p>
 
   <h2 id="h-pulled">How the numbers were pulled</h2>
-  <p>The script <code>morningstar/check_hypo.py</code> reads each PDF's settings and year-by-year table, reruns it from Yahoo Finance daily prices with every distribution reinvested, and writes the results to <code>morningstar/reports.js</code>, which this page reads. I only take numbers and tickers off the reports. The client's and the advisor's names printed on them stay out, and the PDFs themselves never go into the repository.</p>
+  <p>The script <code>morningstar/check_hypo.py</code> reads each PDF’s settings and year-by-year table, reruns it from Yahoo Finance daily prices with every distribution reinvested, and writes the results to <code>morningstar/reports.js</code>, which this page reads. I only take numbers and tickers off the reports. The client’s and the advisor’s names printed on them stay out, and the PDFs themselves never go into the repository.</p>
   <pre><code>python3 morningstar/check_hypo.py --js ~/Downloads/*Hypo*.pdf</code></pre>
   <p>Yahoo is missing some capital-gain distributions from before the mid-1990s, so any rerun that starts earlier will come out low. <span id="hy-built-note">Last pulled <span id="hy-built">never</span>.</span></p>
 </article>

@@ -1,4 +1,4 @@
-// "When does the 8% come out?" — Ramsey's steady world (12% every year, 4% inflation every year, $40,000 from
+// "A lifetime at exactly 12% and 4%" on year-one/ (moved from eight/) — Ramsey’s steady world (12% every year, 4% inflation every year, $40,000 from
 // $500,000 raised each January), with the withdrawal taken at different times of year. Synthetic numbers only.
 // Compounding: "year", 12% and 4% a year; or "month", 1% a month (12.68% a year) and 1/3% a month (4.07% a year).
 // Either way the check is raised once a year, each January, as the book describes.
@@ -19,13 +19,13 @@ const COMP = {
 // F = ((1+m)^12 - 1) / (12m). The year-end break-even of 8% then becomes 8% / F = 7.59%.
 const m12 = COMP.year.m, F = (Math.pow(1 + m12, 12) - 1) / (12 * m12);
 const CASES = [ // in the order they run out: January 1 first, then monthly at 8%, 7.69% and 7.59%, then December 31
-  { key: "start", color: "start", dash: "", name: "All on January 1, 8%", first: 0.08 * START, sub: "the year's $40,000 out first, then a year's growth on the rest", lump: "start" },
-  { key: "m12", color: "m", dash: "", name: "Monthly, 8%", first: 0.08 * START, sub: "$3,333 a month, the book's 8% as a paycheck" },
+  { key: "start", color: "start", dash: "", name: "All on January 1, 8%", first: 0.08 * START, sub: "the year’s $40,000 out first, then a year’s growth on the rest", lump: "start" },
+  { key: "m12", color: "m", dash: "", name: "Monthly, 8%", first: 0.08 * START, sub: "$3,333 a month, the book’s 8% as a paycheck" },
   { key: "m769", color: "m", dash: "8 5", name: "Monthly, 7.69%", first: 0.08 / 1.04 * START, sub: "$3,205 a month: 12% ÷ 4% inflation (1.12 ÷ 1.04), the real return" },
   { key: "m759", color: "m", dash: "2 4", name: "Monthly, 7.59%", first: (0.08 / F) * START, sub: "$3,163 a month, the most that lasts at 12% a year" },
-  { key: "end", color: "end", dash: "", name: "All on December 31, 8%", first: 0.08 * START, sub: "a year's growth first, then the year's $40,000 out", lump: "end" },
+  { key: "end", color: "end", dash: "", name: "All on December 31, 8%", first: 0.08 * START, sub: "a year’s growth first, then the year’s $40,000 out", lump: "end" },
 ];
-// each case: balance at the end of every year, in plain dollars (and today's), and the year it ran out
+// each case: balance at the end of every year, in plain dollars (and today’s), and the year it ran out
 let INFL;
 function compute(comp) {
   const { m } = COMP[comp];
@@ -36,7 +36,7 @@ function compute(comp) {
     for (let y = 1; y <= LIMIT && c.gone == null; y++) {
       if (c.lump === "start") B = (B - W) * Math.pow(1 + m, 12);
       else if (c.lump === "end") B = B * Math.pow(1 + m, 12) - W;
-      else for (let k = 0; k < 12; k++) B = B * (1 + m) - W / 12; // a month's growth, then the check
+      else for (let k = 0; k < 12; k++) B = B * (1 + m) - W / 12; // a month’s growth, then the check
       if (B <= 0) c.gone = y;
       B = Math.max(0, B);
       c.bal.push(B); c.real.push(B / Math.pow(1 + INFL, y));
@@ -51,10 +51,10 @@ const short = (v) => v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1000 ? "
 // monthly in azure, told apart by dash; January 1 in deep gold, December 31 in teal
 const COLOR = { m: "var(--chart-1)", start: "var(--chart-2)", end: "var(--chart-3)" };
 const SHAPE = { "": "line", "8 5": "dash", "2 4": "dots" };
-// a short line in the case's color and dash, for the table
+// a short line in the case’s color and dash, for the table
 const key = (c) => `<svg class="lkey" viewBox="0 0 22 10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" style="stroke:${COLOR[c.color]}" stroke-width="2.5"${c.dash ? ` stroke-dasharray="${c.dash.split(" ").map((n) => n * 0.6).join(" ")}"` : ""}/></svg>`;
 
-// dollars: "plain", or "real": today's dollars, inflation taken out. comp: how often 12% and 4% compound
+// dollars: "plain", or "real": today’s dollars, inflation taken out. comp: how often 12% and 4% compound
 const state = { dollars: "plain", comp: "year" };
 const NOTE = {
   year: {
@@ -82,7 +82,7 @@ function draw() {
 
   // ---------- table
   tbl.update(CASES, { columns: [
-    { key: "name", label: `Drawn <span class="bb-subline">(balances in ${real ? "today's" : "plain"} dollars)</span>`, text: true, rowHeader: true, cell: (c) => `${key(c)}${c.name}<span class="bb-subline">${c.sub}</span>` },
+    { key: "name", label: `Drawn <span class="bb-subline">(balances in ${real ? "today’s" : "plain"} dollars)</span>`, text: true, rowHeader: true, cell: (c) => `${key(c)}${c.name}<span class="bb-subline">${c.sub}</span>` },
     { key: "first", label: "First year", format: money },
     ...[10, 20, 30].map((y) => ({ key: "y" + y, label: `After ${y} years`, value: (c) => v(c)[y], format: (n) => (n > 0 ? short(n) : "—") })),
     { key: "gone", label: "Money runs out", cell: (c) => (c.gone ? `<b>Year ${c.gone}</b>` : "Never") },
@@ -107,7 +107,7 @@ function draw() {
     const target = START * Math.pow(1 + INFL, y), rise = y ? target - target / (1 + INFL) : 0;
     const cell = (c) => { const b = v(c)[y] > 0 ? money(v(c)[y]) : "gone", s = spent(c); return s && s !== "—" ? `${b} · ${s === "ran out" ? s : "spent " + s}` : b; };
     return {
-      title: `${y ? "End of year " + y : "Start"}, in ${real ? "today's" : "plain"} dollars`,
+      title: `${y ? "End of year " + y : "Start"}, in ${real ? "today’s" : "plain"} dollars`,
       rows: [
         y ? "Balance · spent that year" : "Balance",
         ...CASES.map((c) => [c.name, cell(c), COLOR[c.color]]),
@@ -143,7 +143,7 @@ function draw() {
   figureData($("#timing-fig"), CASES.flatMap((c) => c.bal.slice(0, YEARS + 1).map((b, y) => ({ c, y, b, r: c.real[y] }))), [
     { key: (d) => d.c.name, label: "Drawn" }, { key: "y", label: "Year", numeric: true },
     { key: "b", label: "Balance, plain dollars", numeric: true, format: money },
-    { key: "r", label: "Balance, today's dollars", numeric: true, format: money },
+    { key: "r", label: "Balance, today’s dollars", numeric: true, format: money },
   ], {
     caption: `Balance at the end of each year, compounded ${state.comp === "year" ? "yearly: 12% and 4%" : "monthly: 1% and ⅓%"}`, name: `spend-8-percent-${state.comp}ly`,
     csv: CASES.flatMap((c) => c.bal.slice(0, YEARS + 1).map((b, y) => ({ drawn: c.name, year: y, balance: Math.round(b), balance_todays_dollars: Math.round(c.real[y]) }))),

@@ -64,6 +64,9 @@
   .ff-top10 td.ff-nil { color: var(--ink-muted); }
   .ff-top10 tfoot :is(th, td) { font-weight: 700; }
   .ff-expense td a { color: inherit; }
+  .ff-verdict .bb-badge { margin-right: var(--space-2); }
+  .ff-verdict p { margin: 0; }
+  .ff-verdict p + p { margin-top: var(--space-2); }
 </style>
 </head>
 <body>
@@ -135,13 +138,13 @@
   </details>
 
   <h2 id="h-sp">The S&amp;P 500, and the fund that copies it</h2>
-  <p>The S&amp;P 500 is a list of about 500 of the largest US companies, picked by a committee at S&amp;P Dow Jones Indices. Bigger companies count for more: a company worth twice as much moves the index twice as much. The 500-company version started in 1957. The longer history on this site uses S&amp;P's earlier, smaller index back to 1928, and Robert Shiller's rebuilt numbers before that. The returns here add the dividends back in, as if they were reinvested. The index level you see on the news leaves them out.</p>
-  <p>You can't buy the index itself. It's just a number someone calculates. What you can buy is an index fund that holds the same companies in the same amounts. The one used on this site is <b>Vanguard 500 Index (VFINX)</b>, which started in August 1976. It was the first index fund most regular investors could buy, and it gives this project a real fund's record to put next to the American Funds from 1977 on.</p>
+  <p>The S&amp;P 500 is a list of about 500 of the largest US companies, picked by a committee at S&amp;P Dow Jones Indices. Bigger companies count for more: a company worth twice as much moves the index twice as much. The 500-company version started in 1957. The longer history on this site uses S&amp;P’s earlier, smaller index back to 1928, and Robert Shiller’s rebuilt numbers before that. The returns here add the dividends back in, as if they were reinvested. The index level you see on the news leaves them out.</p>
+  <p>You can’t buy the index itself. It’s just a number someone calculates. What you can buy is an index fund that holds the same companies in the same amounts. The one used on this site is <b>Vanguard 500 Index (VFINX)</b>, which started in August 1976. It was the first index fund most regular investors could buy, and it gives this project a real fund’s record to put next to the American Funds from 1977 on.</p>
   <p>VFINX lands very close to the index, but a little behind, for a few reasons:</p>
   <ul>
     <li><b>It costs something to run.</b> The fund pays its expenses out of its own assets. From 1998 to 2025 that was 0.14% to 0.18% a year. The index has no costs at all.</li>
-    <li><b>It can't copy the index perfectly.</b> A fund holds a little cash to pay people who sell, pays trading costs when companies join or leave the index, and gets its dividends on its own schedule.</li>
-    <li><b>The numbers come from different places.</b> The index returns are from Aswath Damodaran (NYU Stern), and the fund's are from Vanguard's filings and Yahoo Finance. A few hundredths of a point either way can just be how each source counts.</li>
+    <li><b>It can’t copy the index perfectly.</b> A fund holds a little cash to pay people who sell, pays trading costs when companies join or leave the index, and gets its dividends on its own schedule.</li>
+    <li><b>The numbers come from different places.</b> The index returns are from Aswath Damodaran (NYU Stern), and the fund’s are from Vanguard’s filings and Yahoo Finance. A few hundredths of a point either way can just be how each source counts.</li>
   </ul>
   <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact" id="sp-gap">
     <thead><tr><th scope="col">Years</th><th scope="col">S&amp;P 500 index</th><th scope="col">VFINX</th><th scope="col">Gap</th></tr></thead>
@@ -152,9 +155,9 @@
       <tr><th scope="row">1977–2025</th><td>11.69%</td><td>11.57%</td><td>0.12</td></tr>
     </tbody>
   </table></div>
-  <p>Compounded yearly rates, with the gap in percentage points. Over the whole 49 years, $10,000 in the index grew to about $2.26 million, and in VFINX to about $2.14 million. Most of that difference came in the fund's first 13 years. Since 1990 it has trailed by only a few hundredths of a point a year.</p>
+  <p>Compounded yearly rates, with the gap in percentage points. Over the whole 49 years, $10,000 in the index grew to about $2.26 million, and in VFINX to about $2.14 million. Most of that difference came in the fund’s first 13 years. Since 1990 it has trailed by only a few hundredths of a point a year.</p>
   <h3 id="h-top">The top 10, side by side</h3>
-  <p>Here are the 10 biggest holdings in the index and in each of the four funds. A dot means it's not in that fund's top 10 (it may still own some). Big US tech companies sit at the top of all five. The Investment Company of America, the "growth and income" pick, is actually more concentrated than the index: its top 10 make up 43.4% of the fund, against 35.7% for the S&amp;P 500. The two world funds lead with TSMC, a Taiwanese company the S&amp;P 500 can't hold.</p>
+  <p>Here are the 10 biggest holdings in the index and in each of the four funds. A dot means it’s not in that fund’s top 10 (it may still own some). Big US tech companies sit at the top of all five. The Investment Company of America, the "growth and income" pick, is actually more concentrated than the index: its top 10 make up 43.4% of the fund, against 35.7% for the S&amp;P 500. The two world funds lead with TSMC, a Taiwanese company the S&amp;P 500 can’t hold.</p>
   <div class="bb-table-wrap bb-wide"><table class="bb-table bb-table--nums bb-table--compact ff-top10">
     <thead><tr><th scope="col">Company</th><th scope="col">S&amp;P 500</th><th scope="col">AIVSX<span class="bb-subline">growth and income</span></th><th scope="col">AGTHX<span class="bb-subline">growth</span></th><th scope="col">CWGIX<span class="bb-subline">international</span></th><th scope="col">ANWPX<span class="bb-subline">aggressive growth</span></th></tr></thead>
     <tbody>
@@ -174,7 +177,7 @@
     </tbody>
     <tfoot><tr><th scope="row">Top 10 together</th><td>35.7%</td><td>43.4%</td><td>37.0%</td><td>27.1%</td><td>29.0%</td></tr></tfoot>
   </table></div>
-  <p class="bb-muted">S&amp;P 500 weights as of December 4, 2026, from State Street's <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">SPY page</a>. Fund holdings as of October 31, 2026, from each fund's Capital Group page (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/wgi-a">Capital World</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>), which update monthly. *The index lists Alphabet's two share classes separately (2.66% and 2.13%); they're added together here, so the S&amp;P 500 column has nine companies in its top 10.</p>
+  <p class="bb-muted">S&amp;P 500 weights as of December 4, 2026, from State Street’s <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">SPY page</a>. Fund holdings as of October 31, 2026, from each fund’s Capital Group page (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/wgi-a">Capital World</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>), which update monthly. *The index lists Alphabet’s two share classes separately (2.66% and 2.13%); they’re added together here, so the S&amp;P 500 column has nine companies in its top 10.</p>
 
   <h2 id="h-together">Four labels, one market</h2>
   <p>Every calendar year since 1977, one square per fund. Blue years gained, red years lost. They mostly change color together.</p>
@@ -220,7 +223,7 @@
   </figure>
   <div class="bb-table-wrap bb-wide" id="corr-table"></div>
   <p>Yes, a little closer, and mostly for International. Twenty years ago, over 2003 to 2005, International’s monthly returns had a correlation of 0.87 with the S&amp;P 500 index fund; over 2023 to 2025 it was 0.94. Put another way, about three quarters of its month-to-month swings lined up with the S&amp;P 500’s then, and close to nine in ten now. Aggressive growth went from 0.92 to 0.95 and the mix from 0.95 to 0.97. Growth and income was already at 0.97 and Growth at 0.95, so they had little room to move.</p>
-  <p>The loosest stretches came before that. Growth fell to 0.76 in the three years to March 2000, while tech stocks were soaring, and International got down to 0.82 in the three years to May 2002. Aggressive growth was at 0.83 in the three years to October 2007, when foreign stocks were beating US ones. Since the 2008 crash it hasn’t been a straight line either: in the three years to May 2015, International was back down to 0.84 and the mix to 0.93. Today the mix sits at 0.97, close to its highest, and its lowest five-year stretch since 2008 is 0.94.</p>
+  <p>The loosest stretches came before that. Growth fell to 0.76 in the three years to March 2000, while tech stocks were soaring, and International got down to 0.82 in the three years to May 2002. Aggressive growth was at 0.83 in the three years to October 2007, when foreign stocks were beating US ones. Since the 2008 crash it hasn’t been a straight line either: in the three years to May 2015, International was back down to 0.84 and the mix to 0.93. Today the mix sits at 0.97, close to its highest, and its lowest 5-year stretch since 2008 is 0.94.</p>
   <p>Correlation only says whether they rise and fall together, not by how much. A fund can track the S&amp;P 500’s ups and downs closely and still end up ahead of it or behind it; that’s the next section.</p>
 
   <h2 id="h-rates">What each one earned</h2>
@@ -229,6 +232,42 @@
   <div id="rates-r"></div>
   <p class="only-a">Before the book, every one of the four compounded above 12%, and the mix beat an S&amp;P 500 index fund by about 2½ points a year. Since the book came out, only Growth Fund has, and the mix and the index fund are about even, near 11%.</p>
   <p class="only-a">All returns are at NAV: fund expenses are taken out, sales charges are not. International’s years before 1994 use New Perspective’s returns.</p>
+
+  <h2 id="h-fourvf">Why the four funds lasted longer than VFINX</h2>
+  <p>On <a href="../eight/#h-real">Can you spend 8% a year?</a>, retirees start with $500,000 and spend $40,000 the first year, raised each January by actual inflation. Ramsey’s four funds kept up in <span data-f="ret.after30.four.keptOf">all 20</span> of their finished 30-year retirements. VFINX, an S&amp;P 500 index fund, kept up in <span data-f="ret.after30.vf.kept">12</span> and ran out in <span data-f="ret.after30.vf.out">2</span>. Over the whole record the four funds compounded at 12.9% a year, to 11.6% for VFINX. That sounds like the four funds were just better every year, but they weren’t. They beat VFINX in 27 of 49 years, barely more than half.</p>
+  <figure class="bb-chart bb-wide" id="fv-fig">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">The four funds’ yearly return minus VFINX’s, 1977 to 2025</h3>
+        <p class="bb-chart__note">Above the line, the four funds did better that year; below it, VFINX did.</p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-legend" id="fv-legend" aria-hidden="true"></div>
+    <div class="bb-chart__plot" id="fourvf" data-label="The four funds’ yearly return minus VFINX’s, 1977 to 2025, with 1977 to 1979 and 2000 to 2002 marked"></div>
+    <p class="bb-chart__source">Calendar-year total returns at NAV, after yearly costs, before the Class A sales charge. The four funds 25% each, rebalanced every January.</p>
+  </figure>
+  <p>Most of the gap comes down to six years. From 1977 to 1979 the four funds gained 66% all together, while VFINX gained 15%; it lost 7.8% in 1977 alone. From 2000 to 2002 the four funds lost 20%, and VFINX lost 38%. Every one of the four lost less than VFINX did, from 11% for Capital World Growth and Income to 29% for New Perspective.</p>
+  <p>Those six years landed early in a lot of retirements. A loss in the first few years hurts the most, because the checks keep coming out of a smaller balance, and the money that’s gone isn’t there to grow when the market comes back (see <a href="../sequence/">Sequence of returns</a>). VFINX’s two 30-year retirements that ran out began in 1977, which lost money in its very first year, and 1996, which hit 2000 to 2002 four years in.</p>
+  <p>To check this, I swapped in the four funds’ returns for just those years and left VFINX alone everywhere else. With only 2000 to 2002 swapped, VFINX keeps up in 19 of its 20 30-year retirements instead of 12. Swap 1977 to 1979 as well, and it keeps up in all 20, the same as the four funds.</p>
+  <div class="bb-table-wrap"><table id="fv-table"></table></div>
+  <p>Outside those years, the two were close. From 2003, when the book came out, through 2025, the four funds compounded at 11.2% a year and VFINX at 11.3%. Since 2010, VFINX is ahead, 14.0% to 12.0%. So the four funds’ edge in this record is real, but it was earned mostly before the book was written, in two stretches that happened to fall where they would help retirees the most.</p>
+  <h3>The 30-year retirements that began after the book</h3>
+  <p>None of these has finished yet, so here is where each one stood at the end of 2025: the balance if it’s still going, in today’s dollars and in the dollars of the year it began, or when it ran out. The one that began in 2003 still shows the four funds’ old edge. It had five good years to build a cushion before 2008, and the four funds gained 125% over those years to VFINX’s 82%. Every one that began from 2004 to 2008 has run out on both. The four funds lasted longer from 2004 and 2005, by about four and a half and three years; from 2006 and 2007 the two ran out within a few months of each other; and from 2008, VFINX lasted about two and a half years longer. Every one that began from 2009 to 2022 is still going on both, and VFINX is ahead in all fourteen. The newest ones, from 2023 to 2025, are only a few years in, and the two are within $18,000 of each other.</p>
+  <div class="bb-table-wrap"><table id="fv-after"></table></div>
+  <div class="bb-alert bb-alert--plain bb-alert--neutral ff-verdict" role="note" aria-label="Verdict on the four funds against VFINX">
+    <p><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><b>Four funds over an index fund</b></p>
+    <p>The four funds did outlast VFINX, but nearly all of that came from 1977 to 1979 and 2000 to 2002. Since the book came out, the two have compounded at about the same rate, and since 2010 VFINX has done better.</p>
+  </div>
+  <details class="bb-methods">
+    <summary>More detail</summary>
+    <div class="bb-methods__body">
+      <p><b>The sales charge.</b> The returns here are at NAV: the funds’ yearly expenses are taken out, but not the sales charge. Class A shares bought through an advisor charge up to 5.75% up front. Take that off the $500,000 and the four funds keep up in 17 of their 20 30-year retirements, which is still more than VFINX’s 12. In a 401(k) with R shares there is no sales charge (see <a href="#h-class">Class A or R shares</a>).</p>
+      <p><b>Half the mix is one fund before 1994.</b> Capital World Growth and Income’s first full year is 1994. Before that, New Perspective stands in for it, so from 1977 to 1993, including the strong 1977 to 1979, half the mix is New Perspective.</p>
+      <p><b>Picked looking back.</b> The book names kinds of funds, not funds. These four are American Funds that carry those labels and are still around today. Someone choosing a growth fund in 1977 or 1996 might have picked one that did worse, or one that closed.</p>
+      <p>The four funds hold 25% each, rebalanced every January. Compounded rates are the steady yearly rate that matches where the money ended up. Retirements follow <a href="../model/">How the retirements are modeled</a>, with each January’s raise set by the past year’s actual inflation, as on <a href="../eight/">Can you spend 8% a year?</a>. These use Class A returns at NAV whichever share class is picked above.</p>
+    </div>
+  </details>
 
   <h2 id="h-cost">What buying them costs</h2>
   <p>American Funds Class A shares charge up to 5.75% of each purchase up front, less on larger purchases and nothing from $1 million. At 5.75%, $10,000 puts $9,425 to work. Ramsey Solutions argues that an up-front charge pays for an advisor’s help, and the SmartVestor Pros it recommends pay Ramsey Solutions fees. An S&amp;P 500 index fund bought directly charges nothing up front.</p>
@@ -275,6 +314,7 @@
   <h2 id="h-where">Where it comes up</h2>
   <ul>
     <li><a href="../saver-rate/">Funds’ rate vs saver’s rate</a>: what $625 a month in the four funds actually earned.</li>
+    <li><a href="../eight/">Can you spend 8% a year?</a>: every real retirement on the four funds, VFINX and the S&amp;P 500 since 1926.</li>
     <li><a href="../sequence/">Sequence of returns</a>: why the order of those red and blue years matters once a retiree starts taking money out.</li>
   </ul>
 
@@ -284,7 +324,8 @@
     <li>Fund returns, 1977–2025: calendar-year total returns at NAV with every distribution reinvested, built by <a href="../explainer-4/build-funds.py">build-funds.py</a>. Through the mid-1990s they are the funds’ own published returns from their SEC filings and Capital Group’s fund pages (<a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/ica-a">ICA</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/gfa-a">Growth Fund</a>, <a href="https://www.capitalgroup.com/individual/investments/mutual-funds/details/npf-a">New Perspective</a>); after that, Yahoo Finance daily NAVs and distributions. Hover a square for its source.</li>
     <li>The S&amp;P 500 index fund is Vanguard 500 Index (VFINX), from the same script.</li>
     <li>Top 10 holdings: S&amp;P 500 index weights from <a href="https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy">State Street’s SPY page</a> (December 4, 2026); each fund’s top equity holdings from its Capital Group page (October 31, 2026).</li>
-    <li>The S&amp;P 500 index, with dividends reinvested: Robert Shiller’s data to 1927 and Aswath Damodaran’s (NYU Stern) from 1928, the same series used throughout this site.</li>
+    <li>S&amp;P 500 total returns, dividends reinvested: <a href="https://shillerdata.com/">Robert Shiller’s data</a> to 1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>.</li>
+    <li>Inflation, for the retirements (December to December CPI-U): the same series. The rules are on <a href="../model/">How the retirements are modeled</a>.</li>
     <li>R share returns, from each class’s first full year to 2025: Yahoo Finance daily NAVs and distributions, reinvested, built by <a href="build-r-shares.py">build-r-shares.py</a>. Five one-off distributions that only one class showed (Growth Fund R-6 in January–April 2019, New Perspective R-6 in March 2019) are left out as data errors; the script lists them.</li>
     <li>Ramsey Solutions’ 401(k): <a href="https://efast2-filings-public.s3.amazonaws.com/prd/2026/10/13/20261013135946NAL0003985697001.pdf#page=35">Form 5500 for The Lampo Group, LLC 401(k) Plan</a> (EIN 62-1593846, plan 001), plan year 2025, filed October 13, 2026 through the Department of Labor’s EFAST2 system. Fund holdings from the attached Schedule H, line 4i schedule of assets held at the end of the year (page 13 of the audit report); participant count from line 6g(2).</li>
     <li>TSP returns, 1988–2025: the TSP’s own monthly and yearly returns, the <a href="https://www.tsp.gov/data/getMonthlyReturnsSummary.csv?Lfunds=1&amp;InvFunds=1&amp;IndexFunds=1&amp;Lifetime=1&amp;Inception=1&amp;Trailing=1">file behind tsp.gov’s rates-of-return page</a>, built by <a href="build-tsp.py">build-tsp.py</a>, which checks each year against its months. Expense ratios and indexes from the <a href="https://www.tsp.gov/c-fund/">C</a>, <a href="https://www.tsp.gov/s-fund/">S</a> and <a href="https://www.tsp.gov/i-fund/">I Fund</a> pages, as of December 31, 2025. Ramsey Solutions’ TSP mixes: <a href="https://www.ramseysolutions.com/retirement/what-is-the-thrift-savings-plan">its guide to the Thrift Savings Plan</a>.</li>
@@ -298,6 +339,9 @@
 <script type="module" src="four-funds.js?v=18"></script>
 <script src="monthly.js?v=1"></script>
 <script type="module" src="correlation.js?v=1"></script>
+<script src="../data.js?v=1"></script>
+<script type="module" src="fourvf.js?v=9"></script>
+<script src="../findings.js?v=1"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

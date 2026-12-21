@@ -1,7 +1,7 @@
 // Checking against Morningstar: renders reports.js (window.HYPO), which check_hypo.py --js writes from
 // Morningstar Hypothetical Portfolio Illustrations. Each report carries the settings read off the PDF, the
 // year-by-year table Morningstar printed, the same settings rerun from Yahoo daily prices (replicated), and the
-// rerun with one rule at a time changed toward this site's timing. Every run keeps Morningstar's flat yearly raise.
+// rerun with one rule at a time changed toward this site’s timing. Every run keeps Morningstar’s flat yearly raise.
 // Drawn with Bluebonnet 1.2: table() for the three tables (summary rows pick the report shown), factsHTML() for its
 // settings, and a lineChart (TanStack Charts) with the rerun as a dashed pointLine(), legend() and figureData().
 import { legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
@@ -38,7 +38,7 @@ function cell(o, start, compact) {
   }
   return `${dot(o.outcome)}${m(o.final)} left`;
 }
-// Morningstar's printed result: the final value, or the year the balance hit zero
+// Morningstar’s printed result: the final value, or the year the balance hit zero
 function msCell(r) {
   const m = r.morningstar;
   if (!m) return "—";
@@ -57,7 +57,7 @@ function init() {
   const col = (key, label, more) => ({ key, label, text: true, sort: false, format: html, ...more });
   const TABLE = "bb-table--compact hy";
 
-  // ---------- every report: settings, then Morningstar's result next to the rerun
+  // ---------- every report: settings, then Morningstar’s result next to the rerun
   // seven columns, so the table fits: settings two to a cell, detail on a second line
   const charge = (r) => r.holdings.some((h) => h.load) ? `${usd(invested(r))} after ${loads(r).replace(/\.00%/g, "%")} charge` : "no sales charge";
   const gap = (e) => (e < 0.0001 ? "under 0.01%" : pct(e));
@@ -80,9 +80,9 @@ function init() {
 
   // ---------- one rule at a time, every report
   const RULES = [
-    { key: "morningstar", head: "Morningstar's rules", sub: "once a year, from the report's date" },
+    { key: "morningstar", head: "Morningstar’s rules", sub: "once a year, from the report’s date" },
     { key: "monthly", head: "Paid monthly", sub: "not once a year" },
-    { key: "site", head: "Monthly, from January", sub: "this site's timing" },
+    { key: "site", head: "Monthly, from January", sub: "this site’s timing" },
   ];
   table($("#hy-rules"), {
     className: TABLE,
@@ -95,7 +95,7 @@ function init() {
 
   // ---------- one report, year by year
   const years = table($("#hy-years"), { className: "bb-table--nums bb-table--compact", columns: [] });
-  const colors = { domain: ["Morningstar's report, end of each year", "Rerun from daily prices, same rules"], range: ["var(--chart-1)", "var(--chart-2)"] };
+  const colors = { domain: ["Morningstar’s report, end of each year", "Rerun from daily prices, same rules"], range: ["var(--chart-1)", "var(--chart-2)"] };
   legend($("#hy-legend"), [{ label: colors.domain[0], color: colors.range[0], shape: "dot" }, { label: colors.domain[1], color: colors.range[1], shape: "dash" }]);
 
   function show(i) {
@@ -110,7 +110,7 @@ function init() {
       r.mostThatLasts && ["Most that lasted", `${usd(r.mostThatLasts.amount)} the first year (${pct(r.mostThatLasts.rate)}), same rules`],
     ]);
 
-    // chart: Morningstar's year-end values as dots on a line, the rerun as a dashed line
+    // chart: Morningstar’s year-end values as dots on a line, the rerun as a dashed line
     const yrs = Object.keys(rep).map(Number).filter((y) => !m || m.years.some((row) => row.year === y));
     const msv = m ? m.years.map((row) => [row.year, row.end]) : [];
     const top = Math.max(1, ...yrs.map((y) => rep[y]), ...msv.map((p) => p[1]));
@@ -122,29 +122,29 @@ function init() {
     const xTicks = yrs.filter((yr) => (yr - y0) % every === 0);
     const msRows = msv.map(([year, v]) => ({ year, v })), repRows = yrs.map((year) => ({ year, v: rep[year] }));
     const msAt = new Map(msRows.map((d) => [d.year, d.v])), repAt = new Map(repRows.map((d) => [d.year, d.v]));
-    // Morningstar's last row can be a part year past the rerun's last full one: keep it on the axis
+    // Morningstar’s last row can be a part year past the rerun’s last full one: keep it on the axis
     const xEnd = Math.max(y1, ...msRows.map((d) => d.year));
     const dashed = pointLine(repRows, { x: "year", y: "v", stroke: "var(--chart-2)", strokeWidth: 2, dash: "7 5", r: 0, id: "rerun" });
-    const label = `Year-end balance, Morningstar's report against the rerun, ${funds(r)} from ${yearOf(r.start)}`;
+    const label = `Year-end balance, Morningstar’s report against the rerun, ${funds(r)} from ${yearOf(r.start)}`;
     chart($("#hy-chart"), lineChart(msRows.length ? msRows : repRows, {
-      // drawn as the report was: Morningstar's line, the rerun dashed over it, then Morningstar's dots on top
+      // drawn as the report was: Morningstar’s line, the rerun dashed over it, then Morningstar’s dots on top
       x: "year", y: "v", stroke: msRows.length ? "var(--chart-1)" : "var(--chart-2)", crosshair: true,
       after: msRows.length ? [...dashed, ...pointLine(msRows, { x: "year", y: "v", line: false, r: 4, fill: "var(--chart-1)", id: "ms-dots" })] : [],
       xAxis: valueAxis({ domain: [y0, xEnd], nice: false, grid: false, values: xTicks, format: (v) => String(v) }),
       yAxis: valueAxis({ domain: [0, ymax], nice: false, values: yTicks, format: (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v % 1e6 ? 1 : 0)}M` : `$${Math.round(v / 1e3)}K`) }),
       tip: tipRows((d) => ({
         title: String(d.year),
-        rows: [msAt.has(d.year) && ["Morningstar's report", usd(msAt.get(d.year)), colors.range[0]], repAt.has(d.year) && ["Rerun", usd(repAt.get(d.year)), colors.range[1]]],
+        rows: [msAt.has(d.year) && ["Morningstar’s report", usd(msAt.get(d.year)), colors.range[0]], repAt.has(d.year) && ["Rerun", usd(repAt.get(d.year)), colors.range[1]]],
       })),
     }), { height: 300, label });
     $("#hy-note").textContent = `${funds(r)}, retired ${date(r.start)}.`;
     figureData($("#hy-fig"), [...new Set([...msAt.keys(), ...repAt.keys()])].sort((a, b) => a - b).map((year) => ({ year })), [
       { key: "year", label: "Year" },
-      { key: (d) => msAt.get(d.year), label: "Morningstar's report", numeric: true, format: (v) => (v == null ? "" : usd(v)) },
+      { key: (d) => msAt.get(d.year), label: "Morningstar’s report", numeric: true, format: (v) => (v == null ? "" : usd(v)) },
       { key: (d) => repAt.get(d.year), label: "Rerun", numeric: true, format: (v) => (v == null ? "" : usd(v)) },
     ], { caption: label, name: `morningstar-${funds(r).toLowerCase().replace(/\W+/g, "-")}-${yearOf(r.start)}` });
 
-    // table: Morningstar's row for each year next to the rerun's year-end value
+    // table: Morningstar’s row for each year next to the rerun’s year-end value
     if (m) {
       const rerun = (row) => rep[row.year] ?? (row.year === yearOf(r.end) ? r.replicated.final : null);
       years.update(m.years, {

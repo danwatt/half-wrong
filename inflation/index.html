@@ -67,7 +67,7 @@
     </div>
     <div class="bb-legend bb-legend--inline" id="years-legend" aria-hidden="true"></div>
     <div class="bb-chart__plot" id="years"></div>
-    <p class="bb-chart__source">December to December change in the Consumer Price Index (CPI-U): Robert Shiller (to 1927) and Aswath Damodaran, NYU Stern (from 1928).</p>
+    <p class="bb-chart__source">Inflation (December to December CPI-U): Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.</p>
   </figure>
 
   <h2 id="h-roll">Moving Averages</h2>
@@ -82,20 +82,20 @@
     </div>
     <div class="bb-legend bb-legend--inline" id="roll-legend" aria-hidden="true"></div>
     <div class="bb-chart__plot" id="roll"></div>
-    <p class="bb-chart__source">December to December change in the Consumer Price Index (CPI-U): Robert Shiller (to 1927) and Aswath Damodaran, NYU Stern (from 1928).</p>
+    <p class="bb-chart__source">Inflation (December to December CPI-U): Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.</p>
   </figure>
   <div class="bb-table-wrap" id="windows"></div>
 
   <h2 id="h-case">The case for 4%</h2>
   <ul id="case"></ul>
-  <div class="bb-alert bb-alert--plain bb-alert--neutral in-verdict" role="note" aria-label="Verdict on the book's 4 percent inflation">
+  <div class="bb-alert bb-alert--plain bb-alert--neutral in-verdict" role="note" aria-label="Verdict on the book’s 4 percent inflation">
     <p><span class="bb-badge bb-badge--success"><span class="bb-badge__dot"></span>Holds up, as a planning number.</span></p>
-    <p>Ten-year stretches have run above 4% only around the two world wars and from the 1970s into the late 1980s, none since 1990. Long stretches are the exception: since 1926, 29 of 71 thirty-year stretches and 36 of 61 forty-year ones ran above 4%, every one taking in the mid-1970s, and none ending after 2013. Planning on 4% is the safe side to miss on, but a saver or retiree whose decades included the 1970s saw more. Five-year stretches run above it more often, including the one that just ended, so a retiree’s check can still rise faster than planned for a while.</p>
+    <p>10-year stretches have run above 4% only around the two world wars and from the 1970s into the late 1980s, none since 1990. Long stretches are the exception: since 1926, <span data-f="infl.above30">29 of 71</span> 30-year stretches and <span data-f="infl.above40">36 of 61</span> 40-year ones ran above 4%, every one taking in the mid-1970s, and none ending after <span data-f="infl.lastAboveEnd40">2013</span>. Planning on 4% is the safe side to miss on, but a saver or retiree whose decades included the 1970s saw more. 5-year stretches run above it more often, including the one that just ended, so a retiree’s check can still rise faster than planned for a while.</p>
   </div>
 
   <h2 id="h-src">Where the numbers come from</h2>
   <ol class="bb-sources">
-    <li>Inflation is the December to December change in the Consumer Price Index (CPI-U): <a href="https://shillerdata.com/">Robert Shiller’s data</a> to 1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>. Shiller’s early years use monthly average prices, which makes them slightly smoother.</li>
+    <li>Inflation (December to December CPI-U): <a href="https://shillerdata.com/">Robert Shiller’s data</a> to 1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>. Shiller’s early years use monthly average prices, which makes them slightly smoother.</li>
     <li>Averages are compounded: the steady yearly rate that gets prices from the start of a stretch to its end. A stretch counts as above 4% when that rate is over 4.0%.</li>
     <li>Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9. Published September 2003.</li>
   </ol>
@@ -106,6 +106,8 @@
 <script src="../social/cards.js?v=35"></script>
 <script src="../social/share.js?v=3"></script>
 <script type="module" src="inflation.js?v=7"></script>
+<script src="../explainer-4/funds.js?v=7"></script>
+<script src="../findings.js?v=1"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

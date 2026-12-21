@@ -1,5 +1,5 @@
-// Funds' rate vs saver's rate: the four funds' yearly returns drawn twice, every year the same width (time-weighted)
-// and every year as wide as the saver's average balance in it (money-weighted). Reads FUNDS (../explainer-4/funds.js).
+// Funds' rate vs saver’s rate: the four funds' yearly returns drawn twice, every year the same width (time-weighted)
+// and every year as wide as the saver’s average balance in it (money-weighted). Reads FUNDS (../explainer-4/funds.js).
 // Drawn with Bluebonnet 1.2: rect bars (TanStack Charts) through chart(), refLine() for each rate, figureData() for
 // the folded data and the PNG and CSV buttons, segmented() for the length and table() for every run.
 import { defineChart, rect, text } from "@tanstack/charts";
@@ -75,7 +75,7 @@ function definition(d, weighted) {
         // the picked year, outlined
         decorative(rect(bars.filter((b) => b.y === picked), { id: "picked", x1: "x1", x2: "x2", y1: () => 0, y2: "r", key: "y", inset: px > 6 ? 1 : 0, fill: "none", stroke: "var(--chart-6)", strokeWidth: 3 })),
         gains(1), gains(-1),
-        ...refLine(rate, { label: M.right > 100 ? `${pct(rate)}, ${weighted ? "saver's" : "funds'"} rate` : undefined, at: total, anchor: "start", dx: 6, dy: 4, strong: weighted }),
+        ...refLine(rate, { label: M.right > 100 ? `${pct(rate)}, ${weighted ? "saver’s" : "funds'"} rate` : undefined, at: total, anchor: "start", dx: 6, dy: 4, strong: weighted }),
       ],
       scales: {
         x: { scale: scaleLinear().domain([0, total]), axis: { ticks: { values: ticks, format: (v) => yy(at.get(v)) } } },
@@ -95,7 +95,7 @@ function drawCharts() {
   const n = cur.rows.length, from = cur.rows[0].y, to = cur.rows[n - 1].y;
   const span = cur.reversed ? `${from}–${to} in reverse` : `${from}–${to}`;
   const opts = (weighted) => ({ height: 260, onPick: (b) => pick(b.y), label: weighted
-    ? `Yearly returns of the four funds, ${span}, each year as wide as the saver's average balance that year; saver's rate ${pct(cur.mwrr)}`
+    ? `Yearly returns of the four funds, ${span}, each year as wide as the saver’s average balance that year; saver’s rate ${pct(cur.mwrr)}`
     : `Yearly returns of the four funds, ${span}, each year the same width; funds' rate ${pct(cur.twrr)}` });
   chart($("sr-funds"), definition(cur, false), opts(false));
   chart($("sr-saver"), definition(cur, true), opts(true));
@@ -121,10 +121,10 @@ function render() {
   const best = cur.rows.reduce((a, b) => (b.gain > a.gain ? b : a)), worst = cur.rows.reduce((a, b) => (b.gain < a.gain ? b : a));
   const g = (rs) => Math.pow(rs.reduce((p, o) => p * (1 + o.r), 1), 1 / rs.length) - 1;
   const d = (cur.mwrr - cur.twrr) * 100;
-  $("sr-why").innerHTML = `The saver's rate is ${Math.abs(d).toFixed(2)} points ${d >= 0 ? "above" : "below"} the funds' rate, and the balance ends at ${usd(cur.end)}. ` +
+  $("sr-why").innerHTML = `The saver’s rate is ${Math.abs(d).toFixed(2)} points ${d >= 0 ? "above" : "below"} the funds' rate, and the balance ends at ${usd(cur.end)}. ` +
     `The first five years, when there was little money in, grew ${pct1(g(cur.rows.slice(0, 5)))} a year. The last five, when most of it was in, grew ${pct1(g(cur.rows.slice(-5)))}. ` +
     `The best year in dollars was ${best.y}, at ${kusd(best.gain)}, and the worst was ${worst.y}, at ${kusd(worst.gain)}.` +
-    (rev ? " Reversed, the funds' rate is unchanged; only the saver's rate moves." : "");
+    (rev ? " Reversed, the funds' rate is unchanged; only the saver’s rate moves." : "");
   const cols = [
     { key: "y", label: "Year" }, { key: "slot", label: "Year of saving", value: (o) => o.slot + 1 },
     { key: "r", label: "Funds' return", numeric: true, format: pct1 },
@@ -159,14 +159,14 @@ const tables = [40, 30, 20].map((n) => {
   { let lo = 0, hi = BOOK; for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (fv(mid, n) < half.end) lo = mid; else hi = mid; } half.rate = (lo + hi) / 2; }
   const tw = runs.filter((r) => hit(r.twrr)).length, mw = runs.filter((r) => hit(r.mwrr)).length;
   const box = document.createElement("div");
-  box.innerHTML = `<h3>${n} years<small>${runs.length} runs</small></h3><p>Reached 12%: funds' rate in ${tw} of ${runs.length}, saver's rate in ${mw}.</p><div class="bb-table-wrap"></div>`;
+  box.innerHTML = `<h3>${n} years<small>${runs.length} runs</small></h3><p>Reached 12%: funds' rate in ${tw} of ${runs.length}, saver’s rate in ${mw}.</p><div class="bb-table-wrap"></div>`;
   $("sr-all").appendChild(box);
   const rate = (key, label, sub) => ({ key, label: `${label}<span class="bb-subline">${sub}</span>`, numeric: true, sort: false, format: pct, cls: (v) => (hit(v) ? "hit" : undefined) });
   const t = table(box.querySelector(".bb-table-wrap"), {
     className: "bb-table--nums bb-table--compact",
     columns: [
       { key: "s", label: "Years", text: true, rowHeader: true, sort: false, format: (s) => `${s}–${s + n - 1}` },
-      rate("twrr", "Funds' rate", "TWRR"), rate("mwrr", "Saver's rate", "MWRR"),
+      rate("twrr", "Funds' rate", "TWRR"), rate("mwrr", "Saver’s rate", "MWRR"),
       { key: "end", label: "Ending balance", numeric: true, sort: false, format: usd },
     ],
     rowId: (r) => r.s,

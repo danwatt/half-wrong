@@ -1,9 +1,9 @@
-// "What actually happened" — the book's $500,000 and $40,000, drawn monthly, raised each January by the actual
-// inflation of the year before (or a flat 4%, the book's figure), through every real 20, 25, 30 and 40-year retirement
+// "What actually happened" — the book’s $500,000 and $40,000, drawn monthly, raised each January by the actual
+// inflation of the year before (or a flat 4%, the book’s figure), through every real 20, 25, 30 and 40-year retirement
 // in the record.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 // Drawn with Bluebonnet 1.2: the grid is still drawn by hand (a square per retiree, grouped in blocks by length, each a
-// button that opens its year-by-year dialog) inside a .bb-chart, with floatingTip() and figureData(); the dialog's chart
+// button that opens its year-by-year dialog) inside a .bb-chart, with floatingTip() and figureData(); the dialog’s chart
 // is TanStack lines through chart(); stats() for the tiles, segmented() for the switches, table() for the year by year
 // and for the counts (a section for each length).
 import { defineChart, dot, lineY, text } from "@tanstack/charts";
@@ -14,40 +14,40 @@ import { downloadCSV, floatingTip, segmented, stats, table, tipHTML } from "../v
 
 const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
 const START = 5e5, LENGTHS = [20, 25, 30, 40], BOOK = 2003 + 8.5 / 12, Y0 = 1926, LAST = H.last;
-const FIRST_BOOK = 1992; // Financial Peace, Ramsey's first book
+const FIRST_BOOK = 1992; // Financial Peace, Ramsey’s first book
 const LAST_START = F.last; // every start year in the record; the later ones are still underway
 const m12 = Math.pow(1.12, 1 / 12) - 1, FAC = (Math.pow(1 + m12, 12) - 1) / (12 * m12); // checks at the end of each month
 const DRAWS = { book: 0.08 * START, steel: (0.08 / FAC) * START }; // $40,000, or 7.59%: $37,955
 // retirements that begin before the funds' record (the S&P 500 index only) are hidden unless asked for
-// raise: "cpi", the past year's actual inflation; or "book", a flat 4% every year
+// raise: "cpi", the past year’s actual inflation; or "book", a flat 4% every year
 // the S&P 500 starts in 1960, far enough back for 40-year retirements that ended before the book; early: back to 1926
 const state = { draw: "book", raise: "cpi", early: false }, FROM = 1960;
-const RAISE = { cpi: "raised each January by the past year's inflation", book: "raised 4% each January" };
+const RAISE = { cpi: "raised each January by the past year’s inflation", book: "raised 4% each January" };
 const infl = (y) => H.infl[y - H.first];
 const SERIES = [
   { name: "S&P 500 index", long: "the S&P 500 index (no costs)", first: Y0, r: (y) => H.stocks[y - H.first] },
   { name: "VFINX", long: "VFINX, Vanguard 500 Index Fund", first: F.first, r: (y) => F.compare.SP[y - F.first] },
-  { name: "Four funds", long: "Ramsey's four funds, 25% each", first: F.first, r: (y) => T.reduce((a, t) => a + F.returns[t][y - F.first], 0) / T.length },
+  { name: "Four funds", long: "Ramsey’s four funds, 25% each", first: F.first, r: (y) => T.reduce((a, t) => a + F.returns[t][y - F.first], 0) / T.length },
 ];
 const $ = (s) => document.querySelector(s);
 const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
 const pct = (v, d = 1) => (v < 0 ? "−" : "") + Math.abs(100 * v).toFixed(d) + "%";
 
-// one retirement: $W a year in twelve payments at the end of each month, the rest growing at that year's
-// return spread evenly over its months; each January the check is raised by the past year's inflation, or by
+// one retirement: $W a year in twelve payments at the end of each month, the rest growing at that year’s
+// return spread evenly over its months; each January the check is raised by the past year’s inflation, or by
 // 4% when state.raise is "book". Keeping up is always judged against actual prices.
-// One that hasn't finished yet (partial) runs through the last year of data and is judged as it stands.
+// One that hasn’t finished yet (partial) runs through the last year of data and is judged as it stands.
 function retire(s, st, len, W0) {
   let B = START, W = W0, P = 1, paid = 0, g = 1, gone = null;
   const partial = st + len - 1 > LAST, run = Math.min(len, LAST - st + 1), path = [];
   for (let k = 0; k < run; k++) {
     const y = st + k, m = Math.pow(1 + s.r(y), 1 / 12) - 1, before = paid;
     for (let j = 0; j < 12; j++) {
-      B *= 1 + m; // a month's growth, then the check at the end of the month
+      B *= 1 + m; // a month’s growth, then the check at the end of the month
       if (B < W / 12) { paid += B; B = 0; gone = y; break; }
       B -= W / 12; paid += W / 12;
     }
-    // year by year, for the detail view: that year's return and inflation, what was paid, and where it ended
+    // year by year, for the detail view: that year’s return and inflation, what was paid, and where it ended
     path.push({ y, r: s.r(y), i: infl(y), check: W, paid: paid - before, B, need: START * P * (1 + infl(y)), real: B / (P * (1 + infl(y))) });
     if (gone) break;
     g *= 1 + s.r(y); P *= 1 + infl(y); W *= state.raise === "book" ? 1.04 : 1 + infl(y);
@@ -58,7 +58,7 @@ function retire(s, st, len, W0) {
     outcome: gone ? "out" : real >= START ? "kept" : "shrank" };
 }
 
-// ---------- color: the page's blue for kept pace; red for ran out, pale red for lasted but shrank
+// ---------- color: the page’s blue for kept pace; red for ran out, pale red for lasted but shrank
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
 const hex = (h) => { const n = parseInt(h.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const mix = (c1, c2, u) => { const a = hex(c1), b = hex(c2); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(",")})`; };
@@ -238,7 +238,7 @@ function draw() {
   el("text", { x: L, y: y + 24 }, "Year retired");
   svg.setAttribute("viewBox", `0 0 ${W} ${y + 30}`);
 
-  // ---------- the figure's data: every retirement shown
+  // ---------- the figure’s data: every retirement shown
   const flat = LENGTHS.flatMap((len) => SERIES.flatMap((s) => all[len + s.name]));
   const outcome = (o) => (o.gone ? "Ran out in " + o.gone : (o.partial ? SO_FAR : LABEL)[o.outcome]);
   figureData($("#rw-fig"), flat, [

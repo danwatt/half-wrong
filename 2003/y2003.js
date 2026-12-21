@@ -1,11 +1,11 @@
-// "2003, the year the book came out": the book's 12%, 4% and 8% checked from where a reader stood in 2003, in three points.
-//   1. make 12% or average 12%: the book's claims, and its 2024 edition's 11.59%
+// "2003, the year the book came out": the book’s 12%, 4% and 8% checked from where a reader stood in 2003, in three points.
+//   1. make 12% or average 12%: the book’s claims, and its 2024 edition’s 11.59%
 //   2. before the book: the stretches a 2003 reader could check, and every retirement from 1960 to 2002 as it stood
 //      at the end of 2002
 //   3. after the book: retirements begun 2003 to 2005 three ways, every start year through 2012, and the four funds
 //      from 2003 to 2012
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). The retirement model is the one on eight/: checks at
-// the end of each month, raised 4% each January (the book's inflation) rather than the past year's actual inflation, as
+// the end of each month, raised 4% each January (the book’s inflation) rather than the past year’s actual inflation, as
 // in the Morningstar reports on morningstar/; actual inflation measures what is left, in dollars of the starting year.
 import { categorical, legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureTools, lineChart, refLine, span, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
@@ -17,11 +17,11 @@ const ENDS = [1998, 1999, 2000, 2001, 2002], LENGTHS = [30, 40], AFTER = [2003, 
 const infl = (y) => H.infl[y - H.first];
 const SERIES = {
   sp: { name: "S&P 500 index", long: "the S&P 500 index (no costs)", first: H.first, r: (y) => H.stocks[y - H.first],
-    source: "S&P 500 total returns and inflation (the December to December change in consumer prices): Aswath Damodaran, NYU Stern." },
+    source: "S&P 500 total returns and inflation (December to December CPI-U): Aswath Damodaran (NYU Stern)." },
   vfinx: { name: "VFINX", long: "VFINX, Vanguard 500 Index Fund", first: F.first, r: (y) => F.compare.SP[y - F.first],
-    source: "VFINX total returns at NAV, distributions reinvested (Yahoo Finance); inflation: Aswath Damodaran, NYU Stern." },
-  four: { name: "Ramsey’s four funds", long: "Ramsey's four funds, 25% each", first: F.first, r: (y) => T.reduce((a, t) => a + F.returns[t][y - F.first], 0) / T.length,
-    source: "The four funds' total returns at NAV, distributions reinvested, before the Class A sales charge (fund filings, Capital Group, Yahoo Finance); inflation: Aswath Damodaran, NYU Stern." },
+    source: "VFINX total returns at NAV, distributions reinvested (Yahoo Finance); inflation: Aswath Damodaran (NYU Stern)." },
+  four: { name: "Ramsey’s four funds", long: "Ramsey’s four funds, 25% each", first: F.first, r: (y) => T.reduce((a, t) => a + F.returns[t][y - F.first], 0) / T.length,
+    source: "The four funds' total returns at NAV, distributions reinvested, before the Class A sales charge (fund filings, Capital Group, Yahoo Finance); inflation: Aswath Damodaran (NYU Stern)." },
 };
 const SP = SERIES.sp, FOUR = SERIES.four;
 const $ = (s) => document.querySelector(s);
@@ -57,7 +57,7 @@ function retire(s, st, len, { cpi = false, to = LAST } = {}) {
   return { s, st, len, to, byCpi: cpi, run, gone, B, real, paid, path, partial: st + len - 1 > to, ...stretch(s, st, end),
     outcome: gone ? "out" : real >= START ? "kept" : "shrank" };
 }
-const STATUS = { out: "Ran out", shrank: "Lasted, but shrank", kept: "Kept up with prices" };
+const STATUS = { out: "Ran out of money", shrank: "Lasted, but shrank", kept: "Kept up with inflation" }; // the words on model/
 const YBY_INV = { sp: "sp", vfinx: "vf", four: "four" };
 const keyOf = (s) => Object.keys(SERIES).find((k) => SERIES[k] === s);
 const ybyHref = (o) => `../year-by-year/#st=${o.st}&inv=${YBY_INV[keyOf(o.s)]}&len=${o.len}${o.byCpi ? "&raise=cpi" : ""}`;
@@ -133,12 +133,12 @@ function strip(el, rows, { years }) {
   const axis = `<div class="y3-strip__row y3-strip__axis" aria-hidden="true"><div></div><div class="y3-strip__cells" style="grid-template-columns:${cols}">${years.map((y) => `<span>${y % 10 === 0 ? y : ""}</span>`).join("")}</div></div>`;
   el.innerHTML = top + rows.map(row).join("") + axis;
 }
-// the strip's key: [class, text] pairs
+// the strip’s key: [class, text] pairs
 const KEY = (items) => items.map(([c, t]) => `<span class="y3-strip__key"><i class="${c.split(" ").map((x) => "y3-strip__cell--" + x).join(" ")}"></i>${t}</span>`).join("");
 
 const Y2002 = YEARS.filter((y) => y <= 2002);
 strip($("#strip-2002"), [{ label: "S&amp;P 500, at the end of 2002", s: SP, len: 30, to: 2002 }], { years: YEARS.filter((y) => y <= 2003) });
-$("#strip-2002-key").innerHTML = KEY([["out", "Had run out"], ["shrank going", "Still going, behind prices"], ["kept going", "Still going, ahead of prices"]]);
+$("#strip-2002-key").innerHTML = KEY([["out", "Had run out of money"], ["shrank going", "Falling behind so far"], ["kept going", "On track so far"]]);
 const in2002 = Y2002.map((st) => retire(SP, st, 30, { to: 2002 }));
 const early = in2002.filter((o) => o.st <= 1974);
 $("#strip-2002-title").textContent = early.every((o) => o.gone) && in2002.filter((o) => o.st > 1974).every((o) => !o.gone)
@@ -151,7 +151,7 @@ const outCount = after.filter((o) => o.gone).length, keptCount = after.filter((o
 stats($("#after-tiles"), [
   { label: `Inflation, 2003–${LAST}`, value: `${pct(spAvg.infl)} a year`, compare: "the book plans on 4%" },
   { label: "Already ran out", value: `${outCount} of ${after.length}`, compare: `by the end of ${LAST}` },
-  { label: "Kept up with prices", value: `${keptCount} of ${after.length}`, compare: `so far, at the end of ${LAST}` },
+  { label: "Kept up with inflation", value: `${keptCount} of ${after.length}`, compare: `so far, at the end of ${LAST}` },
 ]);
 table($("#after-table"), {
   columns: [
@@ -208,7 +208,7 @@ strip($("#strip-final"), [
   { label: "S&amp;P 500", s: SP, len: 30, to: LAST },
   { label: "Ramsey’s four funds", s: FOUR, len: 30, to: LAST },
 ], { years: YEARS });
-$("#strip-final-key").innerHTML = KEY([["out", "Ran out"], ["shrank", "Lasted 30 years, but behind prices"], ["kept", "Kept up for 30 years"], ["shrank going", "Still going, behind prices"], ["kept going", "Still going, ahead of prices"]]);
+$("#strip-final-key").innerHTML = KEY([["out", "Ran out of money"], ["shrank", "Lasted, but shrank"], ["kept", "Kept up with inflation"], ["shrank going", "Falling behind so far"], ["kept going", "On track so far"]]);
 const spSix = [2003, 2004, 2005, 2006, 2007, 2008].map((st) => retire(SP, st, 30));
 $("#strip-final-title").textContent = spSix.every((o) => o.gone)
   ? "Every S&P 500 retirement begun from 2003 to 2008 ran out"

@@ -1,4 +1,4 @@
-// Ramsey's four funds: a share-class switch (Class A or R-1..R-6), a year-by-year strip of returns (four funds,
+// Ramsey’s four funds: a share-class switch (Class A or R-1..R-6), a year-by-year strip of returns (four funds,
 // the 25% mix, an S&P 500 index fund) and a table of compounded rates.
 // Data: ../explainer-4/funds.js (Class A, VFINX) and r-shares.js (R classes).
 // Drawn with Bluebonnet 1.2: segmented() for the class switch, heatStrip() for the two year grids (with legend(),
@@ -14,7 +14,7 @@ const ROLE = { "growth and income": "Growth and income", growth: "Growth", inter
 const CLASSES = ["A", ...RS.classes.map((c) => c.id)];
 const firstOf = (c) => (c === "A" ? F.first : RS.classes.find((x) => x.id === c).first);
 
-// Expense ratios (gross = net) from each class's Capital Group fund page, as of its latest prospectus:
+// Expense ratios (gross = net) from each class’s Capital Group fund page, as of its latest prospectus:
 // ICA 3/1/2026, GFA 11/1/2026, WGI 2/1/2026, NPF 12/1/2025. Percent a year.
 const CG = "https://www.capitalgroup.com/individual/investments/mutual-funds/details/";
 const CODE = { AIVSX: "ica", AGTHX: "gfa", CWGIX: "wgi", ANWPX: "npf" };
@@ -27,7 +27,7 @@ const cgUrl = (k, c) => CG + CODE[k] + "-" + (c === "A" ? "a" : c.replace("-", "
 const ticker = (k, c) => (c === "A" ? k : RS.tickers[c][k]);
 const avg = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 
-// yearly returns for one fund in one class, aligned to YEARS (null before the class's first full year)
+// yearly returns for one fund in one class, aligned to YEARS (null before the class’s first full year)
 const series = (k, c) => (c === "A" ? F.returns[k] : YEARS.map((y) => (y < firstOf(c) ? null : RS.returns[c][k][y - firstOf(c)])));
 const mixOf = (c) => YEARS.map((_, i) => { const v = KEYS.map((k) => series(k, c)[i]); return v.includes(null) ? null : avg(v); });
 
@@ -47,7 +47,7 @@ const cagr = (a) => Math.pow(a.reduce((p, r) => p * (1 + r), 1), 1 / a.length) -
 const grow = (a) => a.reduce((p, r) => p * (1 + r), 1);
 const slice = (a, from, to) => a.slice(from - F.first, to - F.first + 1);
 
-// color buckets: gains on the Big Sky diverging blues (div-5..7), losses in the site's loss red (chart-5), deeper
+// color buckets: gains on the Big Sky diverging blues (div-5..7), losses in the site’s loss red (chart-5), deeper
 // for bigger losses, so "blue years gained, red years lost" holds
 const lossRed = (p) => `color-mix(in srgb, var(--chart-5) ${p}%, var(--surface-raised))`;
 const BUCKETS = [
@@ -62,11 +62,11 @@ const bucket = (r) => BUCKETS.find((b) => r < b.max || b.max === Infinity);
 const fill = (r) => bucket(r).c;
 const faded = (c) => `color-mix(in srgb, ${c} 45%, transparent)`;
 
-// ---- year grids: one cell per fund per year (heatStrip), the fund's ticker under its name ----
+// ---- year grids: one cell per fund per year (heatStrip), the fund’s ticker under its name ----
 let cls = "A", ROWS = [];
 
 // draws rows ({label, sub, r: returns aligned to years, null = no data, fade(i)}) into el; hover outlines the
-// year in every row and shows every row's return that year
+// year in every row and shows every row’s return that year
 function grid(el, rows, years, o) {
   heatStrip(el, {
     rows: rows.map((row) => ({ ...row, values: row.r })),
@@ -82,14 +82,14 @@ function grid(el, rows, years, o) {
     },
   });
   el.querySelectorAll(".bb-heatstrip__label").forEach((n, j) => { n.innerHTML = `${esc(rows[j].label)}<span class="bb-subline">${esc(rows[j].sub)}</span>`; });
-  // the book's year: a dashed rule through every row, and its label above the first
+  // the book’s year: a dashed rule through every row, and its label above the first
   el.querySelector(".ff-book")?.remove();
   const bi = years.indexOf(BOOK);
   if (bi >= 0) {
     el.querySelectorAll(".bb-heatstrip__cells").forEach((svg) => svg.insertAdjacentHTML("beforeend", `<line class="ff-book-rule" x1="${bi}" x2="${bi}" y1="0" y2="1"/>`));
     el.insertAdjacentHTML("beforeend", `<div class="ff-book" style="--at:${bi / years.length}" aria-hidden="true"><span>The book, 2003</span></div>`);
   }
-  // outline the hovered year in every row, drawn last so neighbors don't cover the outline
+  // outline the hovered year in every row, drawn last so neighbors don’t cover the outline
   if (!el._ffHot) {
     el._ffHot = true;
     let hot = [];
@@ -194,7 +194,7 @@ function rText() {
 }
 
 // ---- TSP: C, S and I Funds and Ramsey Solutions' two mixes ----
-// Total expense ratios from tsp.gov's fund pages, as of December 31, 2025. Percent a year.
+// Total expense ratios from tsp.gov’s fund pages, as of December 31, 2025. Percent a year.
 const TS = window.TSP, TSP_EXP = { C: 0.035, S: 0.051, I: 0.048 };
 const TFIRST = Math.max(TS.first.S, TS.first.I), TLAST = Math.min(TS.last, F.last);
 const TYEARS = Array.from({ length: TLAST - TFIRST + 1 }, (_, i) => TFIRST + i);

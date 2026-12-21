@@ -134,7 +134,7 @@
   </div>
 
   <h2 id="h-hist">Which years of history</h2>
-  <p>Every stretch uses the S&amp;P 500's yearly total return, dividends included, from 1872 to 2025. A plan of 60 years or more leaves room for only a few back-to-back stretches, so the calculator can also reuse years: every saving stretch paired with every retirement stretch, even when they overlap.</p>
+  <p>Every stretch uses the S&amp;P 500’s yearly total return, dividends included, from 1872 to 2025. A plan of 60 years or more leaves room for only a few back-to-back stretches, so the calculator can also reuse years: every saving stretch paired with every retirement stretch, even when they overlap.</p>
   <div class="bb-controls bb-wide">
     <div class="bb-control"><span class="bb-control__label">Years</span>
       <div class="bb-seg" id="seg-mode" role="group" aria-label="How to use the years"><button type="button" data-value="run">Back to back</button><button type="button" data-value="mix">Reuse years</button></div></div>
@@ -163,7 +163,7 @@
     <div class="bb-legend bb-legend--inline" id="path-legend" aria-hidden="true"></div>
     <div class="cx-focus" id="focus-bar" aria-live="polite"></div>
     <div class="bb-chart__plot cx-path" id="path-plot"><svg id="path" role="img" aria-label="Balance over the whole plan, for every stretch of history"></svg></div>
-    <p class="bb-chart__source">S&amp;P 500 total returns and inflation: Robert Shiller (1872–1927) and Aswath Damodaran, NYU Stern (from 1928).</p>
+    <p class="bb-chart__source">S&amp;P 500 total returns and inflation: Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.</p>
   </figure>
 
   <h2 id="h-sv" class="cx-sv">Saving: the balance on the day you retire</h2>
@@ -176,7 +176,7 @@
     </div>
     <div class="bb-legend bb-legend--inline" id="sv-legend" aria-hidden="true"></div>
     <div class="bb-chart__plot" id="sv" data-label="Balance at retirement for each saving stretch, by the year saving began"></div>
-    <p class="bb-chart__source">S&amp;P 500 total returns and inflation: Robert Shiller (1872–1927) and Aswath Damodaran, NYU Stern (from 1928).</p>
+    <p class="bb-chart__source">S&amp;P 500 total returns and inflation: Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.</p>
   </figure>
 
   <h2 id="h-rt" class="cx-rt">Retirement: what was left at the end</h2>
@@ -189,7 +189,7 @@
     </div>
     <div class="bb-legend bb-legend--inline" id="rt-legend" aria-hidden="true"></div>
     <div class="bb-chart__plot" id="rt" data-label="Balance at the end of retirement as a multiple of the balance at the start, for each retirement stretch, by the year it began"></div>
-    <p class="bb-chart__source">S&amp;P 500 total returns and inflation: Robert Shiller (1872–1927) and Aswath Damodaran, NYU Stern (from 1928).</p>
+    <p class="bb-chart__source">S&amp;P 500 total returns and inflation: Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.</p>
   </figure>
 
   <details class="bb-methods bb-wide cx-rt" id="rows-box">
@@ -203,12 +203,12 @@
   <h2 id="h-how">How it figures</h2>
   <p>These follow the same rules as the rest of the site, laid out on <a href="../model/">How the retirements are modeled</a>, with your own numbers in place of the book’s.</p>
   <ul>
-    <li><b>Returns.</b> The S&amp;P 500 with dividends reinvested, one number for each calendar year: Aswath Damodaran's figures from 1928, and Robert Shiller's S&amp;P composite before that. No fund costs or taxes are taken out. Each year's return is spread evenly over its twelve months.</li>
+    <li><b>Returns.</b> The S&amp;P 500 with dividends reinvested, one number for each calendar year: Aswath Damodaran’s figures from 1928, and Robert Shiller’s S&amp;P composite before that. No fund costs or taxes are taken out. Each year’s return is spread evenly over its twelve months.</li>
     <li><b>Saving.</b> Monthly contributions go in at the start of each month; a yearly one goes in on January 1. A raise takes effect each January, starting with the second year. Contributions stop after the years you give, and the balance keeps growing until you retire.</li>
-    <li><b>Retirement.</b> You retire on January 1. The first year's pay is the percentage you give of that day's balance, paid in twelve checks at the end of each month. Each January it is raised by the percentage you give. If the balance can't cover a check, the money has run out.</li>
+    <li><b>Retirement.</b> You retire on January 1. The first year’s pay is the percentage you give of that day’s balance, paid in twelve checks at the end of each month. Each January it is raised by the percentage you give. If the balance can’t cover a check, the money has run out.</li>
     <li><b>Kept up or shrank.</b> A retirement that lasted kept up when the balance at the end bought at least as much as the balance on the day you retired, after actual inflation; otherwise it shrank.</li>
     <li><b>Reusing years.</b> With “Reuse years,” the saving stretches and the retirement stretches are picked separately, and every pair is run. Because the pay is a percentage of the balance, whether the money lasts depends only on the retirement years; the saving years decide how many dollars that is.</li>
-    <li><b>Start-year dollars.</b> Dollars are divided by the actual rise in prices from the start of saving, through the years used. When years are reused, that is the saving years' inflation and then the retirement years'. The steady-rate plan is left in plain dollars, so it is shown only with plain dollars.</li>
+    <li><b>Start-year dollars.</b> Dollars are divided by the actual rise in prices from the start of saving, through the years used. When years are reused, that is the saving years’ inflation and then the retirement years’. The steady-rate plan is left in plain dollars, so it is shown only with plain dollars.</li>
   </ul>
 </article>
 <script src="../data.js?v=1"></script>

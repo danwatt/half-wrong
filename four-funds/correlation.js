@@ -1,4 +1,4 @@
-// Ramsey's four funds: how closely each one has moved with the S&P 500 over time. Correlation of monthly total
+// Ramsey’s four funds: how closely each one has moved with the S&P 500 over time. Correlation of monthly total
 // returns with VFINX (Vanguard 500 Index) over every rolling 3 or 5-year window, from monthly.js.
 // Class A only (the other share classes hold the same portfolio, so they move the same way).
 // Drawn with Bluebonnet 1.2: lineChart() with figureData(), table() for then and now, segmented() for the window.
@@ -21,7 +21,7 @@ const SERIES = [
 const $ = (s) => document.querySelector(s);
 const fix = (v) => v.toFixed(2);
 
-// the mix: 25% in each fund every January, left to drift with each fund's returns through the year
+// the mix: 25% in each fund every January, left to drift with each fund’s returns through the year
 R.MIX = (() => {
   const out = [];
   let w = null;

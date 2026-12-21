@@ -1,8 +1,8 @@
-// "Why the four funds lasted longer than VFINX": the yearly gap between Ramsey's four funds (25% each,
+// "Why the four funds lasted longer than VFINX": the yearly gap between Ramsey’s four funds (25% each,
 // rebalanced every January) and VFINX, 1977–2025, and a swap test that gives VFINX the four funds' returns
-// in a few years to see how many retirements those years account for. Retirements use the same model as
-// "What actually happened": $500,000, $40,000 the first year paid at the end of each month, raised each
-// January by the past year's inflation.
+// in a few years to see how many retirements those years account for. On four-funds/ (moved from eight/).
+// Retirements use the same model as eight/ "What actually happened": $500,000, $40,000 the first year paid at the end of each month, raised each
+// January by the past year’s inflation.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 // Drawn with Bluebonnet 1.2: TanStack rect bars through chart(), colored through a color scale, span() for the two
 // stretches that decide it, figureData() for the data, table() for both tables.
@@ -46,7 +46,7 @@ const yTicks = [];
 for (let v = lo; v <= hi + 1e-9; v += 0.05) yTicks.push(v);
 const decades = [];
 for (let y = 1980; y <= LAST; y += 10) decades.push(y);
-// the book's line sits inside 2003's slot, as far in as September is into the year
+// the book’s line sits inside 2003's slot, as far in as September is into the year
 const bookX = Math.floor(BOOK) - 0.5 + (BOOK % 1);
 chart($("#fourvf"), (width) => {
   const wide = width >= 640, px = (width - 60) / bars.length;
@@ -79,7 +79,7 @@ figureData($("#fv-fig"), bars, [
   { key: (b) => vf(b.y), label: "VFINX", numeric: true, format: (v) => plain(v) },
   { key: "d", label: "Difference", numeric: true, format: (v) => pct(v) },
 ], {
-  caption: `The four funds' yearly return minus VFINX's, ${F0}–${LAST}`, name: "four-funds-minus-vfinx",
+  caption: `The four funds' yearly return minus VFINX’s, ${F0}–${LAST}`, name: "four-funds-minus-vfinx",
   csv: bars.map((b) => ({ year: b.y, four_funds: +four(b.y).toFixed(6), vfinx: +vf(b.y).toFixed(6), difference: +b.d.toFixed(6) })),
 });
 
@@ -114,7 +114,7 @@ function sofar(r, st) {
   return { gone: false, B, real: B / P, outcome: B / P >= START ? "kept" : "shrank" };
 }
 const span_ = (mo) => { const y = Math.floor(mo / 12), m = mo % 12; return `${y} year${y === 1 ? "" : "s"}` + (m ? `, ${m} month${m === 1 ? "" : "s"}` : ""); };
-// a dot in the outcome's color: kept up azure, ran out red, lasted but shrank pale red
+// a dot in the outcome’s color: kept up azure, ran out red, lasted but shrank pale red
 const DOT = { kept: "var(--chart-1)", shrank: "color-mix(in srgb, var(--danger) 30%, var(--surface-raised))", out: "var(--danger)" };
 const dot = (o) => `<span class="bb-dot bb-dot--square" style="--bb-swatch:${DOT[o]}"></span>`;
 const cell = (o, st) => o.gone

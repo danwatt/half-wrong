@@ -19,7 +19,7 @@ function demo(box, cfg) {
   const colors = categorical(ORDERS.map((o) => o.name));
   const color = (name) => colors.range[colors.domain.indexOf(name)];
   legend($(".bb-legend"), colors, { line: true });
-  // the balance at the start and at the end of each year; money moves on January 1, then the year's return
+  // the balance at the start and at the end of each year; money moves on January 1, then the year’s return
   const run = (o) => {
     const d = state.flow === "out" ? -FLOW : state.flow === "in" ? FLOW : 0, bal = [START];
     let B = START;
@@ -35,7 +35,7 @@ function demo(box, cfg) {
 
     // ---------- chart: one line per order, a dot at each year end, the name and end balance at the right
     const rows = ORDERS.flatMap((o, k) => bals[k].map((v, y) => ({ order: o.name, y, v, r: y ? o.r[y - 1] : null, year: o.years && y ? o.years[y - 1] : null })));
-    const moved = state.flow === "none" ? null : `${money(FLOW)} ${state.flow === "out" ? "taken out" : "put in"} on January 1, then the year's return`;
+    const moved = state.flow === "none" ? null : `${money(FLOW)} ${state.flow === "out" ? "taken out" : "put in"} on January 1, then the year’s return`;
     const top = Math.ceil(Math.max(...rows.map((d) => d.v)) / 50000) * 50000;
     chart(plot, lineChart(rows, {
       x: "y", y: "v", z: "order", color: colors, points: true, crosshair: true,
@@ -54,7 +54,7 @@ function demo(box, cfg) {
       { key: "v", label: "Balance", numeric: true, format: money },
     ], { caption: cfg.label, name: cfg.name, csv: rows.map((d) => ({ order: d.order, year: d.y, calendar_year: d.year ?? "", return: d.r ?? "", balance: Math.round(d.v) })) });
 
-    // ---------- table: each year's return and the balance at its end, side by side, one group per order;
+    // ---------- table: each year’s return and the balance at its end, side by side, one group per order;
     // a stretch of real years gets its own Year column inside its group
     const real = ORDERS.some((o) => o.years);
     const columns = [{ key: "label", label: real ? "" : "Year", rowHeader: true, sort: false }];

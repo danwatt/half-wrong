@@ -52,7 +52,7 @@ const quant = (s, p) => { const i = (s.length - 1) * p, lo = Math.floor(i), hi =
 const range = (a, b) => { const r = []; for (let y = a; y <= b; y++) r.push(y); return r; };
 const plural = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many || one + "s"}`;
 
-// ---------- the math. rOf(k): that year's return; iOf(k): that year's inflation (0 for the steady plan)
+// ---------- the math. rOf(k): that year’s return; iOf(k): that year’s inflation (0 for the steady plan)
 // Saving: monthly contributions at the start of each month, a yearly one on January 1; raised each January from year 2.
 function save(rOf, iOf, N) {
   const CY = Math.min(st.cy, N), g = st.craise ? st.cg / 100 : 0, yearly = st.freq === "year";
@@ -67,7 +67,7 @@ function save(rOf, iOf, N) {
   }
   return { B, P, put, B_, P_, cagr: N ? Math.pow(G, 1 / N) - 1 : null };
 }
-// Retirement from a balance of 1 (everything scales with the balance): the first year's pay is st.pay% of it,
+// Retirement from a balance of 1 (everything scales with the balance): the first year’s pay is st.pay% of it,
 // in twelve checks at the end of each month, raised each January. q_: the balance at each year end.
 function retire(rOf, iOf, R) {
   const p = st.pay / 100, g = st.praise ? st.pg / 100 : 0;
@@ -139,7 +139,7 @@ function compute() {
   RUN.bySave = new Map(); RUN.byRet = new Map();
   combos.forEach((c) => { if (!RUN.bySave.has(c.S.s)) RUN.bySave.set(c.S.s, []); RUN.bySave.get(c.S.s).push(c); if (!RUN.byRet.has(c.T.t)) RUN.byRet.set(c.T.t, []); RUN.byRet.get(c.T.t).push(c); });
 }
-// a pair's balance at each year of the plan, in the dollars picked
+// a pair’s balance at each year of the plan, in the dollars picked
 const pathOf = (c) => {
   const { N, R, real } = RUN, out = new Array(N + R + 1);
   for (let k = 0; k <= N; k++) out[k] = real ? c.S.B_[k] / c.S.P_[k] : c.S.B_[k];
@@ -169,7 +169,7 @@ function comboTip(c) {
     rows: [
       ...(N ? [["Put in", money(S.put)], [`Returns, ${S.s}–${S.s + N - 1}`, `${pct(S.cagr)} a year`]] : []),
       ["Balance at retirement", dl(S.B, S.P)],
-      ["First year's pay", `${dl(c.pay, S.P)} (${dl(c.pay / 12, S.P)}/mo)`],
+      ["First year’s pay", `${dl(c.pay, S.P)} (${dl(c.pay / 12, S.P)}/mo)`],
       T.cagr != null && [T.gone ? `Returns, ${T.t}–${T.t + T.gone - 2}` : `Returns, ${T.t}–${T.t + R - 1}`, `${pct(T.cagr)} a year`],
       ["Paid out in all", dl(c.B * T.paid, S.P * T.P)],
       !T.gone && [`Left at the end of ${T.t + R - 1}`, dl(c.end, S.P * T.P)],
@@ -191,7 +191,7 @@ function drawTiles() {
   stats($("#tiles"), [
     { label: `Lasted all ${R} years`, value: `<span style="color:var(--${lasted === n ? "chart-1" : "danger"})">${lasted}</span>`, unit: `of ${n.toLocaleString("en-US")}`, note: `${pct(lasted / n, 0)}; ${kept} kept up with prices` },
     N && { label: "Balance at retirement", value: short(med), note: `typical; ${short(mn)} to ${short(mx)}` },
-    { label: "First year's pay", value: short(median(pays)), note: `${pays.length > 1 ? "typical, " : ""}${short(median(pays) / 12)} a month${pays.length > 1 ? `; ${short(Math.min(...pays))} to ${short(Math.max(...pays))}` : ""}` },
+    { label: "First year’s pay", value: short(median(pays)), note: `${pays.length > 1 ? "typical, " : ""}${short(median(pays) / 12)} a month${pays.length > 1 ? `; ${short(Math.min(...pays))} to ${short(Math.max(...pays))}` : ""}` },
     { label: `Left after ${R} years`, value: ends.length ? short(median(ends)) : "—", note: outs.length ? `typical of those that lasted; ${outs.length} ran out, the soonest in year ${Math.min(...outs)}` : "typical; none ran out" },
     !real && { label: `Steady ${+st.steady.toFixed(2)}% a year`, value: short(plan.S.B), note: plan.T.gone ? `at retirement; runs out in year ${plan.T.gone}` : `at retirement, ${short(plan.pay)} the first year, ${short(plan.end)} left at the end` },
   ]);
@@ -202,11 +202,11 @@ function drawTiles() {
     : !N ? `the ${plural(n, "retirement")} of ${R} years that began from ${RUN.tStarts[0]} to ${RUN.tStarts[RUN.tStarts.length - 1]}` : `${plural(n, "pair")}: ${N ? `${plural(RUN.svList.length, "saving stretch", "saving stretches")} of ${N} years, from ${RUN.sStarts[0]} to ${RUN.sStarts[RUN.sStarts.length - 1]}, each paired with ` : ""}${plural(RUN.tStarts.length, "retirement")} of ${R} years, beginning from ${RUN.tStarts[0]} to ${RUN.tStarts[RUN.tStarts.length - 1]}`;
   const beat = real ? null : RUN.svList.length ? RUN.svList.filter((S) => S.B >= plan.S.B).length : null;
   $("#summary").innerHTML = `Out of ${yrs}, the money lasted all ${R} years in <b>${lasted}</b> and ran out in <b>${n - lasted}</b>. ` +
-    (beat != null && N ? `${beat} of the ${RUN.svList.length} saving stretches reached the steady ${+st.steady.toFixed(2)}% plan's ${short(plan.S.B)}. ` : "") +
+    (beat != null && N ? `${beat} of the ${RUN.svList.length} saving stretches reached the steady ${+st.steady.toFixed(2)}% plan’s ${short(plan.S.B)}. ` : "") +
     (st.mode === "mix" && N ? "Since the pay is a share of the balance, whether it lasted depends only on the retirement years; the saving years set how many dollars that was." : "");
 }
 
-// ---------- the path chart: every pair's balance over the whole plan. Drawn by hand: up to 600 lines (bands past
+// ---------- the path chart: every pair’s balance over the whole plan. Drawn by hand: up to 600 lines (bands past
 // that), the one nearest the pointer picked out, and the pairs behind a picked bar picked out with it.
 function drawPath() {
   const svg = $("#path"), el = mk(svg); svg.innerHTML = "";
@@ -382,7 +382,7 @@ function drawSave() {
         rows: [["Put in", money(S.put)], ["Returns, compounded", `${pct(S.cagr)} a year`],
           ["Prices rose", `${pct(Math.pow(S.P, 1 / N) - 1)} a year`],
           ["Balance at retirement", money(S.B)], [`In ${S.s} dollars`, money(S.B / S.P)],
-          ["First year's pay", `${dl((S.B * st.pay) / 100, S.P)}`]],
+          ["First year’s pay", `${dl((S.B * st.pay) / 100, S.P)}`]],
         foot: `Click to pick out its ${RUN.tStarts.length} retirements` };
     } });
   legend($("#sv-legend"), [
@@ -449,7 +449,7 @@ function drawTable() {
     ...(N ? [{ key: "saved", label: "Saved", text: true, rowHeader: true, value: (c) => `${c.S.s}–${c.S.s + N - 1}` }] : []),
     { key: "retired", label: "Retired", text: true, rowHeader: !N, value: (c) => `${c.T.t}–${c.T.t + R - 1}` },
     ...(N ? [{ key: "bal", label: "Balance at retirement", text: false, value: (c) => dl(c.S.B, c.S.P) }] : []),
-    { key: "pay", label: "First year's pay", text: false, value: (c) => dl(c.pay, c.S.P) },
+    { key: "pay", label: "First year’s pay", text: false, value: (c) => dl(c.pay, c.S.P) },
     { key: "paid", label: "Paid out in all", text: false, value: (c) => dl(c.B * c.T.paid, c.S.P * c.T.P) },
     { key: "end", label: "At the end", text: false, value: (c) => (c.T.gone ? `ran out ${c.T.t + c.T.gone - 1}` : dl(c.end, c.S.P * c.T.P)), cls: (v, c) => (c.T.gone ? "out" : undefined) },
   ] });
@@ -502,7 +502,7 @@ function render() {
   if (focus && !RUN.combos.some((c) => matches(c, focus))) focus = null;
   const n = RUN.combos.length;
   $("#hist-note").innerHTML = st.mode === "run"
-    ? `${plural(n, "stretch", "stretches")} of ${st.ny + st.ry} years fit, saving from ${RUN.sStarts[0]} through ${RUN.sStarts[n - 1]}${RUN.sStarts[n - 1] < LAST - st.ny ? `; later ones haven't finished by ${LAST}` : ""}.`
+    ? `${plural(n, "stretch", "stretches")} of ${st.ny + st.ry} years fit, saving from ${RUN.sStarts[0]} through ${RUN.sStarts[n - 1]}${RUN.sStarts[n - 1] < LAST - st.ny ? `; later ones haven’t finished by ${LAST}` : ""}.`
     : `${plural(RUN.N ? RUN.svList.length : 1, "saving stretch", "saving stretches")} × ${plural(RUN.tStarts.length, "retirement")} = ${plural(n, "pair")}.` + (n > LINES_MAX ? " That many are drawn as bands rather than one line each." : "");
   drawTiles(); drawPath(); drawSave(); drawRet(); drawTable(); applyFocus();
 }

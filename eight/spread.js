@@ -1,10 +1,10 @@
 // "Was it really 8%?" — returns minus inflation over every real 20, 25, 30 and 40-year stretch, placed at the
-// year it ended (so the book's date splits what a reader could have known from what came after), against the
-// book's 12% − 4% = 8%. Two measures:
-//   avg:  the book's way, the simple average of each year's return minus the simple average of each year's inflation
+// year it ended (so the book’s date splits what a reader could have known from what came after), against the
+// book’s 12% − 4% = 8%. Two measures:
+//   avg:  the book’s way, the simple average of each year’s return minus the simple average of each year’s inflation
 //   grew: what the money actually grew at after inflation, (growth ÷ price rise) ^ (1/years) − 1
 // Hover shows how a retirement over the same years did: $500,000, $40,000 the first year paid at the end of each
-// month, raised each January by the past year's inflation (the same model as "What actually happened").
+// month, raised each January by the past year’s inflation (the same model as "What actually happened").
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 // Drawn with Bluebonnet 1.2: lineChart (TanStack Charts) with span() for the stretches that ended before the book,
 // refLine() for the 8% and the books, stats() for the tiles, segmented() for the switches, figureData() for the data,
@@ -23,7 +23,7 @@ const SERIES = [
   { key: "vf", name: "VFINX", first: F.first, r: (y) => F.compare.SP[y - F.first] },
   { key: "four", name: "Four funds", first: F.first, r: (y) => T.reduce((a, t) => a + F.returns[t][y - F.first], 0) / T.length },
 ];
-// the site's colors for these three: the four funds azure, the S&P 500 index deep gold, VFINX teal
+// the site’s colors for these three: the four funds azure, the S&P 500 index deep gold, VFINX teal
 const COLOR = { four: "var(--chart-1)", sp: "var(--chart-2)", vf: "var(--chart-3)" };
 const state = { measure: "avg", len: 30 };
 const $ = (s) => document.querySelector(s);
@@ -52,8 +52,8 @@ const segs = {
   len: segmented($("#sp-len"), { onChange: (v) => { state.len = +v; draw(); } }),
 };
 
-// x is the stretch's last year, so a point at 2002 ended in December 2002. A book's line sits between the last
-// stretch that had ended when it came out and the first that hadn't: Sept 2003 at 2002 + 8.5/12, and Financial
+// x is the stretch’s last year, so a point at 2002 ended in December 2002. A book’s line sits between the last
+// stretch that had ended when it came out and the first that hadn’t: Sept 2003 at 2002 + 8.5/12, and Financial
 // Peace (month unknown) halfway through 1991–1992.
 const AT = { book: BOOK - 1, first: FIRST_BOOK - 0.5 };
 // the books: dashed ink rules, each labeled to the left of its line, a row apart
@@ -89,7 +89,7 @@ function draw() {
     return { label: `${s.name}: ${len}-year stretches that ${m === "avg" ? "averaged" : "grew"} 8% or more over inflation`, value: `${hit} of ${rows.length}`,
       compare: `The middle one: ${pct(median(rows.map((r) => r[m])))} a year.` };
   }));
-  $("#sp-title").textContent = `Returns minus inflation, ${m === "avg" ? "averaged the book's way" : "what the money grew at"}, every ${len}-year stretch`;
+  $("#sp-title").textContent = `Returns minus inflation, ${m === "avg" ? "averaged the book’s way" : "what the money grew at"}, every ${len}-year stretch`;
 
   // ---------- chart
   const firstEnd = Y0 + len - 1;
@@ -97,7 +97,7 @@ function draw() {
   const lo = Math.min(0, Math.floor(Math.min(...all) / 0.02) * 0.02), hi = Math.max(0.12, Math.ceil(Math.max(...all) / 0.02) * 0.02);
   const ticks = [];
   for (let v = lo; v <= hi + 1e-9; v += 0.02) ticks.push(v);
-  // stretches that had ended by the time the book came out: the ones ending by 2002, left of the book's line
+  // stretches that had ended by the time the book came out: the ones ending by 2002, left of the book’s line
   const rows = data.flatMap(({ s, rows }) => rows.map((r) => ({ name: s.name, st: r.st, end: r.end, v: r[m] })));
   const decades = [];
   for (let y = Math.ceil(firstEnd / 10) * 10; y <= LAST; y += 10) decades.push(y);
@@ -123,7 +123,7 @@ function draw() {
             ...here.map((r) => [r.s.name, `${pct(r.avg)} · ${pct(r.grew)}`, COLOR[r.s.key]]),
             "Retirement over the same years",
             ...here.map((r) => [r.s.name, r.gone ? "Ran out in " + r.gone : LABEL[r.outcome]]),
-            `Averaged: ${pct(here[0].avgI)} average inflation taken from each one's average return. Grew: what the money grew at after inflation.`,
+            `Averaged: ${pct(here[0].avgI)} average inflation taken from each one’s average return. Grew: what the money grew at after inflation.`,
           ],
         };
       }),

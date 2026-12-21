@@ -1,7 +1,7 @@
 // Two charts on the averages page. 1. The two made-up four-year examples from the tables, against a steady 12%.
 // 2. "Over a long stretch": $10,000 in the S&P 500 from 1926 to 2002, against a steady climb at the simple average
 // and a steady climb at the compounded rate. The compounded line ends where the real money ends; the average line
-// doesn't. Drawn with Bluebonnet 1.2 like sequence/: lineChart (TanStack Charts), segmented() for the scale switch,
+// doesn’t. Drawn with Bluebonnet 1.2 like sequence/: lineChart (TanStack Charts), segmented() for the scale switch,
 // figureData() for the folded data table and the PNG and CSV buttons.
 import { categorical, legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureData, lineChart, scaleLog, tipRows, valueAxis, yearAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";

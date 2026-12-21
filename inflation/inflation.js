@@ -1,4 +1,4 @@
-// "Do prices rise 4% a year?": every year's inflation and every 5, 10, 30 and 40-year stretch against the book's 4%.
+// "Do prices rise 4% a year?": every year’s inflation and every 5, 10, 30 and 40-year stretch against the book’s 4%.
 // Reads HIST (../data.js); the Share buttons open the share-card dialog (../social/share.js, cards.js, models.js).
 // Drawn with Bluebonnet 1.2: TanStack rect bars through chart() for the years, lineChart() for the stretches,
 // refLine() and span() for the 4%, the books and the hot stretches, tipRows() tooltips, figureData() for the folded
@@ -27,7 +27,7 @@ const range = (vals, step) => [Math.floor(Math.min(0, ...vals) / step - 1e-9) * 
 const steps = (lo, hi, step) => { const out = []; for (let v = lo; v <= hi + 1e-9; v += step) out.push(v); return out; };
 const ticks = (Y0, width) => { const tick = Y0 < 1900 ? (width < 560 ? 40 : 20) : (width < 560 ? 20 : 10), out = []; for (let y = Math.ceil(Y0 / tick) * tick; y <= LAST; y += tick) out.push(y); return out; };
 
-// colors: a year above the book's 4% in teal (the 30-year line's --chart-3; red would read as a loss), at or below
+// colors: a year above the book’s 4% in teal (the 30-year line’s --chart-3; red would read as a loss), at or below
 // in azure (style.css --infl-low);
 // the stretches: 5 years red, 10 azure, 30 teal, 40 indigo
 const HIGH = "Above Ramsey’s 4%", LOW = "At or below Ramsey’s 4%";
@@ -35,8 +35,8 @@ const BAR = { domain: [HIGH, LOW], range: ["var(--chart-3)", "var(--infl-low)"] 
 const ROLL = { 5: "var(--chart-5)", 10: "var(--chart-1)", 30: "var(--chart-3)", 40: "var(--chart-4)" };
 const NARROW = 640;
 
-// Fig. 2's end labels, spaced like Bluebonnet's endLabels() (lowest first, each at least `gap` above the last, pulled
-// back down if the top one runs past `hi`), but drawn here so each label can wear its line's color. Teal is too
+// Fig. 2's end labels, spaced like Bluebonnet’s endLabels() (lowest first, each at least `gap` above the last, pulled
+// back down if the top one runs past `hi`), but drawn here so each label can wear its line’s color. Teal is too
 // light for small text on the light page (3.5:1), so its label is mixed a quarter of the way to ink (5.2:1, 7.0:1 dark).
 function rollLabels(lines, { gap, hi, fontSize = 12.5 }) {
   const ends = lines.map((o) => ({ x: o.last.end, y: o.last.v, labelY: o.last.v, z: o.name, n: o.n, label: `${o.n} yr ${pct(o.last.v)}` })).sort((a, b) => a.y - b.y);
@@ -129,7 +129,7 @@ function draw() {
           ],
         })),
       });
-    }, { height: (w) => (w < NARROW ? 300 : 360), label: `US inflation each year from ${Y0} to ${LAST}, against Ramsey's 4%` });
+    }, { height: (w) => (w < NARROW ? 300 : 360), label: `US inflation each year from ${Y0} to ${LAST}, against Ramsey’s 4%` });
     figureData($("#years-fig"), rows, [
       { key: "y", label: "Year" },
       { key: "v", label: "Prices that year", numeric: true, format: (v) => pct(v) },
@@ -181,7 +181,7 @@ function draw() {
           ],
         };
       }),
-    }), { height: (w) => (w < NARROW ? 280 : 320), label: `Inflation over every 5, 10, 30 and 40-year stretch ending ${Y0 + 4} to ${LAST}, against Ramsey's 4%` });
+    }), { height: (w) => (w < NARROW ? 280 : 320), label: `Inflation over every 5, 10, 30 and 40-year stretch ending ${Y0 + 4} to ${LAST}, against Ramsey’s 4%` });
     const ends = years.filter((y) => y >= Y0 + 4);
     figureData($("#roll-fig"), ends, [
       { key: (y) => y, label: "Ending" },
@@ -205,8 +205,8 @@ function draw() {
   const a30 = w30.filter((w) => w.v > CLAIM), a40 = w40.filter((w) => w.v > CLAIM), l40 = w40[w40.length - 1];
   $("#case").innerHTML = [
     `<li><b>A reader in 2003 had just lived through ${pct(cagr(1973, 2002))} a year.</b> That was the rate from 1973 to 2002. Every 30-year stretch ending ${runs(a30.map((w) => w.end)).join(", ")} ran above 4%, ${a30.length} in all. Assuming 4% was cautious against the record of the day, not careless.</li>`,
-    `<li><b>Five-year stretches run hot often.</b> ${a5.length} of ${w5.length} ran above 4%, in ${runs(a5.map((w) => w.end)).length} spells: stretches ending ${runs(a5.map((w) => w.end)).join(", ")}. The latest, ${l5.start}–${l5.end}, ran ${pct(l5.v)} a year. A retiree whose raises follow prices feels those spells in full.</li>`,
-    `<li><b>Over 40 years, 4% was often too low.</b> ${a40.length} of ${w40.length} forty-year stretches ran above 4%, every one ending ${runs(a40.map((w) => w.end)).join(", ")}. Each of those includes 1974 to 1978, when prices rose 5% to 12% a year. Forty years is the book’s saving example, $625 a month from age 30 to 70, so a saver in those years needed more than the book’s numbers to keep the same buying power. The latest, ${l40.start}–${l40.end}, ran ${pct(l40.v)} a year.</li>`,
+    `<li><b>5-year stretches run hot often.</b> ${a5.length} of ${w5.length} ran above 4%, in ${runs(a5.map((w) => w.end)).length} spells: stretches ending ${runs(a5.map((w) => w.end)).join(", ")}. The latest, ${l5.start}–${l5.end}, ran ${pct(l5.v)} a year. A retiree whose raises follow prices feels those spells in full.</li>`,
+    `<li><b>Over 40 years, 4% was often too low.</b> ${a40.length} of ${w40.length} 40-year stretches ran above 4%, every one ending ${runs(a40.map((w) => w.end)).join(", ")}. Each of those includes 1974 to 1978, when prices rose 5% to 12% a year. Forty years is the book’s saving example, $625 a month from age 30 to 70, so a saver in those years needed more than the book’s numbers to keep the same buying power. The latest, ${l40.start}–${l40.end}, ran ${pct(l40.v)} a year.</li>`,
     `<li><b>Guessing high costs less than guessing low.</b> If prices rise slower than planned, the check needs smaller raises and the nest egg has room to spare. If they rise faster, the check falls behind or the nest egg drains faster. Of the book’s numbers, this is the one the record supports.</li>`,
   ].join("");
 }

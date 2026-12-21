@@ -1,7 +1,7 @@
-// Did stocks grow 12%? Every rolling 5, 10, 20, 30 and 40-year window, for Ramsey's four American Funds, an S&P 500
+// Did stocks grow 12%? Every rolling 5, 10, 20, 30 and 40-year window, for Ramsey’s four American Funds, an S&P 500
 // index fund (1977-2025) and the S&P 500 itself, colored by whether it reached a target: 12% a year,
-// Ramsey's figure, unless the slider moves it (10% to 18%).
-// Also each fund's lifetime (since-inception) return at every year-end from 1998, five before the book.
+// Ramsey’s figure, unless the slider moves it (10% to 18%).
+// Also each fund’s lifetime (since-inception) return at every year-end from 1998, five before the book.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 // On Bluebonnet 1.2: the window grid is still drawn by hand (a fixed layout of rows, book lines and filing links),
 // with floatingTip() and figureData(); the $10,000 chart is TanStack rects through chart(); controls use segmented().
@@ -67,7 +67,7 @@ const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); 
 
 // The Total Money Makeover came out in September 2003. The line sits at the start of 2003's column: every
 // window to its left had already ended, the record a reader of the book could have checked.
-const BOOK = 2003, FIRST_BOOK = 1992; // The Total Money Makeover; Financial Peace, Ramsey's first book
+const BOOK = 2003, FIRST_BOOK = 1992; // The Total Money Makeover; Financial Peace, Ramsey’s first book
 // faint: a lighter, thinner line for a book other than the one being checked
 function bookMark(svg, X, y1, y2, label, faint) {
   svg.appendChild(el("line", { x1: X, x2: X, y1, y2, stroke: PAL.ink, "stroke-width": faint ? 1.25 : 1.75, "stroke-dasharray": "4 3", opacity: faint ? 0.55 : 1, "pointer-events": "none" }));
@@ -103,7 +103,7 @@ function drawRow(svg, s, w, from, y, h, x, cw, dot) {
     svg.appendChild(r);
     // a dash on squares where the money ended lower than it started, whichever measure is showing
     if (win.grow < 1) svg.appendChild(el("rect", { x: x(win.y1) + cw / 2 - lostW(cw, g) / 2, y: y + h / 2 - 1, width: lostW(cw, g), height: 2, fill: PAL.surface, "pointer-events": "none" }));
-    // a mark on squares that reached the target, so it doesn't rest on color alone
+    // a mark on squares that reached the target, so it doesn’t rest on color alone
     else if (dot && win.v >= state.target) svg.appendChild(el("circle", { cx: x(win.y1) + cw / 2, cy: y + h / 2, r: 1.8, fill: PAL.surface, "pointer-events": "none" }));
   });
 }
@@ -117,7 +117,7 @@ function drawFunds() {
   const axis = (yy) => [F.first, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025].forEach((yr) => svg.appendChild(el("text", { x: x(yr) + cw / 2, y: yy, "text-anchor": "middle" }, String(yr))));
   svg.appendChild(el("text", { x: L, y: 12 }, "Last year of the window"));
   axis(y + 4); y += 18;
-  // single years first, so each year's own return sits above the windows built from it
+  // single years first, so each year’s own return sits above the windows built from it
   [1, ...WINDOWS].forEach((w) => {
     svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, w === 1 ? "Single years" : `${w}-year windows`));
     y += 22;
@@ -140,7 +140,7 @@ function drawFunds() {
 }
 
 // ---------- lifetime returns: since each fund began, through the end of each year either side of the book.
-// Each fund's growth since it began comes from one figure it published (at net asset value, no sales charge),
+// Each fund’s growth since it began comes from one figure it published (at net asset value, no sales charge),
 // then rolls forward or back a year at a time with the yearly returns above. Spans are in years to Dec 31.
 const SEC = "https://www.sec.gov/Archives/edgar/data/";
 const LIFE = [
@@ -150,9 +150,9 @@ const LIFE = [
   { t: "ANWPX", since: "Mar 13, 1973", span: (Y) => Y - 1973 + 294 / 365, y: 1999, cagr: 0.161, src: SEC + "71516/0000823620-00-000035.txt", srcLabel: "New Perspective prospectus, Nov 2000: 16.10% a year, lifetime to Dec 31, 1999" },
   { t: "VFINX", since: "Dec 31, 1976", span: (Y) => Y - 1976, y: 2001, grow: 234257 / 10000, src: SEC + "36405/0000932471-02-000460.txt", srcLabel: "Vanguard 500 Index annual report for 2001: $10,000 at the end of 1976 became $234,257" },
 ];
-// The fund's own lifetime figure for each year-end, where one was published: [file under SEC, filed, figure, with
+// The fund’s own lifetime figure for each year-end, where one was published: [file under SEC, filed, figure, with
 // sales charge?]. Each American Funds prospectus prints the lifetime figure to the previous Dec 31: with and without
-// the sales charge until 2009 (ICA's 1998 table only with it), then with it. Vanguard published one 25-year figure.
+// the sales charge until 2009 (ICA’s 1998 table only with it), then with it. Vanguard published one 25-year figure.
 const PUB = {
   AIVSX: { doc: "prospectus", y: {
     1998: ["51931/0000051931-99-000002.txt", "Feb 1999", "13.57", 1], 1999: ["51931/0000051931-00-000003.txt", "Mar 2000", "13.72"], 2000: ["51931/0000925950-01-000002.txt", "Mar 2001", "13.57"],
@@ -219,7 +219,7 @@ function lifetime(L, Y) {
   return { g, yrs: L.span(Y), v: Math.pow(g, 1 / L.span(Y)) - 1, vLoad: Math.pow(g * 0.9425, 1 / L.span(Y)) - 1 };
 }
 // the lifetime block at the bottom of the funds chart: a row per fund, a square per year-end from 1998,
-// always compound, since that's how funds report it. Squares with a published figure open the filing.
+// always compound, since that’s how funds report it. Squares with a published figure open the filing.
 function drawLife(svg, y, h, rowH, x, cw) {
   const nameOf = (t) => FUND_ROWS.find((r) => r.name.startsWith(t + " ")).name, g = 0.75;
   svg.appendChild(el("text", { class: "group", x: 0, y: y + 14 }, "Lifetime, since each fund began (compound)"));
@@ -229,7 +229,7 @@ function drawLife(svg, y, h, rowH, x, cw) {
     svg.appendChild(el("text", { x: x(LIFE_YEARS[0]) - 8, y: y + h - 3, "font-size": 11.5, "text-anchor": "end" }, `since ${L.since.slice(-4)}`));
     LIFE_YEARS.forEach((Y) => {
       const o = lifetime(L, Y), hit = o.v >= state.target;
-      const pub = pubOf(L.t, Y), host = pub ? el("a", { href: pub.url, target: "_blank", rel: "noopener", "aria-label": `${L.t} lifetime to ${Y}: ${pct(o.v, 2)}. Open the fund's ${pub.doc}, ${pub.filed}` }) : svg;
+      const pub = pubOf(L.t, Y), host = pub ? el("a", { href: pub.url, target: "_blank", rel: "noopener", "aria-label": `${L.t} lifetime to ${Y}: ${pct(o.v, 2)}. Open the fund’s ${pub.doc}, ${pub.filed}` }) : svg;
       if (pub) svg.appendChild(host);
       const r = el("rect", { class: "cell" + (pub ? " linked" : ""), x: x(Y) + g, y, width: cw - 2 * g, height: h, rx: 2, fill: color(o.v) });
       r.addEventListener("mousemove", (e) => showAt(e, tipHTML({
@@ -239,7 +239,7 @@ function drawLife(svg, y, h, rowH, x, cw) {
           L.t !== "VFINX" && ["With the 5.75% sales charge", pct(o.vLoad, 2)],
           pub && [`${pub.doc[0].toUpperCase() + pub.doc.slice(1)}, ${pub.filed}`, `${pub.fig}%${pub.load ? "*" : ""}`]],
         note: pub ? `${pub.load ? "*With the sales charge, the only lifetime figure it printed for this year. " : ""}Click to open the filing.`
-          : L.t === "VFINX" ? "Vanguard published no lifetime figure for this year-end; worked out from its 2001 figure and the yearly returns." : "No prospectus with this year-end's figure yet.",
+          : L.t === "VFINX" ? "Vanguard published no lifetime figure for this year-end; worked out from its 2001 figure and the yearly returns." : "No prospectus with this year-end’s figure yet.",
       })));
       r.addEventListener("mouseleave", hideTip);
       host.appendChild(r);
@@ -262,7 +262,7 @@ function drawRates() {
   // shaded by the share that reached the target: blue past half, red short of it, deeper the further from half
   const shade = (q) => mix(PAL.surface, q >= 0.5 ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(q - 0.5) / 0.5));
   const cell = (s, from, w) => { const ws = windows(s, w, from), k = ws.filter((v) => v.v >= state.target).length, q = k / ws.length; return `<td style="background:${shade(q)}">${Math.round(100 * q)}%<small>${k}/${ws.length}</small></td>`; };
-  // lifetime: the year-ends since 1998 where a single fund's return since it began was at the target; only single funds have one
+  // lifetime: the year-ends since 1998 where a single fund’s return since it began was at the target; only single funds have one
   const lifeCell = (s) => {
     const L = LIFE.find((L) => s.name.startsWith(L.t + " "));
     if (!L) return `<td class="bb-muted">—</td>`;
@@ -282,7 +282,7 @@ function rampHTML(span, lost) {
   const T = state.target, [b, a] = span, lo = T - b, hi = T + a, at = (v) => ((v - lo) / (hi - lo)) * 100;
   const stops = [lo, T - b / 2, T - 0.0001, T, T + a / 2, hi].map((v) => `${color(v, span)} ${at(v)}%`).join(", ");
   // ticks sit at their real place on the bar, since the two sides can differ in length
-  // and a side's middle tick only shows when that side has room for it
+  // and a side’s middle tick only shows when that side has room for it
   const room = (len) => len / (a + b) >= 0.4;
   const ticks = [lo, room(b) && T - b / 2, T, room(a) && T + a / 2].filter((v) => v !== false)
     .map((v) => `<span style="--at:${at(v)}%">${fmt(v)}</span>`).join("") + `<span style="--at:100%">${fmt(hi)}+</span>`;
@@ -293,11 +293,11 @@ function rampHTML(span, lost) {
     (lost ? sw(color(-1, span), "Lost money", "lost") : "");
 }
 
-// ---------- the safe rate: the most that every window of a length reached (its worst window's rate),
+// ---------- the safe rate: the most that every window of a length reached (its worst window’s rate),
 // or, with the "Reached by" choice, the most that 9 in 10, 3 in 4 or half of them reached
 const REACH = { 1: "every window", 0.9: "9 in 10 windows", 0.75: "3 in 4 windows", 0.5: "half the windows" };
 const signed = (v) => (v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(1) + "%";
-let SAFE = []; // each cell's windows, for the hover
+let SAFE = []; // each cell’s windows, for the hover
 function rankOf(ws) {
   const sorted = ws.slice().sort((a, b) => a.v - b.v);
   // at least that share of windows reached the value at this rank
@@ -317,7 +317,7 @@ function drawSafe(rows) {
   document.querySelectorAll(".reach-who").forEach((e) => (e.textContent = REACH[state.reach]));
   segs.reach.set(String(state.reach));
 }
-// hover a cell: every window of that length as a bar, placed by its last year, with the cell's value as a line
+// hover a cell: every window of that length as a bar, placed by its last year, with the cell’s value as a line
 function safeTip(e) {
   const td = e.target.closest("td[data-i]");
   if (!td) return hideTip();
@@ -342,9 +342,9 @@ function drawRamp() {
   segs.measure.set(state.measure);
 }
 
-// ---------- what $10,000 became: the target every year (Ramsey's math) next to the median, worst and best real stretch.
-// Dollars don't depend on Measure: they are what the money did. The median is a real stretch, the middle one by ending balance.
-let growthSeries = ""; // the series buttons drawn last, so they're only rebuilt when the rows change
+// ---------- what $10,000 became: the target every year (Ramsey’s math) next to the median, worst and best real stretch.
+// Dollars don’t depend on Measure: they are what the money did. The median is a real stretch, the middle one by ending balance.
+let growthSeries = ""; // the series buttons drawn last, so they’re only rebuilt when the rows change
 function drawGrowth() {
   const rows = RATE_ROWS();
   if (!rows.some((r) => r[2] === state.growth)) state.growth = rows[rows.length - 1][2];
@@ -360,7 +360,7 @@ function drawGrowth() {
   const shade = (v) => mix(PAL.surface, v >= state.target ? PAL.hit : PAL.miss, 0.08 + 0.42 * Math.min(1, Math.abs(v - state.target) / (v >= state.target ? SPAN[1] : SPAN[0])));
   const rate = (v) => (v < 0 ? `<em>lost</em> ${pct(-v)} a year` : `<em>grew</em> ${pct(v)} a year`);
   const cell = (win) => `<td style="background:${shade(win.cagr)}">${money(10000 * win.grow)}<small>${rate(win.cagr)}, <em>averaged</em> ${win.avg < 0 ? "−" : ""}${pct(Math.abs(win.avg))}</small><small>${win.y0}–${win.y1}</small></td>`;
-  document.getElementById("growth").innerHTML = `<thead><tr><th>$10,000 over</th><th>At ${tgt()} every year<small>Ramsey's math</small></th><th>Middle stretch</th><th>Worst stretch</th><th>Best stretch</th></tr></thead><tbody>` +
+  document.getElementById("growth").innerHTML = `<thead><tr><th>$10,000 over</th><th>At ${tgt()} every year<small>Ramsey’s math</small></th><th>Middle stretch</th><th>Worst stretch</th><th>Best stretch</th></tr></thead><tbody>` +
     WINDOWS.map((w) => {
       const ws = windows(s, w, from).sort((a, b) => a.grow - b.grow);
       return `<tr${w === state.growthW ? ' class="is-highlight"' : ""}><th scope="row">${w} years<small><button type="button" class="bb-link-btn" data-gw="${w}" aria-pressed="${w === state.growthW}">${ws.length} stretches</button></small></th><td>${money(10000 * Math.pow(1 + state.target, w))}<small><em>grew</em> ${tgt()} a year</small></td>` +
@@ -369,7 +369,7 @@ function drawGrowth() {
   drawGrowthChart(s, from, state.growthW);
 }
 
-// every stretch of one length, lined up from least money to most, with Ramsey's math as a line across
+// every stretch of one length, lined up from least money to most, with Ramsey’s math as a line across
 const niceStep = (span) => { const p = Math.pow(10, Math.floor(Math.log10(span / 5))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((st) => span / st <= 6); };
 const shortMoney = (v) => (v >= 1e6 ? "$" + +(v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + Math.round(v / 1e3) + "K" : money(v));
 const WORDS = { 5: "five", 10: "ten", 20: "twenty", 30: "thirty", 40: "forty" };
@@ -384,7 +384,7 @@ function drawGrowthChart(s, from, w) {
   const name = s.name === "S&P 500" ? "S&P 500 index" : s.name;
   const above = ws.filter((o) => 10000 * o.grow >= exp).length;
   const half = exp / 2, below = ws.filter((o) => 10000 * o.grow < half).length;
-  // the title says what the chart shows: how many stretches got to Ramsey's math
+  // the title says what the chart shows: how many stretches got to Ramsey’s math
   document.getElementById("growth-title").textContent = `${above} of ${n} ${WORDS[w]}-year stretches got to ${money(exp)}, what ${tgt()} every year gives`;
   document.getElementById("growth-sub").textContent = `${name}: every ${w}-year stretch, $10,000 each, ${byYear ? "by the year it ended" : "from least money to most"}.` +
     (w >= 30 ? ` ${below} of ${n} fell below half of it, ${money(half)} (“half wrong”).` : "") + " The middle stretch is outlined.";
@@ -407,11 +407,11 @@ function drawGrowthChart(s, from, w) {
       rect(bars, { id: "stretches", x1: (b) => b.x1, x2: (b) => b.x2, y1: () => 0, y2: "v", key: "key", color: "key", inset: gap / 2 }),
       decorative(rect([mb], { id: "middle", x1: (b) => b.x1, x2: (b) => b.x2, y1: () => 0, y2: "v", key: "key", inset: gap / 2, fill: "none", stroke: "var(--ink)", strokeWidth: 2 })),
       decorative(text([{ x: mb.cx, y: my, t: `Middle: ${money(mb.v)}` }], { id: "middle-label", x: "x", y: "y", text: "t", key: "t", anchor: "middle", fontSize: 12, fontWeight: 600, fill: "var(--ink)" })),
-      // Ramsey's math as a dashed line across, labeled in the right margin
+      // Ramsey’s math as a dashed line across, labeled in the right margin
       rule(exp, "target", "var(--ink)", "6 4"), ...label(exp, `At ${tgt()} every year`, `${money(exp)} · ${above} of ${n} got there`),
-      // "half wrong" for the long stretches: ending with less than half of what Ramsey's math promised
+      // "half wrong" for the long stretches: ending with less than half of what Ramsey’s math promised
       ...(w >= 30 ? [rule(half, "half", "var(--chart-5)", "6 4"), ...label(half, "Half wrong", `${money(half)} · ${below} of ${n} fell below`, "var(--chart-5)")] : []),
-      // what went in, when it's far enough off the floor to read
+      // what went in, when it’s far enough off the floor to read
       ...(10000 * px > 10 ? [rule(10000, "put-in", "var(--ink)", "2 3", 1, 0.6), ...label(10000, "$10,000 put in")] : []),
     ];
     let ticks = [], fmtTick = () => "";
@@ -476,7 +476,7 @@ function drawGrowthYears(s, ws, median, exp, w) {
   gy.dataset.exp = exp;
 }
 
-// the window grid's data, for its folded table and CSV
+// the window grid’s data, for its folded table and CSV
 function gridData() {
   const rows = [];
   [1, ...WINDOWS].forEach((w) => [...shownFunds(), SP_ROW].forEach((s) => windows(s, w, s === SP_ROW ? F.first - w + 1 : null).forEach((o) =>

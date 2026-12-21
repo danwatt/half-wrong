@@ -39,6 +39,8 @@
   .bb-table td.work { text-align: left; color: var(--ink-muted); white-space: nowrap; }
   .bb-table tfoot th { text-align: left; }
   .avg-long { margin-block: var(--space-6); }
+  .real-ways th[scope="row"] { text-align: left; }
+  .real-formula { margin-block: var(--space-4); }
   .avg-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); }
 </style>
 </head>
@@ -57,18 +59,18 @@
     <div class="defs bb-split bb-wide">
       <div>
         <h3>Simple average</h3>
-        <p>Ramsey's 12% math: add up each year's return and divide by the number of years.</p>
+        <p>Ramsey’s 12% math: add up each year’s return and divide by the number of years.</p>
         <p class="formula"><math displaystyle="true" aria-label="r 1 plus r 2 plus and so on to r n, divided by n"><mfrac><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>+</mo><msub><mi>r</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>r</mi><mi>n</mi></msub></mrow><mi>n</mi></mfrac></math></p>
       </div>
       <div>
         <h3>Compounded</h3>
-        <p>The steady yearly rate your money actually grew at, from start to finish. You'll also see it called CAGR (compound annual growth rate).</p>
+        <p>The steady yearly rate your money actually grew at, from start to finish. You’ll also see it called CAGR (compound annual growth rate).</p>
         <p class="formula"><math displaystyle="true" aria-label="one plus r 1, times one plus r 2, and so on to one plus r n, all to the power of 1 over n, minus 1"><msup><mrow><mo>(</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mn>1</mn></msub><mo>)</mo></mrow><mo>×</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>×</mo><mo>…</mo><mo>×</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>n</mi></msub><mo>)</mo></mrow><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn></math></p>
         <p class="formula-alt">which is the same as <math displaystyle="true" aria-label="ending balance over starting balance, to the power of 1 over n, minus 1"><msup><mrow><mo stretchy="true">(</mo><mfrac><mtext>ending balance</mtext><mtext>starting balance</mtext></mfrac><mo stretchy="true">)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn></math></p>
       </div>
     </div>
-    <p>In both, r<sub>1</sub> to r<sub>n</sub> are each year's returns (+30% is 0.30, −10% is −0.10) and n is the number of years.</p>
-    <p>These two aren't the same thing. Here is what a $10,000 investment's growth looks like over two different sets of 4 years, with both having average annual returns of 12% but vastly different compound growths.</p>
+    <p>In both, r<sub>1</sub> to r<sub>n</sub> are each year’s returns (+30% is 0.30, −10% is −0.10) and n is the number of years.</p>
+    <p>These two aren’t the same thing. Here is what a $10,000 investment’s growth looks like over two different sets of 4 years, with both having average annual returns of 12% but vastly different compound growths.</p>
     <div class="examples bb-split bb-wide">
       <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact">
       <caption>Ordinary ups and downs</caption>
@@ -117,7 +119,7 @@
       </figure>
     </div>
     <p>Both had the same 12% simple average. In the first set, the money grew as if it earned 10.8% a year. With bigger swings, it only grew 2.9% a year, and $10,000 ended at $11,232 instead of $15,735. The reason is that a loss hurts more than the same size gain helps.</p>
-    <p>Over a long stretch, that gap gets huge. From 1926 to 2002, the record a reader of the book had, the S&amp;P 500 averaged 11.9% a year but compounded at 10.0%. $10,000 became about $15 million. If it had actually grown at the 11.9% average, it would have been about $59 million. Those are big numbers, and that's over nearly 80 years. Still, the 30 years ending in 2002 would be about $206,000 vs about $309,000 at their 12.1% average, and 40 years would be about $526,000 vs about $835,000 at their 11.7% average.</p>
+    <p>Over a long stretch, that gap gets huge. From 1926 to 2002, the record a reader of the book had, the S&amp;P 500 averaged 11.9% a year but compounded at 10.0%. $10,000 became about $15 million. If it had actually grown at the 11.9% average, it would have been about $59 million. Those are big numbers, and that’s over nearly 80 years. Still, the 30 years ending in 2002 would be about $206,000 vs about $309,000 at their 12.1% average, and 40 years would be about $526,000 vs about $835,000 at their 11.7% average.</p>
     <div class="avg-long bb-wide" id="avg-long">
       <div class="avg-flow">
         <span class="bb-label">Scale</span>
@@ -136,21 +138,40 @@
         </div>
         <div class="bb-legend" aria-hidden="true"></div>
         <div class="bb-chart__plot"></div>
-        <p class="bb-chart__source">S&amp;P 500 total returns: Shiller for 1926–1927, Damodaran (NYU Stern) from 1928.</p>
+        <p class="bb-chart__source">S&amp;P 500 total returns: Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.</p>
       </figure>
     </div>
-    <p>The bigger the swings, the further the compounded rate falls below the average. If every year returned exactly the same amount, the two would match. Take it to the extreme: +50% and then −50% averages 0%, but $10,000 goes to $15,000 and then down to $7,500. For the book's math to work, a nest egg has to actually grow 12% a year. That means the compounded rate has to be 12%, not just the average.</p>
+    <p>The bigger the swings, the further the compounded rate falls below the average. If every year returned exactly the same amount, the two would match. Take it to the extreme: +50% and then −50% averages 0%, but $10,000 goes to $15,000 and then down to $7,500. For the book’s math to work, a nest egg has to actually grow 12% a year. That means the compounded rate has to be 12%, not just the average.</p>
+
+  <h2 id="h-real">Taking inflation out</h2>
+    <p>The book does one more piece of arithmetic with its 12%. It takes away 4% for inflation and calls the 8% left over what you can spend. Subtracting gets close, but the exact way is to divide.</p>
+    <p>Say $10,000 grows 12% in a year, to $11,200, while prices rise 4%. Something that cost $10,000 at the start of the year now costs $10,400. $11,200 ÷ $10,400 = 1.0769, so the money buys 7.69% more than it did, not 8%. That 7.69% is the real return: how fast money grows in what it can buy.</p>
+    <p class="formula real-formula"><math displaystyle="true" aria-label="real return equals one plus the return, divided by one plus inflation, minus 1"><mtext>real return</mtext><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mtext>return</mtext></mrow><mrow><mn>1</mn><mo>+</mo><mtext>inflation</mtext></mrow></mfrac><mo>−</mo><mn>1</mn></math></p>
+    <p>At 12% and 4%, the two are only 0.31 points apart. Over 30 years that adds up a little: $10,000 growing 8% a year after inflation ends at $100,627 in today’s dollars, and at 7.69% it ends at $92,372. The gap gets bigger when inflation is high. In 1974, stocks lost 25.9% while prices rose 12.3%. Subtracting says the money lost 38.2% of what it could buy; dividing says 34.0%. In 1946, stocks lost 8.4% while prices rose 18.1%, and it’s 26.6% against 22.5%.</p>
+    <p>Over a long stretch, though, averaging matters much more than subtracting. Here are three ways to figure what the S&amp;P 500 earned over inflation from 1926 to 2002, the record a reader of the book had:</p>
+    <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact real-ways">
+      <caption>The S&amp;P 500 over inflation, 1926–2002</caption>
+      <thead><tr><th scope="col">How</th><th scope="col">Over inflation</th><th scope="col">The math</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Averaged, then subtracted (the book’s way)</th><td>8.80%</td><td class="work">11.95% average return − 3.14% average inflation</td></tr>
+        <tr><th scope="row">Compounded, then subtracted</th><td>6.93%</td><td class="work">9.98% compounded return − 3.05% compounded inflation</td></tr>
+        <tr><th scope="row">Compounded, then divided (what the money did)</th><td>6.72%</td><td class="work">1.0998 ÷ 1.0305 − 1</td></tr>
+      </tbody>
+    </table></div>
+    <p>Going from the average to the compounded rate takes off almost two points. Dividing instead of subtracting takes off another 0.2. The “grew” line in <a href="../eight/#h-spread">Was it really 8%?</a> is the last row, worked out for every 20 to 40-year stretch.</p>
+    <p>To be fair to the book, subtracting is a fine rule of thumb, and plenty of people use it. At ordinary inflation it’s off by a few tenths of a point, much less than the gap between an average and a compounded rate. Where it matters is the 8% itself. The book’s spending rate is exactly 12 − 4, with nothing to spare, so a third of a point counts: at exactly 12% and 4%, spending 7.69% in monthly checks still runs out, in year 59 (see <a href="../year-one/#h-life">When the checks come out</a>).</p>
 
   <h2 id="h-where">Where it comes up</h2>
     <ul>
       <li><a href="../inflation/">Do prices rise 4% a year?</a> uses the compounded rate for inflation too.</li>
-      <li><a href="../saver-rate/">Funds' rate vs saver's rate</a>: the compounded rate is what the funds earned. Someone adding money every month ends up with a different rate.</li>
+      <li><a href="../eight/">Can you spend 8% a year?</a>: the book’s 12% − 4% = 8%, checked against every real retirement since 1926.</li>
+      <li><a href="../saver-rate/">Funds’ rate vs saver’s rate</a>: the compounded rate is what the funds earned. Someone adding money every month ends up with a different rate.</li>
     </ul>
 
   <h2 id="h-src">Where the numbers come from</h2>
     <ol class="bb-sources">
-      <li>The two four-year examples are made up to show the arithmetic.</li>
-      <li>S&amp;P 500 total returns, 1926–2002: <a href="https://shillerdata.com/">Robert Shiller’s data</a> for 1926–1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>.</li>
+      <li>The two 4-year examples, and the $10,000 at 12% and 4%, are made up to show the arithmetic.</li>
+      <li>S&amp;P 500 total returns and inflation (December to December CPI-U), 1926–2002: <a href="https://shillerdata.com/">Robert Shiller’s data</a> to 1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>.</li>
     </ol>
 </article>
 

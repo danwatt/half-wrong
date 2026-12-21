@@ -3,10 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The first two years, check by check · What if I am Half-Wrong?</title>
+<title>When the checks come out · What if I am Half-Wrong?</title>
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
 <link rel="stylesheet" href="../style.css?v=27">
+<!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+
 <style>
   /* On Bluebonnet 1.2: .bb-controls with segmented(), stats() for the figures, table() for both tables (the month
      table's year rows are table()'s sections), floatingTip() for Needed to keep up; the hover math below is this page's. */
@@ -81,15 +99,68 @@
   <header class="bb-head">
     <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
     <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
-    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · <i>The Total Money Makeover</i>, checked against history</p>
-    <h1 class="bb-head__title">The first two years, check by check</h1>
-    <p class="bb-head__dek" id="lede"></p>
+    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
+    <h1 class="bb-head__title">When the checks come out</h1>
+    <p class="bb-head__dek">The book says you can spend 8% of your nest egg a year, but never says when in the year the money comes out. Even in a perfect world of exactly 12% returns and 4% inflation, that alone decides whether the money keeps up forever, runs out in year 41, or runs out in year 31.</p>
   </header>
   <script src="../wip.js?v=3"></script>
 
+  <h2 id="h-life">A lifetime at exactly 12% and 4%</h2>
+  <p>Let’s assume you followed the advice of these books. You retire at age 65 on December 31st, with January starting your first year of retirement. You want to take out an annual retirement “salary” of $40,000, and adjust it up the next January by 4% to account for inflation.</p>
+  <p>But when do you pull that $40,000 out? I have not seen any of the books specify that. You could take it out immediately, and stick it into a checking or savings account. Or, you could take out a monthly salary. Or, though this seems like a bad idea, you wait till the end of the year after the money has a chance to grow. I’m not sure how you would plan on living until then, maybe Social Security, but that’s probably not what the books were intending for you to do.</p>
+  <p>Let’s examine those options, and see how each one would work out in the long run. Start by giving the book everything it asks for: stocks return exactly 12% every year, prices rise exactly 4% every year, and the nest egg is the book’s <b>$500,000</b>, so the <b>$40,000</b> is 8% of it.</p>
+  <p><b>Once a year, at the start of the year.</b> Take the whole $40,000 out on January 1 and park it in checking or savings. That $40,000 never earns the year’s 12%; only the $460,000 left behind does, and it grows to $515,200 by December 31. Keeping up with prices takes $520,000. That gap grows every year, and the money runs out in year 31. (This ignores whatever the savings account pays.)</p>
+  <p><b>Once a year, at the end of the year.</b> This is the only way the book’s math works out exactly, with the most plain reading: earn 12%, take out 8%, keep 4%. The $500,000 grows to $560,000 by December 31, the $40,000 comes out, and $520,000 is left, exactly 4% more, just enough to keep up with prices. It works the same way every year after, forever. The catch is going a full year before the first check.</p>
+  <p><b>Monthly, like a paycheck.</b> Most retirees live on their nest egg the way they lived on a paycheck, a little every month. Paid monthly, $40,000 a year is <b>$3,333 a month</b>. I put each check at the end of the month: someone who retires on December 31 probably still has a paycheck or two coming in January, so the first check from the nest egg comes at the end of January. Even so, each check that comes out before December 31 misses the rest of that year’s growth: January’s misses 11 months of it, November’s misses one, and only December’s gets the full year. To keep up with prices, the balance has to grow 4% a year, to $520,000 after the first year. Spent monthly, it only grows about 3.6%. That little gap compounds just like the returns do.</p>
+  <ul>
+    <li><b>Spent monthly, 8% runs out in year 41.</b></li>
+    <li><b>The most you can spend monthly and keep up is 7.59%</b>, about $37,955 a year. To spend $40,000 a year that way, you would need about $527,000 to start, not $500,000.</li>
+  </ul>
+  <p>To be fair to the book, year 41 is a long way off. Someone who retires at 65 would be past 100. But the book promises more than money that lasts. It says the nest egg, and the income with it, stays ahead of inflation and leaves a nice inheritance. Spent monthly at 8%, the nest egg loses buying power every year, starting with the first. Switch the chart to today’s dollars to see it.</p>
+  <p><b>How often the 12% compounds.</b> All of that treats 12% as 12% a year, the way a fund reports its yearly return. Counted 1% a month instead, with a third of a percent a month for prices, the monthly 8% just keeps up, and taking it all on January 1 still runs out. Switch the chart to Monthly to see it; <a href="../compounding/#h-spend">12% a year, or 1% a month?</a> has the numbers.</p>
+  <p>So even in a perfect world, whether 8% works comes down to fine print the book doesn’t spell out: when the money comes out, how often the 12% compounds, and how often the raise comes. If the growth, inflation and withdrawals all take place at the same frequency, it works. That is, they all happen annually, or they all happen monthly, with each withdrawal coming at the end of the year or month, after that period’s growth is in. Mix them, with 12% a year but a monthly paycheck, and it falls short. Real markets don’t pay a steady 12% either; <a href="../eight/#h-real">Can you spend 8% a year?</a> runs every real retirement since 1926.</p>
+  <div class="bb-controls">
+    <div class="bb-control"><span class="bb-control__label">Compounding</span>
+      <div class="bb-seg" id="timing-comp" aria-label="How often 12% and 4% compound"><button type="button" data-value="year">Yearly: 12% and 4%</button><button type="button" data-value="month">Monthly: 1% and ⅓%</button></div></div>
+    <div class="bb-control"><span class="bb-control__label">Dollars</span>
+      <div class="bb-seg" id="timing-dollars" aria-label="Dollars"><button type="button" data-value="plain">Plain dollars</button><button type="button" data-value="real">Today’s dollars</button></div></div>
+  </div>
+  <figure class="bb-chart bb-wide" id="timing-fig">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">Five ways to spend it, at exactly 12% and 4%</h3>
+        <p class="bb-chart__note" id="timing-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-legend" id="timing-legend" aria-hidden="true"></div>
+    <div class="bb-chart__plot" id="timing" data-label="The balance over 50 years for five ways to draw the money, every year exactly 12% returns and 4% inflation, compounded yearly or monthly"></div>
+    <p class="bb-chart__source">Made-up years: exactly 12% returns and 4% inflation every year, as the book assumes.</p>
+  </figure>
+  <details class="bb-methods">
+    <summary>Numbers for each line</summary>
+    <div class="bb-methods__body">
+      <div class="bb-table-wrap"><table id="timing-table"></table></div>
+      <p>Where does 7.69% come from? It’s the real return, 1.12 ÷ 1.04, the right way to take 4% inflation out of a 12% return (see <a href="../averages/#h-real">Taking inflation out</a>). Spent monthly at 12% a year, that lasts until year 59, but it still slowly falls behind.</p>
+    </div>
+  </details>
+  <details class="bb-methods">
+    <summary>The math behind 7.59%</summary>
+    <div class="bb-methods__body">
+      <p>If the whole year’s 12% landed before any money came out, the check could be 8% of the balance: 12% growth − 8% out = 4% left, just enough to raise both by 4%. Spent monthly, each payment leaves before December 31 and misses the growth it would have earned by then: January’s check, paid at the end of January, misses 11 months of it, and December’s misses none. On average a dollar paid monthly would have grown 5.39% by year end, so paying it monthly costs the balance as much as paying 1.0539 times as much at year end. The most it can pay is <b>8% ÷ 1.0539 = 7.59%</b>.</p>
+      <p>The 1.0539: with m = 1.12<sup>1/12</sup> − 1 = 0.949% a month, a payment at the end of month k grows (1 + m)<sup>12−k</sup> by year end, and the twelve average to ((1 + m)<sup>12</sup> − 1) ÷ (12m) = 1.0539. All on January 1 misses the whole 12%: 8% ÷ 1.12 = 7.14%.</p>
+      <p>Two other changes would each make the monthly 8% last forever on their own: earning 12.45% a year instead of 12% (1% a month, at 12.68%, clears it), or raising the check 3.57% a year instead of 4%. The second one lasts, but lets the income fall behind inflation.</p>
+    </div>
+  </details>
+
+
+  <h2 id="h-two">The first two years, check by check</h2>
+  <p>Here is where the gap opens, a month at a time. Pick when the checks come out, or put in your own numbers.</p>
+  <p id="lede"></p>
+
   <div class="bb-controls y1-controls" aria-label="Options">
     <div class="bb-control"><span class="bb-control__label">Withdrawals</span>
-      <div class="bb-seg" id="when" aria-label="Withdrawals"><button type="button" data-value="jan">Once a year, Jan 1</button><button type="button" data-value="dec">Once a year, Dec 31</button><button type="button" data-value="month">Monthly, on the 1st</button><button type="button" data-value="semi">Twice a month, 1st and 16th</button></div></div>
+      <div class="bb-seg" id="when" aria-label="Withdrawals"><button type="button" data-value="jan">Once a year, Jan 1</button><button type="button" data-value="dec">Once a year, Dec 31</button><button type="button" data-value="end">Monthly, at month end</button><button type="button" data-value="month">Monthly, on the 1st</button><button type="button" data-value="semi">Twice a month, 1st and 16th</button></div></div>
     <div class="bb-control"><span class="bb-control__label">Checks in a year</span>
       <div class="bb-control__group"><div class="bb-seg" id="shape" aria-label="Checks in a year"><button type="button" data-value="even">Even</button><button type="button" data-value="rising">Rise with prices</button></div><span id="shape-hint"></span></div></div>
     <div class="bb-controls__row">
@@ -126,6 +197,14 @@
   <p id="cmp-note"></p>
   <div class="bb-table-wrap bb-wide"><table id="compare"></table></div>
 
+  <h2 id="h-where">Where it comes up</h2>
+    <ul>
+      <li><a href="../eight/">Can you spend 8% a year?</a>: the same 8% through every real retirement since 1926.</li>
+      <li><a href="../compounding/">12% a year, or 1% a month?</a>: how the answer changes when the 12% compounds monthly.</li>
+      <li><a href="../averages/#h-real">Simple average vs compound growth</a>: where the 7.69% comes from.</li>
+      <li><a href="../model/">How the retirements are modeled</a>: the rules the retirement pages use, with the checks at the end of each month.</li>
+    </ul>
+
   <h2 id="h-src">Where the numbers come from</h2>
   <ol class="bb-sources">
     <li>Book figures: Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9: $500,000, 12% a year, 4% inflation, 8% to spend.</li>
@@ -134,6 +213,7 @@
   </ol>
 </article>
 
+<script type="module" src="timing.js?v=25"></script>
 <script type="module">
   // The first two years of withdrawals, month by month, for each way of taking the money out.
   // On Bluebonnet 1.2: segmented() for the switches, stats() for the figures, table() for every option at once,
@@ -148,16 +228,18 @@
   const BOOK = { start: 500000, growth: 12, infl: 4, draw: 8 };
   const WHEN = {
     jan: { name: "Once a year, Jan 1", steps: [0] },
-    dec: { name: "Once a year, Dec 31", steps: [24] },
+    dec: { name: "Once a year, Dec 31", steps: [24], atEnd: true },
+    end: { name: "Monthly, at month end", steps: Array.from({ length: 12 }, (_, k) => 2 * k + 2), atEnd: true },
     month: { name: "Monthly, on the 1st", steps: Array.from({ length: 12 }, (_, k) => 2 * k) },
     semi: { name: "Twice a month, 1st and 16th", steps: Array.from({ length: 24 }, (_, k) => k) },
   };
   const H = 24; // the year runs in half-month steps; a check at step s leaves at the start of it, step 24 is December 31 after the growth
+  // atEnd: the checks leave at the end of a month, after its growth (step 2k + 2 closes month k), and the month table shows them in that month
 
   // a year's checks: when each leaves (half-month step) and its share of the year's budget
   function schedule(when, shape, infl) {
     const steps = WHEN[when].steps, raw = steps.map((s) => (shape === "rising" ? Math.pow(1 + infl, s / H) : 1)), tot = raw.reduce((a, b) => a + b, 0);
-    return steps.map((s, i) => ({ s, w: raw[i] / tot }));
+    return steps.map((s, i) => ({ s, w: raw[i] / tot, end: !!WHEN[when].atEnd }));
   }
   // the first-year rate at which the balance ends each year exactly 1 + inflation bigger
   const safeRate = (sch, g, infl) => (g - infl) / sch.reduce((a, c) => a + c.w * Math.pow(1 + g, 1 - c.s / H), 0);
@@ -182,10 +264,10 @@
       for (let k = 0; k < 12; k++) {
         const start = B; let out = 0, g = 0, n = 0;
         for (const s of [2 * k, 2 * k + 1]) {
-          for (const c of sch) if (c.s === s) { const a = Math.min(budget * c.w, B); B -= a; out += a; n++; if (B <= 1e-6 && dry == null) dry = 12 * y + k; }
+          for (const c of sch) if (!c.end && c.s === s) { const a = Math.min(budget * c.w, B); B -= a; out += a; n++; if (B <= 1e-6 && dry == null) dry = 12 * y + k; }
           const gr = B * h; B += gr; g += gr;
         }
-        if (k === 11) for (const c of sch) if (c.s === H) { const a = Math.min(budget * c.w, B); B -= a; out += a; n++; if (B <= 1e-6 && dry == null) dry = 12 * y + k; }
+        for (const c of sch) if (c.end && c.s === 2 * k + 2) { const a = Math.min(budget * c.w, B); B -= a; out += a; n++; if (B <= 1e-6 && dry == null) dry = 12 * y + k; }
         const needNext = P.start * Math.pow(1 + jm, 12 * y + k + 1);
         rows.push({ y, k, start, out, n, g, end: B, up: needNext / P.start - 1, share: needNext - need, need: needNext, gap: B - needNext, dry, budget });
         need = needNext;
@@ -226,7 +308,7 @@
   ];
 
   // ---------- state: the choices live in the address so a link opens the same view
-  const state = { when: "month", shape: "even" };
+  const state = { when: "end", shape: "even" };
   (function () {
     if (location.hash === "#rising") { state.shape = "rising"; return; }
     const q = new URLSearchParams(location.hash.slice(1));
@@ -261,10 +343,11 @@
     // words
     const first = sch[0].w * budget1, last = sch[sch.length - 1].w * budget1;
     const howOut = { jan: `all ${money(budget1)} on January 1, before any growth`, dec: `all ${money(budget1)} on December 31, after the year’s growth`,
+      end: shape === "rising" ? `twelve checks rising from ${money(first)} to ${money(last)}, at the end of each month` : `twelve checks of ${money(first)}, at the end of each month`,
       month: shape === "rising" ? `twelve checks rising from ${money(first)} to ${money(last)}, on the 1st of each month` : `twelve checks of ${money(first)}, on the 1st of each month`,
       semi: shape === "rising" ? `24 checks rising from ${money(first)} to ${money(last)}, on the 1st and 16th` : `24 checks of ${money(first)}, on the 1st and 16th` }[state.when];
     $("#lede").textContent = `${money(P.start)} earning ${rate(P.g)} a year, with prices rising ${rate(P.infl)} a year. Year one’s budget is ${money(budget1)}, taken as ${howOut}. In year two the budget gets a ${rate(P.infl)} raise to ${money(budget2)}. To keep up, the balance has to grow as fast as prices.`;
-    $("#rule").textContent = `What stays invested earns ${pct(m, 4)} a month (${pct(hm, 4)} every half month), which compounds to ${rate(P.g)} a year. Prices rise ${pct(jm, 4)} a month, which compounds to ${rate(P.infl)}.` + (state.when === "dec" ? " The December check leaves after December’s growth." : "");
+    $("#rule").textContent = `What stays invested earns ${pct(m, 4)} a month (${pct(hm, 4)} every half month), which compounds to ${rate(P.g)} a year. Prices rise ${pct(jm, 4)} a month, which compounds to ${rate(P.infl)}.` + (state.when === "dec" ? " The December check leaves after December’s growth." : state.when === "end" ? " Each check leaves at the end of its month, after that month’s growth." : "");
     // the monthly gap, simple and compounded, against the real return and the book's subtraction
     const gapM = m - jm, gapC = Math.pow(1 + gapM, 12) - 1, real = (1 + P.g) / (1 + P.infl) - 1;
     stats($("#gap"), [
@@ -318,7 +401,7 @@
 
     // every option at once
     $("#cmp-note").textContent = `The same ${money(P.start)}, return and inflation, for every way of taking the money out. Click a row to show it above.`;
-    const combos = [["jan", "even"], ["dec", "even"], ["month", "even"], ["month", "rising"], ["semi", "even"], ["semi", "rising"]];
+    const combos = [["jan", "even"], ["dec", "even"], ["end", "even"], ["end", "rising"], ["month", "even"], ["month", "rising"], ["semi", "even"], ["semi", "rising"]];
     compare.update(combos.map(([w, s]) => {
       const sc = schedule(w, s, P.infl), Yc = yearOf(run(sc, P, 1), 0), sr = safeRate(sc, P.g, P.infl), gn = lasts(sc, P), sel = w === state.when && s === shape;
       return { w, s, end: Yc.end, gap: Yc.gap, sr, gn, sel };
@@ -340,7 +423,7 @@
   // every option at once: picking a row shows it in the tables above
   const compare = table($("#compare"), {
     columns: [], className: "bb-table--compact", rowId: (r) => `${r.w}-${r.s}`, highlight: (r) => r.sel,
-    onRow: (r) => { state.when = r.w; if (r.w === "month" || r.w === "semi") state.shape = r.s; draw(); $("#months").scrollIntoView({ behavior: "smooth", block: "start" }); },
+    onRow: (r) => { state.when = r.w; if (r.w !== "jan" && r.w !== "dec") state.shape = r.s; draw(); $("#months").scrollIntoView({ behavior: "smooth", block: "start" }); },
   });
   Object.values(inputs).forEach((el) => el.addEventListener("input", draw));
   if (document.fonts) document.fonts.ready.then(() => lockCols($("#months")));

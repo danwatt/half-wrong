@@ -1,8 +1,8 @@
 // "One retirement, year by year": one retirement followed through real history, a row a year or a row a month,
 // laid out like the hypothetical illustration an advisor runs in Morningstar.
-// Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). The model is the one on eight/ and 2003/: each year's
+// Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). The model is the one on eight/ and 2003/: each year’s
 // return spread evenly over its months, twelve checks at the end of each month, a raise each January (a flat rate,
-// or the past year's actual inflation). Actual inflation measures what is left, in dollars of the first year.
+// or the past year’s actual inflation). Actual inflation measures what is left, in dollars of the first year.
 // On Bluebonnet 1.2: urlState() keeps the plan in the address and binds the controls, stats() for the summary,
 // lineChart() for the balance with figureTools(), table() for the detail (a section a year in the monthly view).
 import { categorical } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
@@ -13,12 +13,12 @@ const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker), LAST 
 const infl = (y) => H.infl[y - H.first];
 const fund = (t) => (y) => F.returns[t][y - F.first];
 const FUND_SRC = "total returns at NAV, distributions reinvested, before the Class A sales charge (fund filings, Capital Group, Yahoo Finance)";
-const DAMODARAN = "inflation: Aswath Damodaran, NYU Stern (December to December).";
+const DAMODARAN = "inflation (December to December CPI-U): Aswath Damodaran (NYU Stern).";
 const SERIES = {
   four: { name: "Ramsey’s four funds", first: F.first, r: (y) => T.reduce((a, t) => a + fund(t)(y), 0) / T.length,
     hint: "25% in each, put back to 25% each January.", source: `The four American Funds’ ${FUND_SRC}; ${DAMODARAN}` },
   sp: { name: "the S&P 500 index", first: H.first, r: (y) => H.stocks[y - H.first], hint: "No fund costs taken out.",
-    source: `S&P 500 total returns and inflation: Robert Shiller (through 1927) and Aswath Damodaran, NYU Stern (from 1928).` },
+    source: `S&P 500 total returns and inflation: Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928.` },
   vf: { name: "VFINX", first: F.first, r: (y) => F.compare.SP[y - F.first], hint: "",
     source: `VFINX total returns at NAV, distributions reinvested (Yahoo Finance); ${DAMODARAN}` },
 };
@@ -41,7 +41,7 @@ const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd
 const U = urlState({ st: 2004, inv: "four", len: 30, bal: 500000, draw: 40000, raise: "fixed", rate: 4, view: "year" }, { hash: true });
 const S = U.state;
 
-// ---------- the start-year list follows the investment's record
+// ---------- the start-year list follows the investment’s record
 const stSel = $("#f-st");
 function fillYears() {
   const first = SERIES[S.inv].first;

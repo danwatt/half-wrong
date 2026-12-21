@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-palette="big-sky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12% a year, or 1% a month? · What if I am Half-Wrong?</title>
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
+<link rel="stylesheet" href="../style.css?v=27">
+<!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+<style>
+  /* On Bluebonnet 1.2: one TanStack line chart from bluebonnet-marks.js, and table() for every example at once */
+  .bb-report > section { margin-top: var(--space-12); }
+  .bb-report > section > h2 { margin-top: 0; }
+  .cp > p, .cp > ul { max-width: var(--measure-text); }
+  .cp-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-4) 0 0; }
+  .cp-note { min-height: 3lh; }
+  .cp-facts { margin-block: var(--space-4); }
+  #cp-table { margin-block: var(--space-6) var(--space-4); }
+</style>
+</head>
+<body>
+<article class="bb-report">
+  <header class="bb-head">
+    <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
+    <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
+    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
+    <h1 class="bb-head__title">12% a year, or 1% a month?</h1>
+    <p class="bb-head__dek">The books say 12%, but never say how often it compounds. Split into twelve equal months it is 1% a month, which works out to more than 12% a year. Ramsey’s own examples don’t all count it the same way, and over 40 years the difference is worth more than a million dollars.</p>
+  </header>
+  <script src="../wip.js?v=3"></script>
+
+  <section class="cp" aria-labelledby="h-two">
+    <h2 id="h-two">Two ways to count 12%</h2>
+    <p>When a fund says it returned 12% last year, it means the money grew 12% from January 1 to December 31. Spread over the year, that is about <b>0.949% a month</b>, not 1%, because each month’s growth also grows in the months after it.</p>
+    <p>The other way is to divide 12% by twelve and call it <b>1% a month</b>. That is simpler to figure, and it is how <a href="https://www.ramseysolutions.com/retirement/investment-calculator">Ramsey’s investment calculator</a> works. But 1% a month, compounded, grows the money <b>12.68% a year</b>. The same goes for inflation: a third of a percent a month compounds to 4.07% a year, not 4%.</p>
+    <div class="bb-stats cp-facts">
+      <div class="bb-stat"><p class="bb-stat__label">12% a year, spread over its months</p><p class="bb-stat__value">0.949%</p><p class="bb-stat__compare">a month</p></div>
+      <div class="bb-stat"><p class="bb-stat__label">1% a month, over a whole year</p><p class="bb-stat__value">12.68%</p><p class="bb-stat__compare">a year</p></div>
+    </div>
+    <p>Two thirds of a point a year doesn’t sound like much. Over 40 years of saving, it compounds into about a fifth more money.</p>
+  </section>
+
+  <section class="cp bb-wide" id="cp-examples" aria-labelledby="h-examples">
+    <h2 id="h-examples">Ramsey’s own figures, counted both ways</h2>
+    <p>Each of these is a worked example from one of the books, with no market history involved: a steady rate every month, the way the book figures it. Pick one to see it both ways next to the figure the book printed.</p>
+    <div class="cp-flow">
+      <span class="bb-label">Example</span>
+      <div class="bb-seg" aria-label="Which example from the books">
+        <button type="button" data-value="tmmo">$625 a month</button>
+        <button type="button" data-value="tmmo24">$937 a month</button>
+        <button type="button" data-value="cgm">$50 a month</button>
+        <button type="button" data-value="smsk">$2,000 a year</button>
+        <button type="button" data-value="fp">$1,000 once</button>
+      </div>
+    </div>
+    <p class="cp-note" aria-live="polite"></p>
+    <figure class="bb-chart">
+      <div class="bb-chart__head">
+        <div>
+          <h3 class="bb-chart__title">Counted two ways</h3>
+          <p class="bb-chart__note">Balance at the end of each year. Monthly deposits go in at the end of each month, as in Ramsey’s calculator; yearly ones on January 1.</p>
+        </div>
+        <div class="bb-chart__tools bb-noprint"></div>
+      </div>
+      <div class="bb-legend" aria-hidden="true"></div>
+      <div class="bb-chart__plot"></div>
+      <p class="bb-chart__source">Steady made-up rates, as the books assume. The dashed line is the figure the book printed.</p>
+    </figure>
+    <div class="bb-table-wrap" id="cp-table"></div>
+  </section>
+
+  <section class="cp" aria-labelledby="h-which">
+    <h2 id="h-which">Which way the books count it</h2>
+    <p>There isn’t one answer. The oldest example counts by the year, the later ones mostly by the month, and the most quoted one doesn’t match either.</p>
+    <ul>
+      <li><b><cite>Financial Peace</cite> (1992)</b> counts by the year. $1,000 at 12% for 40 years is $93,051, the book’s “just over $93,000.” At 1% a month it would be $118,648. Its 18% example is yearly too: $1,000 at 18% a year for 40 years is exactly the book’s $750,378.</li>
+      <li><b><cite>The Complete Guide to Money</cite> (2011)</b> counts by the month. Its $1,952,920 is $50 at the end of every month for 50 years at exactly 1% a month. At 12% a year it would be $1,517,591. <a href="../every-time/">$50 a month at 12%, every time?</a> runs it against history.</li>
+      <li><b><cite>The Total Money Makeover</cite>, 2024 edition</b>, counts by the month. $937 a month at 1% a month is $11,023,592, which rounds to its $11 million.</li>
+      <li><b><cite>The Total Money Makeover</cite>, 3rd edition (2009)</b>, matches neither. $625 a month is $7,352,983 at 1% a month and $6,063,138 at 12% a year. The book’s $7,588,545 takes about 12.8% a year, a little more than even 1% a month gives, and I haven’t found the assumption that gets there. <a href="../half-wrong/">Saving $625 a month</a> has more on it.</li>
+      <li><b><cite>Smart Money Smart Kids</cite> (2014)</b> is close to the yearly count. $2,000 every January for 18 years at 12% a year is $124,879, against the book’s “about $126,000.”</li>
+    </ul>
+    <p>To be fair to the books, splitting a yearly rate into twelve equal months is a common shortcut. Ramsey’s own calculator does it, and so do plenty of others. And the bigger gap in the 12% isn’t this one: it’s that 12% is a <a href="../averages/">simple average of yearly returns</a>, and money grows slower than its average. This page sets that aside and takes 12% at face value.</p>
+  </section>
+
+  <section class="cp" aria-labelledby="h-spend">
+    <h2 id="h-spend">It matters for spending too</h2>
+    <p>The book’s retirement math, 12% earned, 8% spent, 4% left to keep up with prices, also comes out differently depending on how often things compound. <a href="../year-one/#h-life">When the checks come out</a> works through every combination with $500,000 and $40,000 a year, paid in monthly checks. In short:</p>
+    <ul>
+      <li><b>Counted by the year</b>, 12% and 4%, the monthly 8% paycheck runs out in year 41. The most that keeps up is 7.59%.</li>
+      <li><b>Counted by the month</b>, 1% and a third of a percent, with the raise each January, it keeps up, barely: the balance grows 4.23% the first year against the 4.07% it needs, and the most you could spend is about 8.15%.</li>
+      <li><b>Everything monthly</b>, the raise included, it keeps up exactly, with nothing to spare. That is the book’s 12 − 8 = 4, done a month at a time.</li>
+      <li><b>Mixed</b>, 12% a year for the money but prices and raises going up every month, it runs out in year 35.</li>
+    </ul>
+    <p>When everything happens on the same schedule, the book’s arithmetic works. When it doesn’t, it falls short, and the book never says which schedule it means.</p>
+  </section>
+
+  <section class="cp" aria-labelledby="h-right">
+    <h2 id="h-right">Which one fits the 12%?</h2>
+    <p>The 12% comes from the S&amp;P 500’s history, and every figure Ramsey quotes for it, from 11.84% in 2011 to 11.59% in the 2024 edition, is an average of <b>yearly</b> returns (see <a href="../twelve-history/">What Ramsey said, and when</a>). A year that returned 12% grew the money 12% that year. Turning it into 1% a month gives it an extra two thirds of a point a year that the history never paid.</p>
+    <p>So when this site runs the book’s math against its own figures, it counts 12% as 12% a year. Where a page measures real savings against Ramsey’s printed numbers, it uses the calculator’s 1% a month, because that is the number Ramsey would show you. <a href="../model/">How the retirements are modeled</a> lists which page does which.</p>
+  </section>
+
+  <h2 id="h-where">Where it comes up</h2>
+    <ul>
+      <li><a href="../half-wrong/">Saving $625 a month for 40 years</a>: the book’s $7,588,545 takes more than either way of counting 12%.</li>
+      <li><a href="../every-time/">$50 a month at 12%, every time?</a>: <cite>The Complete Guide to Money</cite>’s $1,952,920, which only works out at 1% a month.</li>
+      <li><a href="../year-one/">When the checks come out</a>: the book’s 8%, which keeps up at 1% a month but not at 12% a year.</li>
+    </ul>
+
+  <h2 id="h-src">Where the numbers come from</h2>
+  <ol class="bb-sources">
+    <li>The examples: Ramsey, <cite>Financial Peace</cite> (1992), page 68; <cite>The Complete Guide to Money</cite> (2011); <cite>The Total Money Makeover</cite>, 3rd edition (2009) and 2024 edition, chapter 9; <cite>Smart Money Smart Kids</cite> (2014). Each passage is quoted in full on <a href="../twelve-history/">What Ramsey said, and when</a>.</li>
+    <li>Every balance here is figured a month at a time on this page, at a steady rate: 12% a year is (1.12)<sup>1/12</sup> − 1 = 0.9489% a month. “Rate the book’s figure takes” is the steady yearly rate, figured the same way, that lands exactly on the book’s number.</li>
+    <li>Ramsey’s <a href="https://www.ramseysolutions.com/retirement/investment-calculator">investment calculator</a> gives $7,352,986 for $625 a month for 40 years at 12%, within $3 of 1% a month with each deposit at the end of the month.</li>
+  </ol>
+</article>
+
+<script type="module" src="compounding.js?v=1"></script>
+<script type="module" src="../site.js"></script>
+</body>
+</html>

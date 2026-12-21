@@ -1,5 +1,5 @@
-// $50 a month at 12%, every time? The Complete Guide to Money's promise, run against every stretch of history:
-// a fixed amount every month (or every year) for some years, then left to grow until a later year, next to the book's math.
+// $50 a month at 12%, every time? The Complete Guide to Money’s promise, run against every stretch of history:
+// a fixed amount every month (or every year) for some years, then left to grow until a later year, next to the book’s math.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). Choices live in the address (#freq=year&amt=2000&pay=18&total=18).
 // Drawn with Bluebonnet 1.2: segmented() for the switches; both charts are TanStack marks through chart() (a rect per
 // stretch, shaded by its share of the promise, with ruled goals labelled in the right margin; the picked stretch as
@@ -12,7 +12,7 @@ import { chart, figureData, refLine, tipRows, valueAxis } from "../vendor/bluebo
 import { segmented, table } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
 
 const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
-// the quote at the top, and the book's year marked on the chart
+// the quote at the top, and the book’s year marked on the chart
 const QUOTES = {
   cgtm: { year: 2011, book: "The Complete Guide to Money",
     text: "“If you invest $50 a month at the stock market average of 12 percent, every month, from age twenty to age seventy, you will end up with $1,952,920—EVERY TIME! Not if you get lucky. Not if you pick the right numbers. Not if you score on a scratcher. EVERY TIME!”" },
@@ -35,7 +35,7 @@ const fits = (s) => s.r.length >= state.total;
 const series = () => { const s = SERIES.find((o) => o.key === state.s) || SERIES[0]; return fits(s) ? s : SERIES[0]; };
 
 // ---------- the math
-// Monthly: a deposit at the end of each month for pay years (the timing The Complete Guide to Money's figure uses), and the
+// Monthly: a deposit at the end of each month for pay years (the timing The Complete Guide to Money’s figure uses), and the
 // promise is 1% every month. Yearly: a deposit at the start of each year (the day the child is born, in Smart Money Smart Kids),
 // and the promise is 12% a year. Either way the balance then grows alone until total years. All of it runs month by month.
 const M12 = Math.pow(1.12, 1 / 12) - 1;
@@ -52,7 +52,7 @@ const yearly12 = () => steady(M12);
 const promName = () => (yearly() ? "12% a year" : "1% a month");
 const deposits = () => state.pay * (yearly() ? 1 : 12);
 const putIn = () => state.amt * deposits();
-// one stretch of history: each year's return spread evenly over its months
+// one stretch of history: each year’s return spread evenly over its months
 function stretch(s, i) {
   let bal = 0, avg = 0, grow = 1;
   for (let y = 0; y < state.total; y++) {
@@ -97,7 +97,7 @@ const color = (ratio) => ratio >= 1 ? mix(PAL.surface, PAL.hit, 0.4 + 0.6 * Math
 // ---------- chart pieces shared by both charts
 const NARROW = 640; // below this plot width the right-margin labels go, and their figures move to the note
 const margin = (width) => ({ top: 30, right: width >= NARROW ? 210 : 14, bottom: 44, left: 62 });
-// a y value in pixels, for labels pushed apart in the right margin (the chart's height and margins are fixed)
+// a y value in pixels, for labels pushed apart in the right margin (the chart’s height and margins are fixed)
 const pixels = (height, M, top) => (v) => M.top + (height - M.top - M.bottom) * (1 - v / top);
 // two-line labels in the right margin, at x: a title over its figure, pushed 30px apart when the lines sit close
 function sideLabels(labels, x, y) {
@@ -177,7 +177,7 @@ function drawReal() {
     const midRow = rows.find((r) => r.o === mid), pickRow = rows.find((r) => r.o.y0 === state.pick);
     const every = n > 30 ? 10 : n > 12 ? 5 : 1;
     const ticks = byYear ? rows.filter((r) => r.o.y1 % every === 0).map((r) => r.cx) : [];
-    // sorted by balance, the two ends are named under the axis, flush with the plot's edges
+    // sorted by balance, the two ends are named under the axis, flush with the plot’s edges
     const ends = !byYear && wide ? [{ x: 0, t: `${sorted[0].y0}–${sorted[0].y1}: the least`, a: "start" }, { x: n, t: `${sorted[n - 1].y0}–${sorted[n - 1].y1}: the most`, a: "end" }] : [];
     const shown = lines.filter((l) => y(0) - y(l.v) > 4);
     return defineChart({
@@ -190,7 +190,7 @@ function drawReal() {
         ...shown.map((l, k) => decorative(ruleY([l.v], { id: `goal-${k}`, stroke: l.stroke, strokeWidth: l.w, strokeDasharray: l.dash }))),
         ...(wide ? sideLabels(shown.map((l) => ({ ...l, color: l.stroke === FAINT ? undefined : l.stroke === MISS ? MISS : INK })), n, y) : []),
         decorative(text([{ x: midRow.cx, y: mid.bal, t: `Middle: ${money(mid.bal)}` }], { id: "mid-label", x: "x", y: "y", text: "t", key: "t", anchor: "middle", dy: my - y(mid.bal), fontSize: 12, fontWeight: 600, fill: INK, stroke: "var(--surface-raised)", strokeWidth: 4, paintOrder: "stroke" })),
-        // the book's year, labeled on whichever side has room
+        // the book’s year, labeled on whichever side has room
         ...ends.map((e, k) => decorative(text([{ x: e.x, y: 0, t: e.t }], { id: `end-${k}`, x: "x", y: "y", text: "t", key: "t", anchor: e.a, dy: 18, fontSize: 12, fill: FAINT }))),
         ...(bookAt != null ? refLine(bookAt, { axis: "x", label: `${Q.book}, ${Q.year}`, at: top, ...(bookAt > n - 240 / bw ? { anchor: "end", dx: -5 } : { dx: 5 }), dy: -10 }) : []),
       ],
@@ -273,7 +273,7 @@ function drawPick() {
   const pickNote = (wide) => `The solid line is what the money held, ${o.bal >= P ? "blue: it reached" : "red: it fell short of"} the promise. Dashed: the promise, ${promName()}` +
     (yearly() ? "" : "; finer dashes, 12% a year") + "; dotted, what went in." + (wide ? "" : " At the end: " + labels.map((l) => `${l.title}, ${l.sub}`).join("; ") + ".");
   const m = pts.map((p, i) => ({ i, ...p }));
-  // the hover points: each year's December
+  // the hover points: each year’s December
   const ends = Array.from({ length: state.total }, (_, yi) => ({ yi, i: 12 * (yi + 1), ...pts[12 * (yi + 1)] }));
   const top = Math.max(last.prom, ...pts.map((p) => p.bal)) * 1.06, HT = 320;
   const every = state.total > 30 ? 10 : state.total > 12 ? 5 : 1;
@@ -324,7 +324,7 @@ function drawPick() {
 const inputs = { amt: document.getElementById("in-amt"), pay: document.getElementById("in-pay"), total: document.getElementById("in-total") };
 const LIM = { amt: [1, 100000], pay: [1, 80], total: [1, 80] };
 const clampTo = (k, v) => Math.min(LIM[k][1], Math.max(LIM[k][0], Math.round(v)));
-// putting money in can't run past the end, so whichever was changed pulls the other along
+// putting money in can’t run past the end, so whichever was changed pulls the other along
 function setFrom(k, raw) {
   const v = +raw; if (!Number.isFinite(v) || raw === "") return false;
   state[k] = clampTo(k, v);

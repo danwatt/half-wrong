@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-palette="big-sky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One retirement, year by year · What if I am Half-Wrong?</title>
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
+<link rel="stylesheet" href="../style.css?v=27">
+<!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+<style>
+  /* On Bluebonnet 1.2: the plan in .bb-controls--grid, urlState() keeping it in the address,
+     stats() for the summary, lineChart() for the balance with figureTools(), table() for the detail: a row a year,
+     or a section a year with a row a month. */
+  /* the plan: Bluebonnet's control grid, four columns wide, two on tablets, one on phones */
+  .yb-plan { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+  .yb-plan .yb-span { grid-column: span 2; }
+  @media (max-width: 860px) { .yb-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .yb-plan { grid-template-columns: minmax(0, 1fr); } .yb-plan .yb-span { grid-column: auto; } }
+  .yb-plan .bb-field__hint { font: var(--text-caption); font-family: var(--font-ui); }
+  .yb-plan .bb-field__hint:empty { display: none; }
+  .yb-plan .yb-num { width: 8.5rem; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .yb-plan .yb-num--short { width: 5rem; }
+  .yb-rate { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+  .yb-try { font: var(--text-caption); color: var(--ink-muted); margin-block: var(--space-2) 0; }
+  .yb-try a { white-space: nowrap; }
+  .yb-out { color: var(--danger); font-weight: 600; }
+  .yb-shrank { color: var(--danger); }
+  .yb-kept { color: var(--chart-1); font-weight: 600; }
+  .bb-report .bb-table .yb-rule { border-left: var(--rule-hair); padding-left: var(--space-3); }
+  .bb-report .bb-table tr.yb-gone > * { color: var(--danger); }
+  #summary { max-width: var(--measure-text); }
+</style>
+</head>
+<body>
+<article class="bb-report">
+  <header class="bb-head">
+    <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
+    <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
+    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a></p>
+    <h1 class="bb-head__title">One retirement, year by year</h1>
+    <p class="bb-head__dek">Pick a year to retire, what to invest in, how much to take out and how to raise it, and follow that one retirement through real history: every year’s return, every check, and what was left, laid out like the hypothetical a financial advisor would run.</p>
+  </header>
+  <script src="../wip.js?v=3"></script>
+
+  <h2 id="h-plan">The retirement</h2>
+  <div class="bb-controls bb-controls--grid yb-plan bb-wide">
+    <div class="bb-control">
+      <label class="bb-control__label" for="f-st">Retire in January of</label>
+      <select class="bb-field__control bb-select" id="f-st"></select>
+      <p class="bb-field__hint" id="st-hint"></p>
+    </div>
+    <div class="bb-control yb-span">
+      <label class="bb-control__label" for="f-inv">Invested in</label>
+      <select class="bb-field__control bb-select" id="f-inv">
+        <option value="four">Ramsey’s four funds, 25% each</option>
+        <option value="sp">S&amp;P 500 index</option>
+        <option value="vf">VFINX, Vanguard 500 Index Fund</option>
+        <option value="AGTHX">AGTHX, The Growth Fund of America</option>
+        <option value="AIVSX">AIVSX, The Investment Company of America</option>
+        <option value="ANWPX">ANWPX, New Perspective Fund</option>
+        <option value="CWGIX">CWGIX, Capital World Growth and Income Fund</option>
+      </select>
+      <p class="bb-field__hint" id="inv-hint"></p>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="f-len">Meant to last</label>
+      <div class="bb-control__group"><input class="bb-field__control yb-num yb-num--short" id="f-len" type="number" min="1" max="60" step="1" inputmode="numeric"><span>years</span></div>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="f-bal">Nest egg</label>
+      <div class="bb-control__group"><span>$</span><input class="bb-field__control yb-num" id="f-bal" type="number" min="1000" step="1000" inputmode="decimal"></div>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="f-draw">First year’s pay</label>
+      <div class="bb-control__group"><span>$</span><input class="bb-field__control yb-num" id="f-draw" type="number" min="0" step="1000" inputmode="decimal"></div>
+      <p class="bb-field__hint" id="draw-hint"></p>
+    </div>
+    <div class="bb-control yb-span">
+      <span class="bb-control__label" id="l-raise">Raise each January</span>
+      <div class="bb-control__group">
+        <div class="bb-seg" id="seg-raise" role="group" aria-labelledby="l-raise"><button type="button" data-value="fixed">A flat rate</button><button type="button" data-value="cpi">Actual inflation</button></div>
+        <span class="yb-rate"><input class="bb-field__control yb-num yb-num--short" id="f-rate" type="number" min="0" max="20" step="0.5" inputmode="decimal" aria-label="Flat raise, percent a year"><span>% a year</span></span>
+      </div>
+    </div>
+  </div>
+  <p class="yb-try">Try: <a href="#st=2004">the book’s plan from 2004</a> · <a href="#st=2004&amp;inv=vf">VFINX from 2004, like the Morningstar SPY report</a> · <a href="#st=2004&amp;inv=AGTHX">AGTHX from 2004</a> · <a href="#st=1969&amp;inv=sp">the S&amp;P 500 from 1969</a> · <a href="#st=1982&amp;inv=sp">the S&amp;P 500 from 1982</a> · <a href="#st=2004&amp;raise=cpi">2004, raised with inflation</a></p>
+
+  <h2 id="h-what">What happened</h2>
+  <div class="bb-stats bb-wide" id="tiles"></div>
+  <p id="summary"></p>
+
+  <figure class="bb-chart bb-wide" id="fig">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="fig-title"></h3>
+        <p class="bb-chart__note" id="fig-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="plot"></div>
+    <p class="bb-chart__source" id="fig-source"></p>
+  </figure>
+
+  <h2 id="h-detail">Every year, every check</h2>
+  <div class="bb-controls bb-wide">
+    <div class="bb-control"><span class="bb-control__label" id="l-view">Show</span>
+      <div class="bb-seg" id="seg-view" role="group" aria-labelledby="l-view"><button type="button" data-value="year">Each year</button><button type="button" data-value="month">Each month</button></div></div>
+    <div class="bb-controls__end"><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="copy">Copy link</button><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="csv">Download CSV</button></div>
+  </div>
+  <div class="bb-table-wrap bb-wide" id="detail"></div>
+
+  <details class="bb-methods">
+    <summary>How it figures</summary>
+    <div class="bb-methods__body">
+      <p>This is the same model as <a href="../eight/">Can you spend 8% a year?</a> and <a href="../2003/">2003, the year the book came out</a>, so a retirement here comes out the same as it does there.</p>
+      <ul>
+        <li><b>Returns.</b> One total return for each calendar year, dividends reinvested, spread evenly over its twelve months. The S&amp;P 500 index has no costs taken out: Robert Shiller’s figures through 1927 and Aswath Damodaran’s from 1928. VFINX and the American Funds are at NAV, after their yearly costs but before the Class A sales charge, from 1977.</li>
+        <li><b>The four funds</b> are 25% each, put back to 25% each January, so each year’s return is the average of the four. CWGIX opened in 1993; before 1994 New Perspective stands in for it.</li>
+        <li><b>Checks.</b> The first year’s pay comes in twelve equal checks at the end of each month. Each January the check goes up by the flat rate, or by the past year’s actual inflation. When the balance can’t cover a check, it pays what is left and the money has run out.</li>
+        <li><b>Gain or loss</b> is how much the balance rose or fell from the market in that year or month, apart from the checks. A year’s gain is not its return times the starting balance, because checks come out all year.</li>
+        <li><b>Start-year dollars</b> divide by the actual rise in prices (December to December) since the retirement began. A retirement that lasted kept up with prices when its balance at the end bought at least as much as the nest egg did on the first day.</li>
+        <li><b>Against a Morningstar hypothetical.</b> Morningstar uses each day’s actual prices and the dates of each dividend, takes out the sales charge, and can start in any month. This page uses whole calendar years spread evenly, so its balances run a little different, but the shape and the year the money runs out come out close: see <a href="../morningstar/">Checking against Morningstar</a>.</li>
+      </ul>
+    </div>
+  </details>
+</article>
+
+<script src="../data.js?v=1"></script>
+<script src="../explainer-4/funds.js?v=7"></script>
+<script type="module" src="app.js?v=11"></script>
+<script type="module" src="../site.js"></script>
+</body>
+</html>

@@ -445,3 +445,31 @@ table.years td.high { color: var(--text-primary); font-weight: 700; }
 .share-dialog textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; }
 .share-dialog .bb-dialog__foot { align-items: center; }
 .share-dialog .status { margin-right: auto; font-size: 13px; color: var(--muted); }
+
+/* Averages vs compounding, marked in prose: <mark class="hl-avg">averaged</mark> for a simple average of yearly
+   returns (the book's way of counting), <mark class="hl-grow">grew</mark> (or lost) for what the money actually did,
+   compounded. A faded brand color for one and a faded highlight color for the other, in both themes. */
+mark.hl-avg, mark.hl-grow, mark.hl-amb { color: inherit; padding: 0 .2em; margin: 0 -.05em; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+mark.hl-avg { background: color-mix(in srgb, var(--brand) var(--hl-avg-mix, 18%), transparent); }
+mark.hl-grow { background: color-mix(in srgb, var(--highlight) var(--hl-grow-mix, 38%), transparent); }
+/* a rate that could be read either way, such as a quote that says "make 12 percent" without saying which: faded accent-2 */
+mark.hl-amb { background: color-mix(in srgb, var(--accent-2) var(--hl-amb-mix, 18%), transparent); }
+/* on a dark page the same tints read too faint: stronger mixes */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hl-avg-mix: 32%; --hl-grow-mix: 30%; --hl-amb-mix: 30%; } }
+:root[data-theme="dark"] { --hl-avg-mix: 32%; --hl-grow-mix: 30%; --hl-amb-mix: 30%; }
+
+/* The legend for those highlights: a thin bar that floats at the top of the page once scrolled to (Bluebonnet's
+   .bb-controls--sticky, kept sticky on phones too since it is only a line or two), with a checkbox that turns the
+   highlights off. Off, the bar stops floating and only its keys stay tinted, dimmed. */
+.hl-legend { gap: var(--space-1) var(--space-4); padding-block: var(--space-1); margin-block: var(--space-3); align-items: center; font: var(--text-caption); font-family: var(--font-ui); color: var(--ink-muted); }
+.hl-legend.bb-controls--sticky { background: var(--surface); }
+.hl-legend__item { display: inline-flex; align-items: baseline; gap: var(--space-2); }
+.hl-legend mark.hl-key { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.hl-legend__toggle { margin-left: auto; align-items: center; grid-template-columns: 20px auto; }
+.hl-legend__toggle .bb-choice__text { font: var(--text-caption); font-family: var(--font-ui); font-weight: 600; line-height: 20px; }
+.hl-legend__toggle input { margin: 0; }
+/* on phones just the keys, so the bar stays one line */
+@media (max-width: 640px) { .hl-legend.bb-controls--sticky { position: sticky; } .hl-legend { gap: var(--space-1) var(--space-2); } .hl-legend__desc { display: none; } }
+.hl-off mark:is(.hl-avg, .hl-grow, .hl-amb):not(.hl-key) { background: none; padding: 0; margin: 0; }
+.hl-off .hl-legend.bb-controls--sticky { position: static; }
+.hl-off .hl-legend__item { opacity: .5; }

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-palette="big-sky">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Trinity Study · What if I am Half-Wrong?</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
+<link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
+<link rel="stylesheet" href="../style.css?v=27">
+<!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+<style>
+  /* On Bluebonnet 1.2: one success grid as a table() with .bb-table--heat shading, stats() tiles, and the balances as
+     stackedColumns() (TanStack) through chart(), with each year's detail folded under it by figureData(). */
+  .tr-grid .bb-table { width: auto; }
+  .tr-grid .bb-table.bb-table--heat { font: var(--text-table, var(--text-small)); }
+  .tr-grid .bb-table.bb-table--heat thead th { font-size: 12px; line-height: 16px; min-width: 3.75rem; text-align: center; }
+  .tr-grid thead small { display: block; font: inherit; font-weight: 400; color: var(--ink-muted); }
+  .tr-grid .bb-table.bb-table--heat tbody td { text-align: center; }
+  @media (max-width: 480px) {
+    .tr-grid .bb-table { width: 100%; }
+    .tr-grid .bb-table.bb-table--heat thead th { min-width: 0; font-size: 11px; letter-spacing: 0; }
+    .tr-grid .bb-table.bb-table--heat :is(td, th):not(:first-child) { padding-inline: 2px; }
+    .tr-grid thead small { display: none; }
+  }
+  .tr-count { min-height: 2lh; }
+  .bb-report > .bb-stats { --bb-stat-min: 9rem; margin-block: var(--space-4); }
+</style>
+</head>
+<body>
+<article class="bb-report">
+  <header class="bb-head">
+    <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
+    <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
+    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
+    <h1 class="bb-head__title">The Trinity Study</h1>
+    <p class="bb-head__dek">When people push back on Ramsey’s 8%, the 4% they point to comes mostly from a 1998 paper by three professors at Trinity University in San Antonio. I wanted to know what they actually tested, how the money moved between stocks and bonds, and whether I could get the same answers.</p>
+  </header>
+  <script src="../wip.js?v=3"></script>
+
+  <h2 id="h-paper">What they found</h2>
+  <p>They took every 30-year stretch of real markets from 1926 on, and counted how often a retiree’s money lasted. Except in the last box, the spending goes up with inflation every year.</p>
+  <div class="bb-stats">
+    <div class="bb-stat"><p class="bb-stat__label">4% a year, half stocks and half bonds</p><p class="bb-stat__value">95%</p><p class="bb-stat__compare">lasted 30 years</p></div>
+    <div class="bb-stat"><p class="bb-stat__label">8% a year, half and half</p><p class="bb-stat__value">9%</p><p class="bb-stat__compare">lasted 30 years</p></div>
+    <div class="bb-stat"><p class="bb-stat__label">8% a year, all stocks</p><p class="bb-stat__value">44%</p><p class="bb-stat__compare">the best any mix did at 8%</p></div>
+    <div class="bb-stat"><p class="bb-stat__label">8% a year, all stocks, no raises</p><p class="bb-stat__value">74%</p><p class="bb-stat__compare">but it buys less every year</p></div>
+  </div>
+  <p>Their own summary was that a retiree with at least 75% in stocks could take <b>4% to 5%</b> and raise it for inflation. The 8% is the rate Ramsey suggests, and <a href="../eight/">Can you spend 8% a year?</a> checks it on its own.</p>
+  <p>To be fair to the higher rates, that last box is a real result from the same paper. If the check never goes up, 8% lasted in about three out of four stretches. The catch is what the check buys: after 30 years of 3% inflation, $40,000 buys about what $16,500 does today.</p>
+
+  <h2 id="h-grid">Every mix, and my rerun</h2>
+  <p>Here is the share of retirements where the money lasted, for each mix and each first-year rate. The first view is the authors’ own table. The other two are mine, from Robert Shiller’s free monthly data: once on the study’s years, and once on every year since 1872.</p>
+  <div class="bb-controls">
+    <div class="bb-control"><span class="bb-control__label">Numbers from</span>
+      <div class="bb-seg" id="grid-view" aria-label="Whose numbers"><button type="button" data-value="paper">The study</button><button type="button" data-value="study">My rerun, same years</button><button type="button" data-value="all">My rerun, since 1872</button></div></div>
+    <div class="bb-control"><span class="bb-control__label">Retirement length</span>
+      <div class="bb-seg" id="grid-n" aria-label="Retirement length"><button type="button" data-value="20">20 years</button><button type="button" data-value="25">25 years</button><button type="button" data-value="30">30 years</button></div></div>
+  </div>
+  <div class="bb-table-wrap tr-grid" id="grid"></div>
+  <p class="bb-muted tr-count" id="grid-count" aria-live="polite"></p>
+  <p>Over 30 years on the study’s years, my all-stocks row lands within two points of theirs at every rate. My rows with bonds come out lower, by up to 14 points, and most of what I can explain is the bonds: theirs were corporate bonds, which pay more than the Treasuries I used. Either way, with at least half in stocks, 4% nearly always lasted and 8% usually didn’t. At 4% and half and half, only the people who retired in 1965 and 1966 ran out, just ahead of the 1970s, and that is true all the way back to 1872.</p>
+  <details class="bb-methods">
+    <summary>Why my bond rows come out lower</summary>
+    <div class="bb-methods__body">
+      <p>I tested it with <a href="check-gap.py">check-gap.py</a>. Swapping in corporate bonds built from Moody’s Aaa yields, half and half lasts 93%, 67% and 42% of the time at 4%, 5% and 6%. With Treasuries it’s 95%, 63% and 37%, and the paper has 95%, 70% and 51%. Across the whole table, that closes a bit over a third of the gap.</p>
+      <p>The study’s exact bond series isn’t free, and the free stand-ins don’t match it closely: Aaa-built bonds earn a bit less than the real series did, and lower-grade Baa bonds a lot more. So I stuck with Treasuries.</p>
+    </div>
+  </details>
+
+  <h2 id="h-what">What they tested</h2>
+  <ul>
+    <li><b>The money.</b> Only two things: large US stocks (the S&amp;P 500) and long-term, high-grade corporate bonds, in five mixes from all stocks to all bonds.</li>
+    <li><b>The spending.</b> The first year takes 3% to 12% of the starting balance. After that it’s a dollar amount, either raised for inflation or left alone. It is never a percent of whatever is left.</li>
+    <li><b>The history.</b> Every overlapping 15, 20, 25 and 30-year stretch starting from 1926. The 1998 paper ran through 1995. A 1999 follow-up by the same three ran through 1997 with monthly checks, and that’s the one I use here.</li>
+    <li><b>What counts as lasting.</b> The money made it to the end. A dollar left counted the same as a million, so a retirement that lasted didn’t necessarily keep up with inflation.</li>
+  </ul>
+  <p>They weren’t the first to get to 4%. William Bengen worked it out in 1994, using Treasury bonds. The Trinity paper covered more rates, mixes and lengths, and its table is the one that got passed around.</p>
+
+  <h2 id="h-walk">There was no bucket of bonds</h2>
+  <p>It’s easy to assume the bonds were there to live on while stocks were down. The study never did that. It kept a <b>fixed mix</b>: each check came out of the whole pot, and then the pot was set back to the mix, every year in the 1998 paper and every month in the follow-up.</p>
+  <p>So the mix decides what gets sold. After stocks rise, selling stocks pays the check and usually tops up the bonds too. After stocks fall, bonds pay, and the extra buys stocks while they’re cheap. The rest of the time, both chip in. Here is one 30-year retirement, starting from $1,000,000:</p>
+  <div class="bb-controls bb-wide" id="walk">
+    <div class="bb-control"><label class="bb-control__label" for="walk-year">Retire in</label><select class="bb-field__control bb-select" id="walk-year"></select></div>
+    <div class="bb-control"><span class="bb-control__label">Stocks / bonds</span>
+      <div class="bb-seg" id="walk-mix" aria-label="Stock and bond mix"><button type="button" data-value="1">All stocks</button><button type="button" data-value="0.75">75/25</button><button type="button" data-value="0.5">50/50</button><button type="button" data-value="0.25">25/75</button><button type="button" data-value="0">All bonds</button></div></div>
+    <div class="bb-control"><span class="bb-control__label">First year</span>
+      <div class="bb-seg" id="walk-rate" aria-label="First-year withdrawal rate"><button type="button" data-value="0.03">3%</button><button type="button" data-value="0.04">4%</button><button type="button" data-value="0.05">5%</button><button type="button" data-value="0.06">6%</button><button type="button" data-value="0.08">8%</button></div></div>
+  </div>
+  <div class="bb-wide" id="walk-tiles" aria-live="polite"></div>
+  <figure class="bb-chart bb-wide" id="walk-fig">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">Stocks and bonds each January 1</h3>
+        <p class="bb-chart__note">Checks at the end of every month, raised each January by the past year’s inflation, and the mix reset every month.</p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-legend" id="walk-legend" aria-hidden="true"></div>
+    <div class="bb-chart__plot" id="walk-plot"></div>
+    <p class="bb-chart__source">S&amp;P 500 and 10-year Treasury monthly total returns and inflation: Robert Shiller.</p>
+  </figure>
+  <details class="bb-methods">
+    <summary>How this version moves the money</summary>
+    <div class="bb-methods__body">
+      <p>Each month both sides grow by that month’s own return, the check comes out of the total, and what’s left is split back into the mix. “Paid by” adds up the year: if stocks sold $60K and $20K of that bought bonds, stocks paid the $40K of checks and topped up bonds by $20K.</p>
+      <p>The other pages here spread each year’s return evenly over its months (<a href="../model/">How the retirements are modeled</a>). This one uses real months, because the study did, and it matters when the mix is reset every month: spread evenly, half and half at 5% lasts 58% of the time on the study’s years, not 63%.</p>
+    </div>
+  </details>
+
+  <h2 id="h-left">What it leaves out</h2>
+  <ul>
+    <li><b>Costs.</b> No taxes, fund fees or advisor fees. A 1% yearly fee comes straight off the return, and at 4% spending that is a big bite.</li>
+    <li><b>Adjusting.</b> Spending never changes with the market. Real people cut back after a crash, which helps a lot.</li>
+    <li><b>Longer retirements.</b> Nothing past 30 years. Someone retiring at 55 may need 40.</li>
+    <li><b>Other countries.</b> Only US markets, which had one of the best centuries of any country.</li>
+    <li><b>Buckets.</b> Plans that keep a few years of spending in bonds or cash come from financial planners. These numbers say nothing about them either way.</li>
+  </ul>
+
+  <h2 id="h-where">Where it comes up</h2>
+  <ul>
+    <li><a href="../eight/">Can you spend 8% a year?</a>: Ramsey’s rate in every real retirement since 1926, all in stocks.</li>
+    <li><a href="../sequence/">Sequence of returns</a>: why the year you retire decides so much.</li>
+    <li><a href="../stretches/#h-overlap">Reading the stretches</a>: why 43 overlapping retirements aren’t 43 separate tries, here or in the study.</li>
+  </ul>
+
+  <h2 id="h-src">Where the numbers come from</h2>
+  <ol class="bb-sources">
+    <li>Philip L. Cooley, Carl M. Hubbard and Daniel T. Walz, “Retirement Savings: Choosing a Withdrawal Rate That Is Sustainable,” <i>AAII Journal</i>, February 1998.</li>
+    <li>The same authors, “Sustainable Withdrawal Rates From Your Retirement Portfolio,” <i>Financial Counseling and Planning</i> 10(1), 1999. The study’s view of the table is its Table 2, which goes up to 12%; the no-raise figure is its Table 1. They say the 3% to 7% columns match the 1998 paper’s. Its bonds are the Salomon Brothers Long-Term High-Grade Corporate index.</li>
+    <li>William Reichenstein, “<a href="https://www.aaii.com/journal/article/will-your-savings-last-what-the-withdrawal-rate-studies-show">Will Your Savings Last? What the Withdrawal Rate Studies Show</a>,” <i>AAII Journal</i>, July 2008, for the 1998 paper’s years and its lack of taxes and fees.</li>
+    <li>My rerun and the chart use <a href="https://shillerdata.com/">Robert Shiller’s</a> monthly S&amp;P 500 and 10-year Treasury total returns and CPI inflation, 1872–2025, built by <a href="build-monthly.py">build-monthly.py</a>. His stock prices are each month’s average of daily closes, not the last day’s close, which smooths the months a little.</li>
+    <li>The test of the bonds uses Moody’s <a href="https://fred.stlouisfed.org/series/AAA">Aaa</a> and <a href="https://fred.stlouisfed.org/series/BAA">Baa</a> corporate bond yields from FRED, priced as 20-year bonds.</li>
+  </ol>
+</article>
+
+<script src="monthly.js?v=1"></script>
+<script type="module" src="trinity.js?v=10"></script>
+<script type="module" src="../site.js"></script>
+</body>
+</html>

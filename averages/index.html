@@ -39,8 +39,6 @@
   .bb-table td.work { text-align: left; color: var(--ink-muted); white-space: nowrap; }
   .bb-table tfoot th { text-align: left; }
   .avg-long { margin-block: var(--space-6); }
-  .real-ways th[scope="row"] { text-align: left; }
-  .real-formula { margin-block: var(--space-4); }
   .avg-flow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); }
 </style>
 </head>
@@ -144,22 +142,7 @@
     <p>The bigger the swings, the further the compounded rate falls below the average. If every year returned exactly the same amount, the two would match. Take it to the extreme: +50% and then −50% averages 0%, but $10,000 goes to $15,000 and then down to $7,500. For the book’s math to work, a nest egg has to actually grow 12% a year. That means the compounded rate has to be 12%, not just the average.</p>
 
   <h2 id="h-real">Taking inflation out</h2>
-    <p>The book does one more piece of arithmetic with its 12%. It takes away 4% for inflation and calls the 8% left over what you can spend. Subtracting gets close, but the exact way is to divide.</p>
-    <p>Say $10,000 grows 12% in a year, to $11,200, while prices rise 4%. Something that cost $10,000 at the start of the year now costs $10,400. $11,200 ÷ $10,400 = 1.0769, so the money buys 7.69% more than it did, not 8%. That 7.69% is the real return: how fast money grows in what it can buy.</p>
-    <p class="formula real-formula"><math displaystyle="true" aria-label="real return equals one plus the return, divided by one plus inflation, minus 1"><mtext>real return</mtext><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mtext>return</mtext></mrow><mrow><mn>1</mn><mo>+</mo><mtext>inflation</mtext></mrow></mfrac><mo>−</mo><mn>1</mn></math></p>
-    <p>At 12% and 4%, the two are only 0.31 points apart. Over 30 years that adds up a little: $10,000 growing 8% a year after inflation ends at $100,627 in today’s dollars, and at 7.69% it ends at $92,372. The gap gets bigger when inflation is high. In 1974, stocks lost 25.9% while prices rose 12.3%. Subtracting says the money lost 38.2% of what it could buy; dividing says 34.0%. In 1946, stocks lost 8.4% while prices rose 18.1%, and it’s 26.6% against 22.5%.</p>
-    <p>Over a long stretch, though, averaging matters much more than subtracting. Here are three ways to figure what the S&amp;P 500 earned over inflation from 1926 to 2002, the record a reader of the book had:</p>
-    <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact real-ways">
-      <caption>The S&amp;P 500 over inflation, 1926–2002</caption>
-      <thead><tr><th scope="col">How</th><th scope="col">Over inflation</th><th scope="col">The math</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Averaged, then subtracted (the book’s way)</th><td>8.80%</td><td class="work">11.95% average return − 3.14% average inflation</td></tr>
-        <tr><th scope="row">Compounded, then subtracted</th><td>6.93%</td><td class="work">9.98% compounded return − 3.05% compounded inflation</td></tr>
-        <tr><th scope="row">Compounded, then divided (what the money did)</th><td>6.72%</td><td class="work">1.0998 ÷ 1.0305 − 1</td></tr>
-      </tbody>
-    </table></div>
-    <p>Going from the average to the compounded rate takes off almost two points. Dividing instead of subtracting takes off another 0.2. The “grew” line in <a href="../eight/#h-spread">Was it really 8%?</a> is the last row, worked out for every 20 to 40-year stretch.</p>
-    <p>To be fair to the book, subtracting is a fine rule of thumb, and plenty of people use it. At ordinary inflation it’s off by a few tenths of a point, much less than the gap between an average and a compounded rate. Where it matters is the 8% itself. The book’s spending rate is exactly 12 − 4, with nothing to spare, so a third of a point counts: at exactly 12% and 4%, spending 7.69% in monthly checks still runs out, in year 59 (see <a href="../year-one/#h-life">When the checks come out</a>).</p>
+    <p>The book does one more piece of arithmetic with its 12%: it subtracts 4% for inflation and calls the 8% left over what you can spend. The exact way is to divide, which gives 7.69%. <a href="../after-inflation/">After inflation</a> works through it. It matters less than the averaging does. From 1926 to 2002, going from the average to the compounded rate took almost two points a year off what the S&amp;P 500 earned over inflation, and dividing instead of subtracting took off another 0.2.</p>
 
   <h2 id="h-where">Where it comes up</h2>
     <ul>
@@ -170,7 +153,7 @@
 
   <h2 id="h-src">Where the numbers come from</h2>
     <ol class="bb-sources">
-      <li>The two 4-year examples, and the $10,000 at 12% and 4%, are made up to show the arithmetic.</li>
+      <li>The two 4-year examples are made up to show the arithmetic.</li>
       <li>S&amp;P 500 total returns and inflation (December to December CPI-U), 1926–2002: <a href="https://shillerdata.com/">Robert Shiller’s data</a> to 1927 and <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s series</a> (NYU Stern) from 1928, built by <a href="../build-data.py">build-data.py</a>.</li>
     </ol>
 </article>

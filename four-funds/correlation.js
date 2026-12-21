@@ -2,7 +2,7 @@
 // returns with VFINX (Vanguard 500 Index) over every rolling 3 or 5-year window, from monthly.js.
 // Class A only (the other share classes hold the same portfolio, so they move the same way).
 // Drawn with Bluebonnet 1.2: lineChart() with figureData(), table() for then and now, segmented() for the window.
-import { categorical, legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
+import { legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureData, lineChart, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
 import { segmented, table } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
 
@@ -59,7 +59,8 @@ function rolling(key, months) {
 const span = (p) => `${MON[p.start.m - 1]} ${p.start.y} to ${MON[p.end.m - 1]} ${p.end.y}`;
 const LAST = at(N - 1), THEN = 2005, NOW = LAST.m === 12 ? LAST.y : LAST.y - 1;
 
-const names = SERIES.map((s) => s.label), colors = categorical(names);
+// the four funds match the outlines of their boxes at the top of the page (.ff-defs--four in index.html); the mix is teal
+const colors = { domain: SERIES.map((s) => s.label), range: [1, 5, 6, 8, 3].map((n) => `var(--chart-${n})`) };
 const colorOf = (k) => colors.range[colors.domain.indexOf(SERIES.find((s) => s.key === k).label)];
 legend($("#corr-legend"), colors, { line: true });
 

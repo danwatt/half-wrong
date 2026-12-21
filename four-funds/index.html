@@ -32,6 +32,12 @@
   .ff-defs--four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 40rem) { .ff-defs--four { grid-template-columns: 1fr; } }
   .ff-defs > .bb-panel { margin: 0; }
+  /* each outline is the color that fund has in the correlation chart below (correlation.js) */
+  .ff-defs--four > .bb-panel { border: 2px solid var(--ff-color); }
+  .ff-defs--four > :nth-child(1) { --ff-color: var(--chart-1); }
+  .ff-defs--four > :nth-child(2) { --ff-color: var(--chart-5); }
+  .ff-defs--four > :nth-child(3) { --ff-color: var(--chart-6); }
+  .ff-defs--four > :nth-child(4) { --ff-color: var(--chart-8); }
   .ff-defs h3 { margin: 0 0 var(--space-1); font: var(--text-h3); }
   .ff-defs p { margin: 0; font: var(--text-small); }
   .ff-defs p + p { margin-top: var(--space-2); }
@@ -137,25 +143,8 @@
     </div>
   </details>
 
-  <h2 id="h-sp">The S&amp;P 500, and the fund that copies it</h2>
-  <p>The S&amp;P 500 is a list of about 500 of the largest US companies, picked by a committee at S&amp;P Dow Jones Indices. Bigger companies count for more: a company worth twice as much moves the index twice as much. The 500-company version started in 1957. The longer history on this site uses S&amp;P’s earlier, smaller index back to 1928, and Robert Shiller’s rebuilt numbers before that. The returns here add the dividends back in, as if they were reinvested. The index level you see on the news leaves them out.</p>
-  <p>You can’t buy the index itself. It’s just a number someone calculates. What you can buy is an index fund that holds the same companies in the same amounts. The one used on this site is <b>Vanguard 500 Index (VFINX)</b>, which started in August 1976. It was the first index fund most regular investors could buy, and it gives this project a real fund’s record to put next to the American Funds from 1977 on.</p>
-  <p>VFINX lands very close to the index, but a little behind, for a few reasons:</p>
-  <ul>
-    <li><b>It costs something to run.</b> The fund pays its expenses out of its own assets. From 1998 to 2025 that was 0.14% to 0.18% a year. The index has no costs at all.</li>
-    <li><b>It can’t copy the index perfectly.</b> A fund holds a little cash to pay people who sell, pays trading costs when companies join or leave the index, and gets its dividends on its own schedule.</li>
-    <li><b>The numbers come from different places.</b> The index returns are from Aswath Damodaran (NYU Stern), and the fund’s are from Vanguard’s filings and Yahoo Finance. A few hundredths of a point either way can just be how each source counts.</li>
-  </ul>
-  <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact" id="sp-gap">
-    <thead><tr><th scope="col">Years</th><th scope="col">S&amp;P 500 index</th><th scope="col">VFINX</th><th scope="col">Gap</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">1977–1989</th><td>14.50%</td><td>14.11%</td><td>0.39</td></tr>
-      <tr><th scope="row">1990–2002</th><td>9.59%</td><td>9.57%</td><td>0.02</td></tr>
-      <tr><th scope="row">2003–2025</th><td>11.33%</td><td>11.30%</td><td>0.03</td></tr>
-      <tr><th scope="row">1977–2025</th><td>11.69%</td><td>11.57%</td><td>0.12</td></tr>
-    </tbody>
-  </table></div>
-  <p>Compounded yearly rates, with the gap in percentage points. Over the whole 49 years, $10,000 in the index grew to about $2.26 million, and in VFINX to about $2.14 million. Most of that difference came in the fund’s first 13 years. Since 1990 it has trailed by only a few hundredths of a point a year.</p>
+  <h2 id="h-sp">Next to the S&amp;P 500</h2>
+  <p>This site keeps putting the four funds next to the S&amp;P 500, about 500 of the largest US companies, and next to VFINX, the Vanguard index fund that copies it. <a href="../fund-records/#h-sp">Fund records and costs</a> explains how those two differ, and what is and isn’t taken out of each fund’s returns.</p>
   <h3 id="h-top">The top 10, side by side</h3>
   <p>Here are the 10 biggest holdings in the index and in each of the four funds. A dot means it’s not in that fund’s top 10 (it may still own some). Big US tech companies sit at the top of all five. The Investment Company of America, the "growth and income" pick, is actually more concentrated than the index: its top 10 make up 43.4% of the fund, against 35.7% for the S&amp;P 500. The two world funds lead with TSMC, a Taiwanese company the S&amp;P 500 can’t hold.</p>
   <div class="bb-table-wrap bb-wide"><table class="bb-table bb-table--nums bb-table--compact ff-top10">
@@ -338,10 +327,10 @@
 <script src="tsp.js?v=1"></script>
 <script type="module" src="four-funds.js?v=18"></script>
 <script src="monthly.js?v=1"></script>
-<script type="module" src="correlation.js?v=1"></script>
+<script type="module" src="correlation.js?v=3"></script>
 <script src="../data.js?v=1"></script>
 <script type="module" src="fourvf.js?v=9"></script>
-<script src="../findings.js?v=1"></script>
+<script src="../findings.js?v=2"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

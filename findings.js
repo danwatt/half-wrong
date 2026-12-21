@@ -128,6 +128,7 @@
     const fv = (mo) => (D * (Math.pow(1 + mo, N) - 1) / mo) * (1 + mo);
     put("save.steady12", mill(fv(Math.pow(1.12, 1 / 12) - 1), 1).replace(".0 ", " "), fv(Math.pow(1.12, 1 / 12) - 1));
     put("save.monthly1", mill(fv(0.01)), fv(0.01));
+    put("save.monthly1End", mill(fv(0.01) / 1.01), fv(0.01) / 1.01); // each deposit at the end of its month, as in Ramsey’s calculator
     let lo = 0.005, hi = 0.02; for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; fv(mid) < BOOK_SUM ? (lo = mid) : (hi = mid); }
     put("save.bookRate", pct(Math.pow(1 + (lo + hi) / 2, 12) - 1, 2), Math.pow(1 + (lo + hi) / 2, 12) - 1);
     const save = (s, st) => { let B = 0, P = 1; for (let y = st; y < st + 40; y++) { const mo = Math.pow(1 + s.r(y), 1 / 12) - 1; for (let j = 0; j < 12; j++) B = (B + D) * (1 + mo); P *= 1 + infl(y); } return { st, B, real: B / P }; };
@@ -142,6 +143,35 @@
     put("save.after.real", realRange([...after, ...f, ...v])); // every 40-year saver who finished after the book, on all three
     put("save.after.fourFunds", of(four(f), f.length)); put("save.after.vf", of(four(v), v.length));
     put("save.all.hit", of(hit(all).length, all.length));
+  }
+
+  // ---------- stretches: how many there are, and how many had ended when the book came out (stretches/)
+  for (const n of [20, 30, 40]) for (const [k, first] of [["sp", Y0], ["sp28", 1928], ["funds", F.first]]) {
+    const ends = range(first + n - 1, LAST), before = ends.filter((y) => y < BOOK).length;
+    put(`str.${k}${n}.n`, ends.length); put(`str.${k}${n}.before`, before || "None", before); put(`str.${k}${n}.after`, ends.length - before);
+  }
+
+  // ---------- what a dollar buys: how many times over prices rose in a stretch, and one saver in both kinds of dollars
+  // (after-inflation/)
+  {
+    const px = (a, b) => range(a, b).reduce((p, y) => p * (1 + infl(y)), 1), usd = (v) => "$" + v.toFixed(2);
+    const buys = (f) => money(Math.round(1e6 / f / 1000) * 1000);
+    for (const n of [30, 40]) {
+      const w = range(Y0, LAST - n + 1).map((st) => ({ st, f: px(st, st + n - 1) })).sort((a, b) => a.f - b.f);
+      for (const [k, o] of [["least", w[0]], ["last", { st: LAST - n + 1, f: px(LAST - n + 1, LAST) }], ["most", w[w.length - 1]]]) {
+        put(`px.${n}.${k}.years`, `${o.st}–${o.st + n - 1}`); put(`px.${n}.${k}`, usd(o.f), o.f); put(`px.${n}.${k}.buys`, buys(o.f));
+      }
+      put(`px.${n}.book`, usd(1.04 ** n)); put(`px.${n}.book.buys`, buys(1.04 ** n));
+    }
+    const st = LAST - 39; let B = 0, P = 1, put_in = 0, lastJan = 1;
+    for (let y = st; y <= LAST; y++) {
+      const m = Math.pow(1 + SP.r(y), 1 / 12) - 1;
+      for (let j = 0; j < 12; j++) B = (B + 625) * (1 + m);
+      put_in += 7500 / P; lastJan = P; P *= 1 + infl(y);
+    }
+    put("px.saver.start", st); put("px.saver.plain", mill(B), B); put("px.saver.real", mill(B / P), B / P);
+    put("px.saver.lastDeposit", money(625 / lastJan)); put("px.saver.putIn", money(Math.round(put_in / 1000) * 1000));
+    put("px.bookSum", mill(7588545 / 1.04 ** 40));
   }
 
   const FINDINGS = { text: out, value: raw, LAST };

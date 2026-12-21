@@ -6,7 +6,7 @@
 <title>One retirement, year by year · What if I am Half-Wrong?</title>
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
-<link rel="stylesheet" href="../style.css?v=27">
+<link rel="stylesheet" href="../style.css?v=28">
 <!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
 <script type="importmap">
 {
@@ -25,21 +25,9 @@
 }
 </script>
 <style>
-  /* On Bluebonnet 1.2: the plan in .bb-controls--grid, urlState() keeping it in the address,
+  /* On Bluebonnet 1.2: the plan in a panel beside the results (.cx-app in ../style.css), urlState() keeping it in the address,
      stats() for the summary, lineChart() for the balance with figureTools(), table() for the detail: a row a year,
      or a section a year with a row a month. */
-  /* the plan: Bluebonnet's control grid, four columns wide, two on tablets, one on phones */
-  .yb-plan { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
-  .yb-plan .yb-span { grid-column: span 2; }
-  @media (max-width: 860px) { .yb-plan { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .yb-plan { grid-template-columns: minmax(0, 1fr); } .yb-plan .yb-span { grid-column: auto; } }
-  .yb-plan .bb-field__hint { font: var(--text-caption); font-family: var(--font-ui); }
-  .yb-plan .bb-field__hint:empty { display: none; }
-  .yb-plan .yb-num { width: 8.5rem; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
-  .yb-plan .yb-num--short { width: 5rem; }
-  .yb-rate { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
-  .yb-try { font: var(--text-caption); color: var(--ink-muted); margin-block: var(--space-2) 0; }
-  .yb-try a { white-space: nowrap; }
   .yb-out { color: var(--danger); font-weight: 600; }
   .yb-shrank { color: var(--danger); }
   .yb-kept { color: var(--chart-1); font-weight: 600; }
@@ -55,20 +43,30 @@
     <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
     <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a></p>
     <h1 class="bb-head__title">One retirement, year by year</h1>
-    <p class="bb-head__dek">Pick a year to retire, what to invest in, how much to take out and how to raise it, and follow that one retirement through real history: every year’s return, every check, and what was left, laid out like the hypothetical a financial advisor would run.</p>
+    <p class="bb-head__dek">Pick a year to retire, a fund and a withdrawal, and follow that one retirement through real history: every year’s return, every check, and what was left.</p>
   </header>
   <script src="../wip.js?v=3"></script>
 
-  <h2 id="h-plan">The retirement</h2>
-  <div class="bb-controls bb-controls--grid yb-plan bb-wide">
-    <div class="bb-control">
-      <label class="bb-control__label" for="f-st">Retire in January of</label>
-      <select class="bb-field__control bb-select" id="f-st"></select>
-      <p class="bb-field__hint" id="st-hint"></p>
-    </div>
-    <div class="bb-control yb-span">
-      <label class="bb-control__label" for="f-inv">Invested in</label>
-      <select class="bb-field__control bb-select" id="f-inv">
+  <div class="cx-app">
+  <nav class="cx-try bb-noprint" aria-label="Ready-made plans"><span>Try:</span><a class="bb-chip" href="#st=2004">The book’s plan, 2004</a><a class="bb-chip" href="#st=2004&amp;inv=vf">VFINX, 2004 (like the Morningstar SPY report)</a><a class="bb-chip" href="#st=2004&amp;inv=AGTHX">AGTHX, 2004</a><a class="bb-chip" href="#st=1969&amp;inv=sp">S&amp;P 500, 1969</a><a class="bb-chip" href="#st=1982&amp;inv=sp">S&amp;P 500, 1982</a><a class="bb-chip" href="#st=2004&amp;raise=cpi">2004, raised with inflation</a></nav>
+  <section class="cx-plan bb-panel bb-panel--compact bb-noprint" aria-labelledby="h-plan">
+    <h2 id="h-plan">Your plan</h2>
+    <div class="cx-groups">
+      <fieldset class="cx-group">
+        <legend class="cx-legend">Retirement</legend>
+        <div class="cx-grid">
+          <div class="bb-control">
+            <label class="bb-control__label" for="f-st">Retire in January</label>
+            <select class="bb-field__control bb-select" id="f-st"></select>
+          </div>
+          <div class="bb-control">
+            <label class="bb-control__label" for="f-len">Meant to last</label>
+            <div class="bb-control__group"><input class="bb-field__control cx-num" id="f-len" type="number" min="1" max="60" step="1" inputmode="numeric"><span>years</span></div>
+          </div>
+          <p class="bb-field__hint cx-span" id="st-hint"></p>
+          <div class="bb-control cx-span">
+            <label class="bb-control__label" for="f-inv">Invested in</label>
+            <select class="bb-field__control bb-select" id="f-inv">
         <option value="four">Ramsey’s four funds, 25% each</option>
         <option value="sp">S&amp;P 500 index</option>
         <option value="vf">VFINX, Vanguard 500 Index Fund</option>
@@ -76,37 +74,42 @@
         <option value="AIVSX">AIVSX, The Investment Company of America</option>
         <option value="ANWPX">ANWPX, New Perspective Fund</option>
         <option value="CWGIX">CWGIX, Capital World Growth and Income Fund</option>
-      </select>
-      <p class="bb-field__hint" id="inv-hint"></p>
+            </select>
+          </div>
+          <p class="bb-field__hint cx-span" id="inv-hint"></p>
+        </div>
+      </fieldset>
+      <fieldset class="cx-group">
+        <legend class="cx-legend">Money</legend>
+        <div class="cx-grid">
+          <div class="bb-control">
+            <label class="bb-control__label" for="f-bal">Nest egg</label>
+            <div class="bb-control__group"><span>$</span><input class="bb-field__control cx-num cx-num--money" id="f-bal" type="text" data-money data-min="1000" data-max="1000000000" data-step="1000" inputmode="decimal" autocomplete="off"></div>
+          </div>
+          <div class="bb-control">
+            <label class="bb-control__label" for="f-draw">First year’s pay</label>
+            <div class="bb-control__group"><span>$</span><input class="bb-field__control cx-num cx-num--money" id="f-draw" type="text" data-money data-min="0" data-max="1000000000" data-step="1000" inputmode="decimal" autocomplete="off"></div>
+          </div>
+          <p class="bb-field__hint cx-span" id="draw-hint"></p>
+          <div class="bb-control cx-span">
+            <span class="bb-control__label" id="l-raise">Raise each January</span>
+            <div class="bb-seg" id="seg-raise" role="group" aria-labelledby="l-raise"><button type="button" data-value="fixed">A flat rate</button><button type="button" data-value="cpi">Actual inflation</button></div>
+          </div>
+          <div class="bb-control cx-span" id="rate-box">
+            <div class="bb-control__group"><input class="bb-field__control cx-num" id="f-rate" type="number" min="0" max="20" step="0.5" inputmode="decimal" aria-label="Flat raise, percent a year"><span>% a year</span></div>
+          </div>
+        </div>
+      </fieldset>
     </div>
-    <div class="bb-control">
-      <label class="bb-control__label" for="f-len">Meant to last</label>
-      <div class="bb-control__group"><input class="bb-field__control yb-num yb-num--short" id="f-len" type="number" min="1" max="60" step="1" inputmode="numeric"><span>years</span></div>
-    </div>
-    <div class="bb-control">
-      <label class="bb-control__label" for="f-bal">Nest egg</label>
-      <div class="bb-control__group"><span>$</span><input class="bb-field__control yb-num" id="f-bal" type="number" min="1000" step="1000" inputmode="decimal"></div>
-    </div>
-    <div class="bb-control">
-      <label class="bb-control__label" for="f-draw">First year’s pay</label>
-      <div class="bb-control__group"><span>$</span><input class="bb-field__control yb-num" id="f-draw" type="number" min="0" step="1000" inputmode="decimal"></div>
-      <p class="bb-field__hint" id="draw-hint"></p>
-    </div>
-    <div class="bb-control yb-span">
-      <span class="bb-control__label" id="l-raise">Raise each January</span>
-      <div class="bb-control__group">
-        <div class="bb-seg" id="seg-raise" role="group" aria-labelledby="l-raise"><button type="button" data-value="fixed">A flat rate</button><button type="button" data-value="cpi">Actual inflation</button></div>
-        <span class="yb-rate"><input class="bb-field__control yb-num yb-num--short" id="f-rate" type="number" min="0" max="20" step="0.5" inputmode="decimal" aria-label="Flat raise, percent a year"><span>% a year</span></span>
-      </div>
-    </div>
-  </div>
-  <p class="yb-try">Try: <a href="#st=2004">the book’s plan from 2004</a> · <a href="#st=2004&amp;inv=vf">VFINX from 2004, like the Morningstar SPY report</a> · <a href="#st=2004&amp;inv=AGTHX">AGTHX from 2004</a> · <a href="#st=1969&amp;inv=sp">the S&amp;P 500 from 1969</a> · <a href="#st=1982&amp;inv=sp">the S&amp;P 500 from 1982</a> · <a href="#st=2004&amp;raise=cpi">2004, raised with inflation</a></p>
+    <div class="cx-end"><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="reset">Reset</button><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="copy">Copy link</button></div>
+  </section>
 
+  <div class="cx-out">
   <h2 id="h-what">What happened</h2>
-  <div class="bb-stats bb-wide" id="tiles"></div>
+  <div class="bb-stats" id="tiles"></div>
   <p id="summary"></p>
 
-  <figure class="bb-chart bb-wide" id="fig">
+  <figure class="bb-chart" id="fig">
     <div class="bb-chart__head">
       <div>
         <h3 class="bb-chart__title" id="fig-title"></h3>
@@ -118,11 +121,15 @@
     <p class="bb-chart__source" id="fig-source"></p>
   </figure>
 
+  </div>
+  </div>
+  <a class="cx-peek" id="peek" href="#h-what"><span id="peek-text"></span><span class="cx-peek__go">See results ↓</span></a>
+
   <h2 id="h-detail">Every year, every check</h2>
   <div class="bb-controls bb-wide">
     <div class="bb-control"><span class="bb-control__label" id="l-view">Show</span>
       <div class="bb-seg" id="seg-view" role="group" aria-labelledby="l-view"><button type="button" data-value="year">Each year</button><button type="button" data-value="month">Each month</button></div></div>
-    <div class="bb-controls__end"><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="copy">Copy link</button><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="csv">Download CSV</button></div>
+    <div class="bb-controls__end"><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="csv">Download CSV</button></div>
   </div>
   <div class="bb-table-wrap bb-wide" id="detail"></div>
 
@@ -140,7 +147,7 @@
 
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=13"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

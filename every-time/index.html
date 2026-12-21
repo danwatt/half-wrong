@@ -6,7 +6,7 @@
 <title>$50 a month at 12%, every time? · What if I am Half-Wrong?</title>
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
-<link rel="stylesheet" href="../style.css?v=27">
+<link rel="stylesheet" href="../style.css?v=28">
 <!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
 <script type="importmap">
 {
@@ -25,12 +25,9 @@
 }
 </script>
 <style>
-  /* On Bluebonnet 1.2: .bb-controls with segmented() and number fields; both charts are TanStack marks through
+  /* On Bluebonnet 1.2: the plan in a panel beside the results (.cx-app in ../style.css); both charts are TanStack marks through
      chart() (rect bars with ruled goals; lines month by month), figureData() for their data; table() for the spread. */
   .bb-report blockquote { margin-top: var(--space-3); }
-  .et-unit { font: var(--text-control); color: var(--ink-muted); }
-  .et-controls .bb-seg { flex-wrap: wrap; }
-  .et-controls .bb-seg button:disabled { opacity: .4; cursor: not-allowed; }
   #pick-cap .bb-btn { vertical-align: baseline; }
   :is(#pick-cap, #pick-fig)[hidden] { display: none; }
 </style>
@@ -47,30 +44,53 @@
 
   <p id="q-from">From <cite>The Complete Guide to Money</cite> (2011):</p>
   <blockquote id="q-text">“If you invest $50 a month at the stock market average of 12 percent, every month, from age twenty to age seventy, you will end up with $1,952,920—EVERY TIME! Not if you get lucky. Not if you pick the right numbers. Not if you score on a scratcher. EVERY TIME!”</blockquote>
-  <p>This page runs that promise against every stretch of real S&amp;P 500 history. Change the amount, how often it goes in, or the years below; the address keeps your choices, so a view can be shared.</p>
+  <p>This page runs that promise against every stretch of real S&amp;P 500 history. Put in your own amount and years to run those too.</p>
 
+  <div class="cx-app">
+  <section class="cx-plan bb-panel bb-panel--compact bb-noprint" aria-labelledby="h-plan">
+    <h2 id="h-plan">Your plan</h2>
+    <div class="cx-groups">
+      <fieldset class="cx-group">
+        <legend class="cx-legend">Saving</legend>
+        <div class="cx-grid">
+          <div class="bb-control">
+            <label class="bb-control__label" for="in-total">Years until you look</label>
+            <div class="bb-control__group"><input class="bb-field__control cx-num" id="in-total" type="number" min="1" max="80" step="1" inputmode="numeric"><span>years</span></div>
+          </div>
+          <div class="bb-control">
+            <label class="bb-control__label" for="in-pay">Years putting money in</label>
+            <div class="bb-control__group"><input class="bb-field__control cx-num" id="in-pay" type="number" min="1" max="80" step="1" inputmode="numeric"><span>years</span></div>
+          </div>
+          <div class="bb-control cx-span">
+            <label class="bb-control__label" for="in-amt" id="amt-label">Each month</label>
+            <div class="bb-control__group"><span>$</span><input class="bb-field__control cx-num cx-num--money" id="in-amt" type="text" data-money data-min="1" data-max="100000" data-step="10" inputmode="decimal" autocomplete="off">
+              <div class="bb-seg" id="freq" role="group" aria-label="How often money goes in"><button type="button" data-value="month">Monthly</button><button type="button" data-value="year">Yearly</button></div></div>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="cx-group">
+        <legend class="cx-legend">Years of history</legend>
+        <div class="cx-grid">
+          <div class="bb-control cx-span">
+            <label class="bb-control__label" for="series">Invested in</label>
+            <select class="bb-field__control bb-select" id="series"></select>
+          </div>
+          <p class="bb-field__hint cx-span" id="series-hint"></p>
+          <div class="bb-control cx-span"><span class="bb-control__label" id="l-sort">Sort the bars by</span>
+            <div class="bb-seg" id="sort" role="group" aria-labelledby="l-sort"><button type="button" data-value="year">Year ended</button><button type="button" data-value="growth">Ending balance</button></div></div>
+        </div>
+      </fieldset>
+    </div>
+    <div class="cx-end"><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="reset">Reset</button><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="copy">Copy link</button></div>
+  </section>
+
+  <div class="cx-out">
   <h2 id="h-promise">The promise</h2>
-  <div class="bb-controls et-controls">
-    <div class="bb-control"><span class="bb-control__label">Money goes in</span>
-      <div class="bb-seg" id="freq" aria-label="How often money goes in"><button type="button" data-value="month">Every month</button><button type="button" data-value="year">Every year</button></div></div>
-    <label class="bb-control"><span class="bb-control__label" id="amt-label">Each month</span>
-      <span class="bb-control__group"><span class="et-unit">$</span><input class="bb-field__control bb-field__control--inline" style="--bb-field-w: 8rem" id="in-amt" type="number" min="1" max="100000" step="10" value="50" inputmode="numeric"></span></label>
-    <label class="bb-control"><span class="bb-control__label">Years putting money in</span>
-      <span class="bb-control__group"><input class="bb-field__control bb-field__control--inline" style="--bb-field-w: 5.5rem" id="in-pay" type="number" min="1" max="80" step="1" value="50" inputmode="numeric"><span class="et-unit">years</span></span></label>
-    <label class="bb-control"><span class="bb-control__label">Years until you look</span>
-      <span class="bb-control__group"><input class="bb-field__control bb-field__control--inline" style="--bb-field-w: 5.5rem" id="in-total" type="number" min="1" max="80" step="1" value="50" inputmode="numeric"><span class="et-unit">years</span></span></label>
-  </div>
   <p id="promise-note" aria-live="polite"></p>
 
   <h2 id="h-real">What it actually became</h2>
   <p id="count" aria-live="polite"></p>
-  <div class="bb-controls et-controls">
-    <div class="bb-control"><span class="bb-control__label">Invested in</span>
-      <div class="bb-seg" id="series" aria-label="Invested in"></div></div>
-    <div class="bb-control"><span class="bb-control__label">Sort by</span>
-      <div class="bb-seg" id="sort" aria-label="Sort the stretches by"><button type="button" data-value="year">Year ended</button><button type="button" data-value="growth">Ending balance</button></div></div>
-  </div>
-  <figure class="bb-chart bb-wide" id="chart-fig">
+  <figure class="bb-chart" id="chart-fig">
     <div class="bb-chart__head">
       <div>
         <h3 class="bb-chart__title" id="chart-title"></h3>
@@ -83,7 +103,7 @@
   </figure>
   <p class="bb-muted" id="pick-hint">Click a bar to follow that stretch month by month.</p>
   <p id="pick-cap" hidden></p>
-  <figure class="bb-chart bb-wide" id="pick-fig" hidden>
+  <figure class="bb-chart" id="pick-fig" hidden>
     <div class="bb-chart__head">
       <div>
         <h3 class="bb-chart__title" id="pick-title"></h3>
@@ -94,6 +114,10 @@
     <div class="bb-chart__plot" id="pick-chart"></div>
   </figure>
   <div class="bb-table-wrap" id="dist"></div>
+
+  </div>
+  </div>
+  <a class="cx-peek" id="peek" href="#h-real"><span id="peek-text"></span><span class="cx-peek__go">See results ↓</span></a>
 
   <h2 id="h-notes">Notes</h2>
   <ul>
@@ -114,7 +138,7 @@
 
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="app.js?v=15"></script>
+<script type="module" src="app.js?v=17"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

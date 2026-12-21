@@ -1,6 +1,6 @@
 // Saving, then spending: one plan for both halves of retirement, run through every stretch of the S&P 500 record.
-// Reads HIST (../data.js). Back to back: each stretch saves for N real years, then retires the next R.
-// Reuse years: every saving stretch (from one year on) is paired with every retirement stretch (from another).
+// Reads HIST (../data.js). One continuous run: each stretch saves for N real years, then retires the next R.
+// Mix and match: every saving stretch (from one year on) is paired with every retirement stretch (from another).
 // On Bluebonnet 1.2: stats() tiles, segmented() switches, table() for every pair. The balance-path chart is still
 // drawn by hand (up to 600 lines, one per pair, the nearest one picked out under the pointer, or bands past that),
 // with floatingTip() and figureData(); the two bar charts are TanStack rects through chart(), with refLine() rates.
@@ -9,7 +9,8 @@ import { decorative } from "@tanstack/charts/mark/decorative";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { legend, story, theme } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureData, refLine, tipRows, valueAxis, yearAxis, zeroLine } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
-import { downloadCSV, floatingTip, onResize, segmented, stats, table, tipHTML } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
+import { copyLink, downloadCSV, floatingTip, onResize, segmented, stats, table, tipHTML } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
+import { clampField, isMoney, parseNumber, peekBar, showField, stepMoney } from "../fields.js";
 
 const H = window.HIST, FIRST = H.first, LAST = H.last;
 const ret = (y) => H.stocks[y - FIRST], infl = (y) => H.infl[y - FIRST];
@@ -21,19 +22,37 @@ const LINES_MAX = 600; // more pairs than this are drawn as bands instead of one
 const DEF = { bal: 0, amt: 625, freq: "month", cy: 30, craise: false, cg: 4, ny: 30, ry: 30, pay: 8, praise: true, pg: 4, steady: 12,
   mode: "run", from: 1926, sfrom: 1977, rfrom: 1977, dollars: "plain" };
 const st = { ...DEF };
-(function readHash() {
+const inputs = [...document.querySelectorAll("input[data-k]")];
+const inputOf = (k) => inputs.find((i) => i.dataset.k === k);
+const CHOICES = { freq: ["month", "year"], mode: ["run", "mix"], dollars: ["plain", "real"] };
+const WHOLE = ["cy", "ny", "ry", "from", "sfrom", "rfrom"];
+const clamp = (k, v) => { v = clampField(inputOf(k), v); return WHOLE.includes(k) ? Math.round(v) : v; };
+// contributions run right up to retirement until they are given a length of their own
+let cyFollows = true;
+function readHash() {
+  Object.assign(st, DEF);
   const q = new URLSearchParams(location.hash.slice(1));
   for (const k in DEF) {
     if (!q.has(k)) continue;
     const v = q.get(k), d = DEF[k];
     if (typeof d === "boolean") st[k] = v === "1";
-    else if (typeof d === "number") { const n = parseFloat(v); if (isFinite(n)) st[k] = n; }
-    else st[k] = v;
+    else if (typeof d === "number") { const n = parseFloat(v); if (isFinite(n)) st[k] = clamp(k, n); }
+    else if (CHOICES[k].includes(v)) st[k] = v;
   }
-})();
+  cyFollows = st.cy === st.ny;
+}
+readHash();
+// Switching how years are used keeps the start year, so the switch alone changes the answer. The mix defaults (1977)
+// stay in DEF only because links made before this leave them out.
+function setMode(v) {
+  if (v === st.mode) return;
+  if (v === "mix") st.sfrom = st.rfrom = st.from; else st.from = st.sfrom;
+  st.mode = v;
+}
+const UNUSED = { run: ["sfrom", "rfrom"], mix: ["from"] }; // left out of the address
 const writeHash = () => {
   const q = new URLSearchParams();
-  for (const k in DEF) if (st[k] !== DEF[k]) q.set(k, typeof DEF[k] === "boolean" ? (st[k] ? "1" : "0") : st[k]);
+  for (const k in DEF) if (st[k] !== DEF[k] && !UNUSED[st.mode].includes(k)) q.set(k, typeof DEF[k] === "boolean" ? (st[k] ? "1" : "0") : st[k]);
   const h = q.toString();
   history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
 };
@@ -93,7 +112,7 @@ function retire(rOf, iOf, R) {
 }
 
 // ---------- colors: resolved to rgb, since the path chart sets them as stroke attributes
-// kept: chart-1 (azure), ran out: chart-5 (red), shrank: a pale chart-5, saving bars in "Reuse years": chart-3 (teal)
+// kept: chart-1 (azure), ran out: chart-5 (red), shrank: a pale chart-5, saving bars in "Mix and match": chart-3 (teal)
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue("--" + n).trim();
 let PAL;
 const readPal = () => {
@@ -135,7 +154,7 @@ function compute() {
     svList: N ? sStarts.map(sv) : [],
     rtList: tStarts.map(rt),
     sStarts, tStarts };
-  // in back-to-back mode, each saving and retirement stretch belongs to one pair
+  // in one-continuous-run mode, each saving and retirement stretch belongs to one pair
   RUN.bySave = new Map(); RUN.byRet = new Map();
   combos.forEach((c) => { if (!RUN.bySave.has(c.S.s)) RUN.bySave.set(c.S.s, []); RUN.bySave.get(c.S.s).push(c); if (!RUN.byRet.has(c.T.t)) RUN.byRet.set(c.T.t, []); RUN.byRet.get(c.T.t).push(c); });
 }
@@ -198,7 +217,7 @@ function drawTiles() {
 
   // summary sentence
   const yrs = st.mode === "run"
-    ? `the ${plural(n, "back-to-back stretch", "back-to-back stretches")} of ${N + R} years that began from ${RUN.sStarts[0]} to ${RUN.sStarts[n - 1]}`
+    ? `the ${plural(n, "continuous stretch", "continuous stretches")} of ${N + R} years that began from ${RUN.sStarts[0]} to ${RUN.sStarts[n - 1]}`
     : !N ? `the ${plural(n, "retirement")} of ${R} years that began from ${RUN.tStarts[0]} to ${RUN.tStarts[RUN.tStarts.length - 1]}` : `${plural(n, "pair")}: ${N ? `${plural(RUN.svList.length, "saving stretch", "saving stretches")} of ${N} years, from ${RUN.sStarts[0]} to ${RUN.sStarts[RUN.sStarts.length - 1]}, each paired with ` : ""}${plural(RUN.tStarts.length, "retirement")} of ${R} years, beginning from ${RUN.tStarts[0]} to ${RUN.tStarts[RUN.tStarts.length - 1]}`;
   const beat = real ? null : RUN.svList.length ? RUN.svList.filter((S) => S.B >= plan.S.B).length : null;
   $("#summary").innerHTML = `Out of ${yrs}, the money lasted all ${R} years in <b>${lasted}</b> and ran out in <b>${n - lasted}</b>. ` +
@@ -457,14 +476,13 @@ function drawTable() {
 }
 
 // ---------- inputs
-const inputs = [...document.querySelectorAll("input[data-k]")];
 const segs = {
   freq: segmented($("#seg-freq"), { onChange: (v) => { st.freq = v; schedule(); } }),
-  mode: segmented($("#seg-mode"), { onChange: (v) => { st.mode = v; schedule(); } }),
+  mode: segmented($("#seg-mode"), { onChange: (v) => { setMode(v); schedule(); } }),
   dollars: segmented($("#seg-dollars"), { onChange: (v) => { st.dollars = v; schedule(); } }),
 };
-function syncInputs() {
-  inputs.forEach((i) => { const k = i.dataset.k; if (i.type === "checkbox") i.checked = st[k]; else if (document.activeElement !== i) i.value = st[k]; });
+function syncInputs(all) {
+  inputs.forEach((i) => { const k = i.dataset.k; if (i.type === "checkbox") i.checked = st[k]; else if (all || document.activeElement !== i) showField(i, st[k]); });
   for (const k in segs) segs[k].set(st[k]);
   $("[data-k=cg]").disabled = !st.craise; $("[data-k=pg]").disabled = !st.praise;
   $("#l-amt").textContent = st.freq === "year" ? "Each year" : "Each month";
@@ -472,14 +490,31 @@ function syncInputs() {
   const hint = $("#cy-hint");
   hint.textContent = st.cy > st.ny ? `Only the ${st.ny} years before retiring count` : st.cy < st.ny ? `Then ${plural(st.ny - st.cy, "year")} of growth with nothing added` : "";
 }
-const clamp = (k, v) => { const i = inputs.find((e) => e.dataset.k === k); const lo = parseFloat(i.min), hi = parseFloat(i.max); if (isFinite(lo)) v = Math.max(lo, v); if (isFinite(hi)) v = Math.min(hi, v); return ["cy", "ny", "ry", "from", "sfrom", "rfrom"].includes(k) ? Math.round(v) : v; };
-inputs.forEach((i) => i.addEventListener(i.type === "checkbox" ? "change" : "input", () => {
-  const k = i.dataset.k;
-  if (i.type === "checkbox") st[k] = i.checked;
-  else { const v = parseFloat(i.value); if (!isFinite(v)) return; st[k] = clamp(k, v); }
+function edit(k, v) {
+  st[k] = clamp(k, v);
+  if (k === "cy") cyFollows = st.cy === st.ny;
+  if (k === "ny" && cyFollows) st.cy = st.ny;
   schedule();
-}));
-inputs.forEach((i) => i.type !== "checkbox" && i.addEventListener("change", () => { i.value = st[i.dataset.k]; }));
+}
+inputs.forEach((i) => {
+  const k = i.dataset.k;
+  if (i.type === "checkbox") { i.addEventListener("change", () => { st[k] = i.checked; schedule(); }); return; }
+  i.addEventListener("input", () => { const v = parseNumber(i.value); if (isFinite(v)) edit(k, v); });
+  i.addEventListener("change", () => showField(i, st[k]));
+  if (isMoney(i)) stepMoney(i, () => st[k], (v) => edit(k, v));
+});
+$("#reset").addEventListener("click", () => { Object.assign(st, DEF); cyFollows = true; focus = null; syncInputs(true); render(); });
+copyLink($("#copy"));
+// a shared link opened while the page is already up changes only the hash
+window.addEventListener("hashchange", () => { readHash(); focus = null; syncInputs(true); render(); });
+
+// where the plan sits above the results, a bar at the bottom of the screen gives the answer until they scroll into view
+const peek = peekBar($("#h-out"));
+function drawPeek(none) {
+  if (none) { peek("No stretch of history fits this plan"); return; }
+  const n = RUN.combos.length, lasted = RUN.combos.filter((c) => !c.T.gone).length;
+  peek(`Lasted all ${RUN.R} years in <b>${lasted.toLocaleString("en-US")} of ${n.toLocaleString("en-US")}</b> (${pct(lasted / n, 0)})`);
+}
 
 let queued = false;
 function schedule() { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; render(); }); }
@@ -487,12 +522,13 @@ function render() {
   syncInputs(); writeHash();
   compute();
   const none = !RUN.combos.length;
+  drawPeek(none);
   document.querySelectorAll(".cx-res, .cx-rt").forEach((e) => (e.hidden = none));
   $("#empty").hidden = !none;
   if (none) {
     const span = LAST - FIRST + 1, need = st.ny + st.ry;
     $("#empty").innerHTML = "<span>" + (st.mode === "run"
-      ? `No back-to-back stretch fits: ${need} years starting from ${st.from} would end after ${LAST}. ${need > span ? `The record has only ${span} years;` : `Start from ${LAST - need + 1} or earlier, or`} switch to <b>Reuse years</b>.`
+      ? `No continuous stretch fits: ${need} years starting from ${st.from} would end after ${LAST}. ${need > span ? `The record has only ${span} years;` : `Start from ${LAST - need + 1} or earlier, or`} switch to <b>Mix and match</b>.`
       : `No stretch fits: ${st.ny ? `saving ${st.ny} years from ${st.sfrom} or ` : ""}retiring ${st.ry} years from ${st.rfrom} would end after ${LAST}.`) + "</span>";
     document.querySelectorAll(".cx-sv").forEach((e) => (e.hidden = true));
     $("#path").innerHTML = ""; chart($("#sv"), null); chart($("#rt"), null); rowsTable.update([]);

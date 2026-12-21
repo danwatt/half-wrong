@@ -1,7 +1,7 @@
 // $50 a month at 12%, every time? The Complete Guide to Money’s promise, run against every stretch of history:
 // a fixed amount every month (or every year) for some years, then left to grow until a later year, next to the book’s math.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js). Choices live in the address (#freq=year&amt=2000&pay=18&total=18).
-// Drawn with Bluebonnet 1.2: segmented() for the switches; both charts are TanStack marks through chart() (a rect per
+// Drawn with Bluebonnet 1.2: segmented() for the switches, fields.js for the number fields; both charts are TanStack marks through chart() (a rect per
 // stretch, shaded by its share of the promise, with ruled goals labelled in the right margin; the picked stretch as
 // lines month by month, with refLine() at the last deposit); figureData() for their data, PNG and CSV; table() for the spread.
 import { defineChart, dot, crosshair, lineY, rect, ruleY, text } from "@tanstack/charts";
@@ -9,14 +9,15 @@ import { decorative } from "@tanstack/charts/mark/decorative";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { theme } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureData, refLine, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
-import { segmented, table } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
+import { copyLink, segmented, table } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
+import { clampField, isMoney, parseNumber, peekBar, showField, stepMoney } from "../fields.js";
 
 const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
-// the quote at the top, and the book’s year marked on the chart
+// the quote at the top, the book’s year marked on the chart, and the plan it describes, which Reset goes back to
 const QUOTES = {
-  cgtm: { year: 2011, book: "The Complete Guide to Money",
+  cgtm: { year: 2011, book: "The Complete Guide to Money", plan: { freq: "month", amt: 50, pay: 50, total: 50 },
     text: "“If you invest $50 a month at the stock market average of 12 percent, every month, from age twenty to age seventy, you will end up with $1,952,920—EVERY TIME! Not if you get lucky. Not if you pick the right numbers. Not if you score on a scratcher. EVERY TIME!”" },
-  smsk: { year: 2014, book: "Smart Money Smart Kids",
+  smsk: { year: 2014, book: "Smart Money Smart Kids", plan: { freq: "year", amt: 2000, pay: 18, total: 18 },
     text: "“If you start that account when your child is born and the mutual fund grows at 12 percent per year (about what the market has averaged), you, yourself, will have put in only $2,000 for eighteen years, totaling $36,000, but the account will have grown to about $126,000.”" },
 };
 const DEF = { q: "cgtm", freq: "month", amt: 50, pay: 50, total: 50, s: "sp1928", sort: "year", pick: null };
@@ -138,13 +139,14 @@ const dist = table(document.getElementById("dist"), { columns: [], className: "b
 function drawReal() {
   const s = series(), ws = stretches(s), n = ws.length, P = promise();
   CUR = null;
-  document.querySelectorAll("#series [data-value]").forEach((b) => {
-    const o = SERIES.find((x) => x.key === b.dataset.value), ok = fits(o);
-    b.disabled = !ok;
-    b.title = ok ? "" : `${o.r.length} years of data, too few for a ${state.total}-year stretch`;
-  });
-  segs.series.set(s.key); segs.sort.set(state.sort);
-  if (!n) { count.innerHTML = `There’s no ${state.total}-year stretch in ${s.name}. Try fewer years, or the S&amp;P 500 back to 1872.`; chart(plot, null); dist.update([]); drawPick(); return; }
+  for (const o of seriesSel.options) {
+    const x = SERIES.find((q) => q.key === o.value), ok = fits(x);
+    o.disabled = !ok; o.textContent = ok ? x.name : `${x.name} (too short)`;
+  }
+  const no = SERIES.filter((x) => !fits(x));
+  document.getElementById("series-hint").textContent = no.length ? `${no.map((x) => x.name.split(",")[0]).join(" and ")}: ${no[0].r.length} years on record, too few for a ${state.total}-year stretch.` : "";
+  seriesSel.value = s.key; segs.sort.set(state.sort);
+  if (!n) { peek("No stretch of history fits this plan"); count.innerHTML = `There’s no ${state.total}-year stretch in ${s.name}. Try fewer years, or the S&amp;P 500 back to 1872.`; chart(plot, null); dist.update([]); drawPick(); return; }
   CUR = { s, ws, P };
 
   const sorted = ws.slice().sort((a, b) => a.bal - b.bal), mid = sorted[Math.floor(n / 2)];
@@ -152,6 +154,8 @@ function drawReal() {
   const reached = ws.filter((o) => o.bal >= P).length, half = ws.filter((o) => o.bal >= P / 2).length;
   count.innerHTML = `<b>${reached} of the ${n}</b> stretches of ${years(state.total)} reached the promised ${money(P)}. ` +
     `<b>${half} of ${n}</b> reached half of it (${money(P / 2)}). The middle one, ${mid.y0}–${mid.y1}, ended with ${money(mid.bal)}, ${share(mid.bal / P)} of the promise.`;
+
+  peek(`<b>${reached} of ${n}</b> stretches reached ${shortMoney(P)}`);
 
   // ---------- chart: a bar per stretch, in the order picked, against the promise, half of it, 12% a year and what went in
   const name = s.name.split(",")[0], byYear = state.sort === "year", order = byYear ? ws : sorted;
@@ -322,11 +326,17 @@ function drawPick() {
 
 // ---------- state, inputs and the address
 const inputs = { amt: document.getElementById("in-amt"), pay: document.getElementById("in-pay"), total: document.getElementById("in-total") };
-const LIM = { amt: [1, 100000], pay: [1, 80], total: [1, 80] };
-const clampTo = (k, v) => Math.min(LIM[k][1], Math.max(LIM[k][0], Math.round(v)));
-// putting money in can’t run past the end, so whichever was changed pulls the other along
+const clampTo = (k, v) => Math.round(clampField(inputs[k], v));
+const peek = peekBar(document.getElementById("h-real")), seriesSel = document.getElementById("series");
+// putting money in can’t run past the end, so whichever was changed pulls the other along. While a number is being
+// typed, each keystroke starts again from the plan as it was before the edit: typing 40 passes through 4 on the way,
+// and the 4 must not leave the other field cut down to 4.
+let before = null;
+const PLAN = ["amt", "pay", "total"];
+const snapshot = () => { before = Object.fromEntries(PLAN.map((k) => [k, state[k]])); };
 function setFrom(k, raw) {
-  const v = +raw; if (!Number.isFinite(v) || raw === "") return false;
+  if (before) Object.assign(state, before);
+  const v = parseNumber(raw); if (!Number.isFinite(v)) return false;
   state[k] = clampTo(k, v);
   if (k === "pay" && state.pay > state.total) state.total = state.pay;
   if (k === "total" && state.total < state.pay) state.pay = state.total;
@@ -338,25 +348,36 @@ function render() {
   for (const k of ["q", "freq", "amt", "pay", "total", "s", "sort", "pick"]) if (state[k] !== DEF[k]) p.set(k, state[k]);
   history.replaceState(null, "", p.toString() ? "#" + p : location.pathname);
 }
-const syncInputs = (skip) => { for (const k in inputs) if (k !== skip) inputs[k].value = state[k]; };
+const syncInputs = (skip) => { for (const k in inputs) if (k !== skip) showField(inputs[k], state[k]); };
 
-const p = new URLSearchParams(location.hash.slice(1));
-for (const k of ["amt", "pay", "total"]) if (p.has(k)) setFrom(k, p.get(k));
-if (SERIES.some((s) => s.key === p.get("s"))) state.s = p.get("s");
-if (Object.hasOwn(QUOTES, p.get("q") || "")) state.q = p.get("q");
-if (p.get("freq") === "year") state.freq = "year";
-if (p.get("sort") === "growth") state.sort = "growth";
-if (/^\d{4}$/.test(p.get("pick") || "")) state.pick = +p.get("pick");
-syncInputs();
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  before = null;
+  Object.assign(state, DEF);
+  for (const k of PLAN) if (p.has(k)) setFrom(k, p.get(k));
+  if (SERIES.some((s) => s.key === p.get("s"))) state.s = p.get("s");
+  if (Object.hasOwn(QUOTES, p.get("q") || "")) state.q = p.get("q");
+  if (p.get("freq") === "year") state.freq = "year";
+  if (p.get("sort") === "growth") state.sort = "growth";
+  if (/^\d{4}$/.test(p.get("pick") || "")) state.pick = +p.get("pick");
+  snapshot(); syncInputs();
+}
+readHash();
+// a shared link opened while the page is already up changes only the hash
+window.addEventListener("hashchange", () => { readHash(); render(); });
 
 for (const k in inputs) {
-  inputs[k].addEventListener("input", () => { if (setFrom(k, inputs[k].value)) { syncInputs(k); render(); } });
-  inputs[k].addEventListener("change", () => { syncInputs(); });
+  inputs[k].addEventListener("focus", snapshot);
+  inputs[k].addEventListener("input", () => { setFrom(k, inputs[k].value); syncInputs(k); render(); });
+  inputs[k].addEventListener("change", () => { syncInputs(); snapshot(); }); // the edit is finished
+  if (isMoney(inputs[k])) stepMoney(inputs[k], () => state[k], (v) => { state[k] = v; snapshot(); render(); });
 }
-document.getElementById("series").innerHTML = SERIES.map((s) => `<button type="button" data-value="${s.key}">${s.name}</button>`).join("");
+seriesSel.innerHTML = SERIES.map((s) => `<option value="${s.key}">${s.name}</option>`).join("");
+seriesSel.addEventListener("change", () => { state.s = seriesSel.value; render(); });
+document.getElementById("reset").addEventListener("click", () => { Object.assign(state, DEF, { q: state.q }, QUOTES[state.q].plan); syncInputs(); snapshot(); render(); });
+copyLink(document.getElementById("copy"));
 const segs = {
   freq: segmented(document.getElementById("freq"), { onChange: (v) => { state.freq = v; render(); } }),
-  series: segmented(document.getElementById("series"), { onChange: (v) => { state.s = v; render(); } }),
   sort: segmented(document.getElementById("sort"), { onChange: (v) => { state.sort = v; render(); } }),
 };
 window.addEventListener("themechange", render);

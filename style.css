@@ -473,3 +473,52 @@ mark.hl-amb { background: color-mix(in srgb, var(--accent-2) var(--hl-amb-mix, 1
 .hl-off mark:is(.hl-avg, .hl-grow, .hl-amb):not(.hl-key) { background: none; padding: 0; margin: 0; }
 .hl-off .hl-legend.bb-controls--sticky { position: static; }
 .hl-off .hl-legend__item { opacity: .5; }
+
+/* The calculator pages (calculator/, year-by-year/, every-time/; helpers in fields.js): the plan beside its results, wider than the report; one above the other when there isn't room */
+.bb-report > .cx-app { grid-column: full; box-sizing: border-box; width: 100%; max-width: 84rem; margin: var(--space-8) auto 0; padding-inline: var(--bb-gutter); }
+.cx-out > h2 { margin-top: var(--space-12); }
+.cx-out > h2:first-child { margin-top: 0; }
+.cx-out > .bb-stats { --bb-stat-min: 9rem; margin-top: var(--space-4); }
+@media (min-width: 40rem) and (max-width: 71.99rem) { .cx-out > .bb-stats { --bb-stat-min: 12rem; } .cx-out > .bb-stats:not(:has(> :nth-child(5))) { --bb-stat-min: 18rem; } }
+@media (max-width: 480px) { .cx-out > .bb-stats > .bb-stat { padding-right: var(--space-3); } }
+.cx-out > .bb-chart { margin-block: var(--space-6); }
+.cx-plan { margin: 0 0 var(--space-10); font-family: var(--font-ui); }
+.cx-plan h2 { margin: 0 0 var(--space-3); }
+.cx-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cx-legend { float: left; width: 100%; padding: 0 0 var(--space-1); margin-bottom: var(--space-2); border-bottom: var(--rule-hair); font: var(--text-control); font-weight: 600; color: var(--ink); }
+.cx-grid { clear: both; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: var(--space-3) var(--space-4); }
+.cx-span { grid-column: 1 / -1; }
+.cx-plan [hidden] { display: none; }
+.cx-plan .bb-control__group { flex-wrap: nowrap; }
+.cx-plan .bb-seg > button { padding-inline: var(--space-2); }
+.cx-plan .bb-field__hint { margin: 0; font: var(--text-caption); }
+.cx-plan .bb-field__hint:empty { display: none; }
+.cx-plan .bb-choice { display: inline-grid; grid-template-columns: 20px; }
+.cx-plan .bb-select { text-overflow: ellipsis; }
+/* ready-made plans, above both */
+.cx-try { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); font: var(--text-control); font-family: var(--font-ui); color: var(--ink-muted); }
+.cx-try .bb-chip { text-decoration: none; }
+.cx-try .bb-chip[aria-current] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.cx-end { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (min-width: 62rem) {
+  .cx-app { display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 0 var(--space-8); align-items: start; }
+  .cx-plan { position: sticky; top: var(--space-3); max-height: calc(100vh - 2 * var(--space-3)); overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; margin: 0; }
+  .cx-group + .cx-group, .cx-end { margin-top: var(--space-4); }
+  .cx-peek { display: none; }
+}
+@media (min-width: 40rem) and (max-width: 61.99rem) {
+  .cx-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); }
+  .cx-end { margin-top: var(--space-5); }
+}
+@media (max-width: 39.99rem) { .cx-group + .cx-group, .cx-end { margin-top: var(--space-5); } }
+/* the answer, along the bottom of the screen while the results are still below it */
+.cx-peek { position: fixed; inset: auto 0 0; z-index: 40; display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); background: var(--surface-raised); border-top: var(--rule-hair); font: var(--text-control); color: var(--ink); text-decoration: none; visibility: hidden; }
+.cx-peek.is-on { visibility: visible; }
+.cx-peek__go { color: var(--brand); white-space: nowrap; }
+@media (min-width: 62rem) { .cx-peek { display: none; } }
+@media print { .cx-peek { display: none; } .cx-app { display: block; } }
+/* number fields: Bluebonnet's field, sized to what goes in them */
+.cx-plan .cx-num { flex: 0 1 4rem; width: 4rem; min-width: 0; padding-inline: var(--space-2); text-align: right; font-variant-numeric: tabular-nums; }
+.cx-plan .cx-num--year { flex-basis: 5.5rem; width: 5.5rem; }
+.cx-plan .cx-num--money { flex: 1 1 5rem; width: 5rem; max-width: 9rem; }
+.bb-control__group:has(.cx-num:disabled) > span { opacity: .6; }

@@ -8,6 +8,7 @@
 import { categorical } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
 import { chart, figureTools, lineChart, refLine, span as band, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
 import { copyLink, stats, table, urlState } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
+import { clampField, isMoney, parseNumber, peekBar, showField, stepMoney } from "../fields.js";
 
 const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker), LAST = H.last;
 const infl = (y) => H.infl[y - H.first];
@@ -38,8 +39,19 @@ const yearsMonths = (d) => { const t = Math.round(d * 12), y = Math.floor(t / 12
   return [y ? `${y} year${y > 1 ? "s" : ""}` : "", m ? `${m} month${m > 1 ? "s" : ""}` : ""].filter(Boolean).join(", "); };
 const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 
-const U = urlState({ st: 2004, inv: "four", len: 30, bal: 500000, draw: 40000, raise: "fixed", rate: 4, view: "year" }, { hash: true });
-const S = U.state;
+// numbers typed or linked to are held to each field’s own min and max; a blank keeps the last good value
+const DEF = { st: 2004, inv: "four", len: 30, bal: 500000, draw: 40000, raise: "fixed", rate: 4, view: "year" };
+const NUM = { len: "f-len", bal: "f-bal", draw: "f-draw", rate: "f-rate" };
+let S = DEF;
+const bounded = (k) => (raw) => {
+  const v = parseNumber(raw);
+  if (!Number.isFinite(v)) return S[k];
+  const n = clampField($("#" + NUM[k]), v);
+  return k === "len" ? Math.round(n) : n;
+};
+const U = urlState(DEF, { hash: true, parse: { ...Object.fromEntries(Object.keys(NUM).map((k) => [k, bounded(k)])),
+  inv: (raw) => (Object.hasOwn(SERIES, raw) ? raw : DEF.inv), st: (raw) => Math.round(+raw) || DEF.st } });
+S = U.state;
 
 // ---------- the start-year list follows the investment’s record
 const stSel = $("#f-st");
@@ -103,7 +115,9 @@ function draw() {
   $("#inv-hint").textContent = [s.hint, s.first > H.first ? `Its record here starts in ${s.first}.` : ""].filter(Boolean).join(" ");
   $("#st-hint").textContent = partial ? `The record runs through ${LAST}, so this one can be followed for ${LAST - st + 1} of its ${len} years so far.` : "";
   $("#draw-hint").textContent = B0 ? `${pct(S.draw / B0)} of the nest egg; the book’s plan is 8%.` : "";
-  $("#f-rate").disabled = S.raise === "cpi";
+  $("#rate-box").hidden = S.raise === "cpi";
+  for (const k in NUM) { const i = $("#" + NUM[k]); if (document.activeElement !== i) showField(i, S[k]); }
+  markTry();
 
   // tiles
   const yearN = gone ? gone - st + 1 : null;
@@ -115,6 +129,9 @@ function draw() {
     rates && { label: "Avg. return", value: pct(rates.avg), compare: `the money grew ${pct(rates.grew)} a year, ${rates.from === rates.to ? rates.from : `${rates.from}–${rates.to}`}` },
     rates && { label: "Inflation", value: `${pct(rates.infl)} a year`, compare: `checks ${raiseText}` },
   ]);
+
+  peek(gone ? `Ran out in <b>${MONTH_NAMES[goneMonth]} ${gone}</b>, its ${ord(yearN)} year`
+    : partial ? `Still going: <b>${short(R.B)}</b> left at the end of ${LAST}` : `Lasted all ${len} years: <b>${short(R.B)}</b> left`);
 
   // summary
   const plan = `Retiring in January ${st} with ${money(B0)} in ${s.name}, taking ${money(S.draw)} the first year in monthly checks, ${raiseText}`;
@@ -198,9 +215,26 @@ function drawDetail() {
 
 // ---------- controls
 U.bind({ inv: "f-inv", st: "f-st", len: "f-len", bal: "f-bal", draw: "f-draw", raise: "seg-raise", rate: "f-rate", view: "seg-view" });
+for (const k in NUM) {
+  const i = $("#" + NUM[k]);
+  // bind() follows the dollar fields as they are typed in; the number fields are followed here
+  if (isMoney(i)) stepMoney(i, () => S[k], (v) => U.set({ [k]: v }));
+  else i.addEventListener("input", () => { if (Number.isFinite(parseNumber(i.value))) U.set({ [k]: bounded(k)(i.value) }); });
+  i.addEventListener("change", () => showField(i, S[k])); // the edit is finished
+}
+$("#reset").addEventListener("click", () => { U.set({ ...DEF, view: S.view }); for (const k in NUM) showField($("#" + NUM[k]), S[k]); });
+// the ready-made plan being shown, if it is one
+const tries = [...document.querySelectorAll(".cx-try a")];
+function markTry() {
+  for (const a of tries) {
+    const plan = { ...DEF, ...Object.fromEntries(new URLSearchParams(a.hash.slice(1))) };
+    if (Object.keys(DEF).every((k) => k === "view" || String(plan[k]) === String(S[k]))) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+  }
+}
+const peek = peekBar($("#h-what"));
 let lastInv = S.inv;
 U.subscribe(() => {
-  if (S.inv !== lastInv) { lastInv = S.inv; fillYears(); }
+  if (S.inv !== lastInv || S.st < SERIES[S.inv].first || S.st > LAST) { lastInv = S.inv; fillYears(); }
   draw();
 });
 copyLink($("#copy"));

@@ -42,6 +42,13 @@
   svg.lkey { width: 18px; }
   /* tables whose first column groups the rows by length */
   .fv-after td .bb-subline { margin-left: 16px; }
+  /* A plain block, not a row of the report’s grid, so the switches can stick all the way down to the end of the chart.
+     The paragraphs inside keep the report’s text column. */
+  .rw-stick > p { max-width: var(--measure-text); margin-inline: auto; }
+  .rw-stick > .bb-chart { margin-top: var(--space-8); }
+  /* section links stop below the pinned switches, which wrap to a second row on narrower windows */
+  @media (min-width: 641px) { .rw-stick { --bb-anchor-top: 13rem; } }
+  @media (min-width: 1100px) { .rw-stick { --bb-anchor-top: 9rem; } }
   /* the retirement chart: drawn on a fixed viewBox, scrolled sideways on narrow screens */
   #rw-fig {
     --rw-kept2: var(--chart-1);
@@ -153,36 +160,41 @@
   <p class="bb-alert bb-alert--plain" id="h-seq"><span><b>Good time to look up:</b> <a href="../sequence/">Sequence of returns</a>. Why the order of good and bad years decides the retirements in the next section.</span></p>
 
   <h2 id="h-real">What actually happened</h2>
-  <p>Real years don’t come in at exactly 12% and 4%. Here every retiree starts with <b>$500,000</b> and spends <b>$40,000</b> the first year, paid monthly. Each January the check goes up by the actual inflation of the year before. You can switch to the book’s flat 4% raise below. The money earns what the S&amp;P 500, VFINX or Ramsey’s four funds actually returned.</p>
+  <p>Real years don’t come in at exactly 12% and 4%. Here every retiree starts with <b>$500,000</b> and spends <b>$40,000</b> the first year, paid monthly. Each January the check goes up by the book’s flat 4%. You can switch to the actual inflation of the year before below. The money earns what the S&amp;P 500, VFINX or Ramsey’s four funds actually returned.</p>
   <p><b>Kept up</b> means the nest egg still buys at least what $500,000 bought at the start, which is the book’s promise. <b>Lasted, but shrank</b> means there was money left, but it buys less than that. <b>Ran out of money</b> means it couldn’t cover a full month’s check before the period was over. The rest of the rules are on <a href="../model/">How the retirements are modeled</a>.</p>
-  <div class="bb-controls">
-    <div class="bb-control"><span class="bb-control__label">First year</span>
-      <div class="bb-seg" id="rw-draw" aria-label="First year’s withdrawal"><button type="button" data-value="book">$40,000 (8%, the book)</button><button type="button" data-value="steel">$37,955 (7.59%)</button></div></div>
-    <div class="bb-control"><span class="bb-control__label">Raise each January</span>
-      <div class="bb-seg" id="rw-raise" aria-label="Yearly raise"><button type="button" data-value="cpi">Actual inflation</button><button type="button" data-value="book">4% (the book)</button></div></div>
-    <div class="bb-controls__row">
-      <label class="bb-choice"><input type="checkbox" id="rw-early"><span class="bb-choice__text">Show retirements from 1926–1959 <span class="bb-muted">(S&amp;P 500 index only)</span></span></label>
-    </div>
-  </div>
-  <div class="bb-stats" id="rw-tiles"></div>
-  <p>Each column is one retiree, placed at the year they <b>retired</b>, and it grows upward a year at a time. It’s blue in the years the nest egg was keeping up with inflation, and red in the years it wasn’t. If the money ran out, the strongest red marks the year it happened, and there’s nothing left above it. Columns that stop short of 40 years are still underway. To see how the 20, 25, 30 or 40-year retirements turned out, read across at that line. The count on the right is how many had kept up. Click a column to see it year by year.</p>
-  <p>The solid stepped line is September 2003, when <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> came out. Everything below it had already happened by the end of 2002, so a reader could have checked it (see <a href="../stretches/#h-book">Reading the stretches</a> for more on that split). The dashed one is 1992, when Ramsey first published <cite>Financial Peace</cite>. The S&amp;P 500 index starts in 1960 here; tick the box to take it back to 1926. VFINX and the four funds start in 1977, where my record of them starts.</p>
-  <figure class="bb-chart bb-wide" id="rw-fig">
-    <div class="bb-chart__head">
-      <div>
-        <h3 class="bb-chart__title">Every retirement, year by year</h3>
-        <p class="bb-chart__note" id="rw-note"></p>
-        <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm bb-noprint tour-btn" id="tour">How to read this chart</button>
+  <!-- the switches stay at the top of the window as long as the chart they change is on screen -->
+  <div class="bb-wide rw-stick">
+    <div class="bb-controls bb-controls--sticky">
+      <div class="bb-control"><span class="bb-control__label">First year</span>
+        <div class="bb-seg" id="rw-draw" aria-label="First year’s withdrawal"><button type="button" data-value="book">$40,000 (8%, the book)</button><button type="button" data-value="steel">$37,955 (7.59%)</button></div></div>
+      <div class="bb-control"><span class="bb-control__label">Raise each January</span>
+        <div class="bb-seg" id="rw-raise" aria-label="Yearly raise"><button type="button" data-value="cpi">Actual inflation</button><button type="button" data-value="book">4% (the book)</button></div></div>
+      <div class="bb-control"><label class="bb-control__label" for="rw-years">Years in retirement</label><select class="bb-field__control bb-select" id="rw-years"><option value="30">30 years</option><option value="40" selected>40 years</option><option value="50">50 years, retiring early</option></select></div>
+      <div class="bb-controls__row">
+        <label class="bb-choice"><input type="checkbox" id="rw-early"><span class="bb-choice__text">Show retirements from 1926–1959 <span class="bb-muted">(S&amp;P 500 index only)</span></span></label>
       </div>
-      <div class="bb-chart__tools bb-noprint"></div>
     </div>
-    <div class="bb-legend" id="rw-legend" aria-hidden="true"></div>
-    <div class="bb-chart__plot rw-grid"><svg id="rw" role="group" aria-label="Every retirement since 1926, year by year for up to 40 years, on the S&amp;P 500, and since 1977 on VFINX and Ramsey’s four funds, colored by whether the money was keeping up with inflation, had shrunk, or had run out"></svg></div>
-    <p class="bb-chart__source">S&amp;P 500 total returns and inflation (December to December CPI-U): Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928. Fund returns after yearly costs, before the Class A sales charge.</p>
-  </figure>
+    <div class="bb-stats" id="rw-tiles"></div>
+    <p>Each column is one retiree, placed at the year they <b>retired</b>, and it grows upward a year at a time. It’s blue in the years the nest egg was keeping up with inflation, and red in the years it wasn’t. If the money ran out, the strongest red marks the year it happened, and there’s nothing left above it. Columns that stop short of the top line are still underway. To see how the retirements of one length turned out, read across at that line. The chart goes up to 40 years. If you want to retire early, pick 50. The record is only long enough to finish a 50-year retirement on the S&amp;P 500, starting by 1976. The count on the right is how many had kept up. Click a column to see it year by year.</p>
+    <p>The solid stepped line is September 2003, when <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> came out. Everything below it had already happened by the end of 2002, so a reader could have checked it (see <a href="../stretches/#h-book">Reading the stretches</a> for more on that split). The dashed one is 1992, when Ramsey first published <cite>Financial Peace</cite>. The S&amp;P 500 index starts in 1960 here; tick the box to take it back to 1926. VFINX and the four funds start in 1977, where my record of them starts.</p>
+    <figure class="bb-chart bb-wide" id="rw-fig">
+      <div class="bb-chart__head">
+        <div>
+          <h3 class="bb-chart__title">Every retirement, year by year</h3>
+          <p class="bb-chart__note" id="rw-note"></p>
+          <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm bb-noprint tour-btn" id="tour">How to read this chart</button>
+        </div>
+        <div class="bb-chart__tools bb-noprint"></div>
+      </div>
+      <div class="bb-legend" id="rw-legend" aria-hidden="true"></div>
+      <div class="bb-chart__plot rw-grid"><svg id="rw" role="group" aria-label="Every retirement since 1926, year by year for up to 30, 40 or 50 years, on the S&amp;P 500, and since 1977 on VFINX and Ramsey’s four funds, colored by whether the money was keeping up with inflation, had shrunk, or had run out"></svg></div>
+      <p class="bb-chart__source">S&amp;P 500 total returns and inflation (December to December CPI-U): Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928. Fund returns after yearly costs, before the Class A sales charge.</p>
+    </figure>
+  </div>
   <h3 id="h-counts">How many kept up</h3>
   <p>The same retirements, counted. Finished ones ran their full length by the end of 2025; the ones still underway are judged as they stood then.</p>
   <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact bb-table--nowrap" id="rw-counts"></table></div>
+  <p>The chart and table start out with the book’s 4% raise. The numbers from here down use actual inflation unless they say otherwise, so pick <b>Actual inflation</b> above the chart to see them there.</p>
   <p><b>Before the book.</b> A reader in 2003 could have checked every 30-year retirement that had already ended. On the S&amp;P 500 there were <span data-f="ret.before30.n">48</span> of them, starting from 1926 to 1973; tick the box above the chart to see them all. Only <span data-f="ret.before30.kept">14</span> kept up, and <span data-f="ret.before30.out">30</span> ran out of money, including every one that began from 1926 to 1931 and every one from 1956 to 1973. VFINX and the four funds had no finished 30-year retirements yet.</p>
   <p><b>After the book came out.</b> On the S&amp;P 500, the 30-year retirements in this group started from 1974 to 1996, and most caught the long boom of the 1980s and 1990s: <span data-f="ret.after30.sp.keptOf">15 of 23</span> kept up. The funds only have the 20 that began from 1977 on. The four funds kept up in <span data-f="ret.after30.four.keptOf">all 20</span> of those, VFINX in <span data-f="ret.after30.vf.kept">12</span> and the S&amp;P 500 in <span data-f="ret.after30.sp77.kept">14</span>. Most of the four funds’ lead over VFINX comes from just six years, 1977 to 1979 and 2000 to 2002 (the year-by-year gap is on <a href="../four-funds/#h-fourvf">Ramsey’s four funds</a>). People who retired from 1997 to 2008 have had a much harder time. Of those twelve 30-year retirements, 11 have already run out on the S&amp;P 500 and on VFINX, and 9 on the four funds. The ones who retired closest to the book are on <a href="../2003/">2003, the year the book came out</a>, with its 4% raises. Those who retired after the 2008 crash, from 2009 to 2025, are mostly on track so far. On the S&amp;P 500 and VFINX every one is, except 2022, which started with a bad year. On the four funds, 2014, 2021 and 2022 are falling behind.</p>
   <div class="bb-alert bb-alert--plain bb-alert--neutral ei-verdict" role="note" aria-label="Verdict on the real record">
@@ -219,7 +231,7 @@
 </dialog>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="realworld.js?v=33"></script>
+<script type="module" src="realworld.js?v=36"></script>
 <script type="module" src="spread.js?v=8"></script>
 <script src="../findings.js?v=3"></script>
 <script type="module" src="../site.js"></script>

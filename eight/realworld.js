@@ -48,7 +48,7 @@ import {
 } from "./retirement.js";
 
 const BOOK_YEAR = Math.floor(BOOK);
-const LONGEST = LENGTHS.at(-1);
+const DEFAULT_YEARS = 40; // how far up the chart goes; 30 or 50 (for people who retire early) on request
 const LAST_START = window.FUNDS.last; // every start year in the record; the later ones are still underway
 // The S&P 500 starts in 1960, far enough back for 40-year retirements that ended before the book. The ones before
 // that, from 1926, are hidden unless asked for.
@@ -64,7 +64,10 @@ const RAISES = {
   book: { words: "raised 4% each January", rate: 0.04 },
 };
 
-const state = { draw: "book", raise: "cpi", early: false };
+const state = { draw: "book", raise: "book", early: false, years: DEFAULT_YEARS };
+/** The lengths with a line across the chart, up to the one picked. */
+const lengths = () => [...LENGTHS, 50].filter((length) => length <= state.years);
+const longest = () => lengths().at(-1);
 
 // ---------- the retirements
 /** Every retirement on the page: all[length][series key], finished or still underway. */
@@ -75,7 +78,7 @@ function allRetirements() {
     range(from(series), LAST_START).map((start) => retire(series, start, length, options));
   const ofLength = (length) =>
     Object.fromEntries(SERIES.map((series) => [series.key, everyStart(series, length)]));
-  return Object.fromEntries(LENGTHS.map((length) => [length, ofLength(length)]));
+  return Object.fromEntries(lengths().map((length) => [length, ofLength(length)]));
 }
 
 const finished = (list) => list.filter((o) => !o.underway);
@@ -115,7 +118,8 @@ function atLengths(o) {
     if (!yearEnd || yearEnd.balance <= 0) return "ran out";
     return yearEnd.real >= NEST_EGG ? "kept up" : "shrank";
   };
-  return LENGTHS.filter((length) => o.start + length - 1 <= LAST)
+  return lengths()
+    .filter((length) => o.start + length - 1 <= LAST)
     .map((length) => `${length} years: ${standing(o.path[length - 1])}`)
     .join("; ");
 }
@@ -366,9 +370,9 @@ function drawPanels(all) {
   let bottom;
   SERIES.forEach((series, i) => {
     const isFirst = i === 0;
-    const base = top + LONGEST * ROW;
+    const base = top + longest() * ROW;
     const y = (years) => base - years * ROW;
-    const first = all[LONGEST][series.key][0].start;
+    const first = all[longest()][series.key][0].start;
     if (isFirst) firstPanel = { all, x, y };
     drawPanel(all, series, { isFirst, from, first, top, base, columnWidth, x, y, add });
     bottom = base;
@@ -380,7 +384,7 @@ function drawPanels(all) {
 
 function drawPanel(all, series, panel) {
   const { isFirst, first, top, base, x, add } = panel;
-  const list = all[LONGEST][series.key];
+  const list = all[longest()][series.key];
   add("text", { class: "group", x: 0, y: top - 11 }, series.name);
   if (isFirst) {
     add("text", { x: WIDTH, y: top - 11, "text-anchor": "end" }, "Kept up, of those finished");
@@ -389,7 +393,7 @@ function drawPanel(all, series, panel) {
   const baseline = base + 0.5;
   const ends = { x1: x(first), x2: x(LAST_START + 1) };
   add("line", { class: "base", ...ends, y1: baseline, y2: baseline });
-  LENGTHS.forEach((length) => drawLengthLine(panel, length, finished(all[length][series.key])));
+  lengths().forEach((length) => drawLengthLine(panel, length, finished(all[length][series.key])));
   drawBookLine(panel, FIRST_BOOK, "book book--first");
   drawBookLine(panel, BOOK_YEAR, "book");
   drawYearLabels(panel);
@@ -398,7 +402,7 @@ function drawPanel(all, series, panel) {
 }
 
 /** The years since a retirement began, as far as the panel and the record go. */
-const yearsSeen = (o) => Math.min(LONGEST, LAST - o.start + 1);
+const yearsSeen = (o) => Math.min(longest(), LAST - o.start + 1);
 
 /** One retirement: neighboring years in the same band drawn as one piece, then the years with nothing left. */
 function drawColumn({ x, y, columnWidth, add }, o) {
@@ -432,13 +436,13 @@ function drawLengthLine({ x, y, first, from, add }, length, done) {
   add(
     "text",
     { class: "count", x: WIDTH, y: height + 4, "text-anchor": "end" },
-    `${countOutcome(done, "kept")} of ${done.length}`,
+    done.length ? `${countOutcome(done, "kept")} of ${done.length}` : "none yet",
   );
 }
 
 /** A stepped line for a book: the years below it were over before the year that book came out. */
 function drawBookLine({ x, y, first, base, isFirst, add }, bookYear, name) {
-  const steps = range(Math.max(first, bookYear - LONGEST), bookYear - 1).map((start) => {
+  const steps = range(Math.max(first, bookYear - longest()), bookYear - 1).map((start) => {
     const height = y(bookYear - start);
     return `${x(start)},${height}L${x(start + 1)},${height}`;
   });
@@ -524,7 +528,7 @@ function fillTiles(all) {
 
 /** Every retirement shown, as a folded table and a CSV file. */
 function fillFigureData(all) {
-  const list = LENGTHS.flatMap((length) => SERIES.flatMap((series) => all[length][series.key]));
+  const list = lengths().flatMap((length) => SERIES.flatMap((series) => all[length][series.key]));
   const columns = [
     { key: (o) => o.series.name, label: "Invested in" },
     { key: "length", label: "Years", numeric: true },
@@ -554,7 +558,8 @@ function fillFigureData(all) {
     balance_first_year_dollars: Math.round(o.real),
   }));
   const drawName = state.draw === "book" ? "40000" : "7-59-percent";
-  csvButton($("#rw-fig"), rows, `retirements-${drawName}-${state.raise}`);
+  const lengthName = state.years === DEFAULT_YEARS ? "" : `-to-${state.years}-years`;
+  csvButton($("#rw-fig"), rows, `retirements-${drawName}-${state.raise}${lengthName}`);
 }
 
 const countsTable = table($("#rw-counts"), {
@@ -579,7 +584,7 @@ const countsTable = table($("#rw-counts"), {
 
 /** Every length and series, finished and still underway. */
 function fillCounts(all) {
-  const rows = LENGTHS.flatMap((length) =>
+  const rows = lengths().flatMap((length) =>
     SERIES.map((series) => {
       const done = finished(all[length][series.key]);
       const open = underway(all[length][series.key]);
@@ -603,16 +608,18 @@ function fillCounts(all) {
 function tourSteps(spot) {
   const { all, x, y } = firstPanel;
   const series = SERIES[0];
-  const o = all[LONGEST][series.key].find((r) => r.start === 1996);
+  const o = all[longest()][series.key].find((r) => r.start === 1996);
   const years = o.path.length;
   const blueYears = o.path.findLastIndex((yearEnd) => yearEnd.real >= NEST_EGG) + 1;
   const thirty = finished(all[30][series.key]);
-  const firstCrossed = Math.max(all[LONGEST][series.key][0].start, BOOK_YEAR - LONGEST); // by the book’s line
+  const firstCrossed = Math.max(all[longest()][series.key][0].start, BOOK_YEAR - longest()); // by the book’s line
 
   /** A box over the chart, from one start year to another and from one row of years up to another. */
   const area = (fromStart, toStart, fromYears, toYears) =>
     spot(x(fromStart), y(toYears), x(toStart) - x(fromStart), y(fromYears) - y(toYears));
   const partOfColumn = (fromYears, toYears) => area(o.start, o.start + 1, fromYears, toYears);
+
+  const others = lengths().filter((length) => length !== 30);
 
   const steps = [
     {
@@ -637,7 +644,7 @@ function tourSteps(spot) {
     {
       el: spot(0, y(31), WIDTH, y(29) - y(31)),
       title: "Read across for 30 years",
-      text: `The color just under this line is how each retiree stood after 30 years. The count is on the right: ${countOutcome(thirty, "kept")} of the ${thirty.length} who got that far had kept up. The lines at 20, 25 and 40 years work the same way.`,
+      text: `The color just under this line is how each retiree stood after 30 years. The count is on the right: ${countOutcome(thirty, "kept")} of the ${thirty.length} who got that far had kept up. The lines at ${others.slice(0, -1).join(", ")} and ${others.at(-1)} years work the same way.`,
     },
     {
       el: area(firstCrossed, BOOK_YEAR, 0, BOOK_YEAR - firstCrossed),
@@ -684,6 +691,12 @@ bindSwitch($("#rw-raise"), "raise");
 $("#rw-early").checked = state.early;
 $("#rw-early").addEventListener("change", (e) => {
   state.early = e.target.checked;
+  draw();
+});
+
+$("#rw-years").value = state.years;
+$("#rw-years").addEventListener("change", (e) => {
+  state.years = Number(e.target.value);
   draw();
 });
 

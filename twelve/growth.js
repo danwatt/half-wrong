@@ -190,7 +190,7 @@ function drawChart(comparison) {
       marks: [
         ...barMarks(bars, comparison, size),
         ...levelMarks(comparison, size),
-        ...(byYear ? bookMarks(bars, top) : endMarks(stretches)),
+        ...(byYear ? bookMarks(bars, top, size) : endMarks(stretches)),
       ],
       scales: {
         x: { scale: scaleLinear().domain([0, count]), axis: byYear ? decadeAxis(bars) : bareAxis },
@@ -311,18 +311,18 @@ function levelMarks(comparison, { wide, pixelsPerDollar }) {
 }
 
 /** The books, where they fall among the end years: the first labeled to the left of its line, the other to the right. */
-function bookMarks(bars, top) {
+function bookMarks(bars, top, { wide }) {
   const firstEnd = bars[0].last;
   const lastEnd = bars.at(-1).last;
   const inView = (year) => year >= firstEnd && year <= lastEnd + 1;
   const marks = [];
   if (inView(FINANCIAL_PEACE)) {
-    const label = "Financial Peace, 1992";
+    const label = wide ? "Financial Peace, 1992" : "FP, 1992";
     const look = { axis: "x", label, at: top, anchor: "end", dx: -5, dy: 4 };
     marks.push(...refLine(FINANCIAL_PEACE - firstEnd + 0.5, look));
   }
   if (inView(BOOK)) {
-    const label = "The Total Money Makeover, Sept 2003";
+    const label = wide ? "The Total Money Makeover, Sept 2003" : "TMMO, 2003";
     const look = { axis: "x", label, at: top, anchor: "start", dx: 5, dy: 4, strong: true };
     marks.push(...refLine(BOOK - firstEnd + 8.5 / 12, look));
   }

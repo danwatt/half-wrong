@@ -206,9 +206,9 @@ demo(document.getElementById("seq-made"), {
     none: (good) =>
       `Both end at <b>${money(good)}</b>. With no money moving in or out, the order changes nothing.`,
     out: (good, bad) =>
-      `Now <b>$8,000 comes out</b> each January, 8% of the start, as the book describes for a retiree. Good years first ends at <b>${money(good)}</b>; bad years first ends at <b>${money(bad)}</b>, ${apart(good, bad)} less, from the very same years.`,
+      `Now <b>$8,000 comes out</b> each January, 8% of the start, as the book describes for a retiree. The investor with the good years first ends at <b>${money(good)}</b>; the one with the bad years first ends at <b>${money(bad)}</b>, ${apart(good, bad)} less, from the very same years.`,
     in: (good, bad) =>
-      `Now <b>$8,000 goes in</b> each January, like a saver. This time bad years first comes out ahead: <b>${money(bad)}</b> against <b>${money(good)}</b>, ${apart(good, bad)} more.`,
+      `Now <b>$8,000 goes in</b> each January, like a saver. This time the one with the bad years first comes out ahead: <b>${money(bad)}</b> against <b>${money(good)}</b>, ${apart(good, bad)} more.`,
   },
 });
 
@@ -237,6 +237,6 @@ demo(document.getElementById("seq-real"), {
     out: (late, early) =>
       `Take <b>$8,000 out</b> each January and the order takes over. ${crashLate.name} had its good years first and ends at <b>${money(late)}</b>. ${crashEarly.name} had its crash in year two, while the withdrawals kept coming, and ends at <b>${money(early)}</b>, ${apart(late, early)} less, though its years averaged more.`,
     in: (late, early) =>
-      `Put <b>$8,000 in</b> each January and it flips again: ${crashEarly.name} buys in after the crash and ends at <b>${money(early)}</b>, ${apart(late, early)} more than ${crashLate.name}’s <b>${money(late)}</b>.`,
+      `<b>Put in $8,000</b> each January and it flips again: ${crashEarly.name} buys in after the crash and ends at <b>${money(early)}</b>, ${apart(late, early)} more than ${crashLate.name}’s <b>${money(late)}</b>.`,
   },
 });

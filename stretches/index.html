@@ -31,7 +31,7 @@
   .st-plot { overflow-x: auto; }
   .st-plot svg { display: block; width: 100%; min-width: 560px; height: auto; }
   .st-plot text { font: 13px var(--font-ui); fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
-  .st-plot text.st-book { fill: var(--ink); font-weight: 700; }
+  .st-plot text.st-book { fill: var(--ink); font-weight: 700; font-style: italic; }
   .st-plot line.st-book { stroke: var(--ink); stroke-width: 1.75; stroke-dasharray: 4 3; pointer-events: none; }
   .st-plot line.st-grid { stroke: var(--line); stroke-width: 1; }
   .st-plot .st-before { fill: var(--chart-1); }
@@ -47,12 +47,23 @@
     <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
     <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · A concept behind the claims</p>
     <h1 class="bb-head__title">Reading the stretches</h1>
-    <p class="bb-head__dek">Ask how stocks did over 30 years and the answer depends on which 30 years you mean. So I don’t pick one. Most pages here run every stretch in the record and count how they came out. Here is how to read those counts, and what they can’t tell you.</p>
+    <p class="bb-head__dek">If you ask how stocks did over 30 years, the answer depends on which 30 years you mean. So I don’t pick one. Most pages here run every stretch in the record and count how they came out. Here is how to read those counts, and what they can’t tell you.</p>
   </header>
   <script src="../wip.js?v=3"></script>
 
   <h2 id="h-every">Every stretch, not one</h2>
   <p>A stretch is a run of whole calendar years. The first 30-year one here is 1926 to 1955, the next is 1927 to 1956, and so on up to 1996 to 2025. That makes <span data-f="str.sp30.n">71</span> of them for the S&amp;P 500. Some pages call them windows, or retirements when somebody is living on the money. It is the same idea each time.</p>
+  <p class="bb-alert bb-alert--plain"><span><b>Whole years only:</b> a stretch starts on January 1 and ends on December 31, years later. I don’t count ones that start in the middle of a year. Some of my data sources do go down to the month, but to keep things simple I only look at whole years.</span></p>
+
+  <h3 id="h-lengths">Why 20, 30 and 40 years</h3>
+  <p>Each length stands in for a part of life that the claims are about:</p>
+  <ul>
+    <li><b>20 years</b> is about how long an average retirement lasts. Someone who is 65 today can expect to live about 20 more years. It is also close to the 18 years a parent has to save for a child’s college.</li>
+    <li><b>30 years</b> is the length planners usually use for a retirement, from 65 to 95. Many people live longer than the average, and nobody wants to run out of money first.</li>
+    <li><b>40 years</b> is how long Ramsey usually has people save before they retire, like his $625 a month from age 30 to 70. As a retirement it would be a long one, from 55 to 95.</li>
+  </ul>
+  <p>I don’t cover retirements longer than 40 years. Someone who wants to retire early, at 35 or 40, needs the money to last 50 or 60 years. That is the goal of the FIRE movement (financial independence, retire early). The counts here say only one thing about a retirement that long: if the money ran out within 40 years, it would have run out within 50 too. To try one yourself, use the <a href="../calculator/#ry=50">calculator</a>.</p>
+
   <div class="bb-controls">
     <div class="bb-control"><span class="bb-control__label">Length</span>
       <div class="bb-seg" id="st-len" aria-label="Length of each stretch"><button type="button" data-value="20">20 years</button><button type="button" data-value="30">30 years</button><button type="button" data-value="40">40 years</button></div></div>
@@ -86,22 +97,22 @@
   <p>Counts of the 12% claim are a little smaller, <span data-f="str.sp2830.n">69</span> and <span data-f="str.sp2840.n">59</span> for 30 and 40 years, because those start in 1928. That is where the yearly series Ramsey’s own article cites begins. The funds’ records start in 1977 for reasons explained on <a href="../fund-records/#h-1977">Fund records and costs</a>.</p>
 
   <h2 id="h-book">Before and after the book</h2>
-  <p><cite>The Total Money Makeover</cite> came out in September 2003, so the last full year a reader could have looked up was 2002. That is where I draw the line. A stretch that ended by 2002 counts as <b>before the book</b>: anyone could have checked it on the day it was published. One that ended in 2003 or later counts as <b>after the book</b>.</p>
-  <p>“After” doesn’t mean the whole stretch came after. The one from 1974 to 2003 counts as after the book, with 29 of its 30 years behind it when the book came out. No 30-year stretch that began after the book has finished. The first, 2004 to 2033, has eight more years to go.</p>
+  <p><cite>The Total Money Makeover</cite> came out in September 2003, so the last full year a reader could have looked up was 2002. That is where I draw the line. A stretch that ended by 2002 counts as <b>before the book</b>: anyone could have checked it on the day it was published, including the author and editors of the book. One that ended in 2003 or later counts as <b>after the book</b>.</p>
+  <p>“After” doesn’t mean the whole stretch came after. The one from 1974 to 2003 counts as after the book, with 29 of its 30 years behind it when the book came out. If a retirement in that stretch had run out of money half-way in, that too could have been checked before the book came out. No 30-year stretch that began after the book has finished. The first, 2004 to 2033, has eight more years to go.</p>
   <p>The two sides also don’t have the same records behind them. VFINX and the four funds have no 30 or 40-year stretch that ended before the book, so anything here about what a reader could have checked at those lengths comes from the S&amp;P 500 index.</p>
 
   <h2 id="h-where-year">First year or last year</h2>
   <p>A chart has to put each stretch at one year, and the pages don’t all pick the same end:</p>
   <ul>
-    <li><b>At its last year</b> when the question is what had already happened by then: <a href="../twelve/">Did stocks grow 12%?</a>, <a href="../inflation/">Do prices rise 4% a year?</a> and <a href="../eight/#h-spread">Was it really 8%?</a> Everything left of the 2003 line had ended before the book.</li>
-    <li><b>At its first year</b> when it is somebody’s life: the year they retired on <a href="../eight/#h-real">Can you spend 8% a year?</a> and <a href="../2003/">2003, the year the book came out</a>, or the year they started saving on <a href="../half-wrong/#h-results">Saving $625 a month</a>. On these, someone left of the 2003 line may still have been partway through when the book came out.</li>
+    <li><b>At its last year</b> when the question is what had already happened by then: <a href="../twelve/">Did stocks grow 12%?</a>, <a href="../inflation/">Do prices rise 4% a year?</a> and <a href="../eight/#h-spread">Was it really 8%?</a> Everything to the left of the 2003 line had ended before the book.</li>
+    <li><b>At its first year</b> when it is somebody’s life: the year they retired on <a href="../eight/#h-real">Can you spend 8% a year?</a> and <a href="../2003/">2003, the year the book came out</a>, or the year they started saving on <a href="../half-wrong/#h-results">Saving $625 a month</a>. On these, someone to the left of the 2003 line may still have been partway through when the book came out.</li>
   </ul>
 
   <h2 id="h-underway">Finished and still underway</h2>
-  <p>A 30-year retirement that began in 2010 isn’t over. Pages that show retirements like that one judge it as it stood at the end of 2025, call it “on track so far” or “falling behind so far,” and count it apart from the finished ones. If the money is already gone, waiting won’t bring it back, so that one is marked as run out. Savings and returns are only counted once the stretch is finished.</p>
+  <p>A 30-year retirement that began in 2010 isn’t over. A page that shows an unfinished retirement judges it as it stood at the end of 2025, calls it “on track so far” or “falling behind so far,” and counts it apart from the finished ones. If the money is already gone, waiting won’t bring it back, so that one is marked as run out. Savings and returns are only counted once the stretch is finished.</p>
 
   <h2 id="h-overlap">Neighbors share almost all their years</h2>
-  <p>This is the big one. The stretch from 1950 to 1979 and the one from 1951 to 1980 have 29 of their 30 years in common, so of course they came out alike. <span data-f="str.sp30.n">71</span> stretches sounds like <span data-f="str.sp30.n">71</span> tries, but only three 30-year stretches since 1926 fit end to end without overlapping, and only two 40-year ones. For the funds, it is one.</p>
+  <p>The stretch from 1950 to 1979 and the one from 1951 to 1980 have 29 of their 30 years in common, so of course they came out alike. <span data-f="str.sp30.n">71</span> stretches sounds like <span data-f="str.sp30.n">71</span> tries, but only three 30-year stretches since 1926 fit end to end without overlapping, and only two 40-year ones. For the funds, it is one.</p>
   <p>That is why results come in clumps. On the S&amp;P 500, with $40,000 a year from $500,000 raised by inflation, all 19 people who retired from 1956 to 1974 ran out of money within 30 years, and all 11 who retired from 1979 to 1989 kept up. Those aren’t 30 separate pieces of evidence. They are closer to two: one group ran into the 1970s, and the other got the 1980s and 1990s.</p>
   <p>So when a page says 30 of 48 retirements ran out, that is a count of what happened. It isn’t a 63% chance that yours will. And to be fair to the book, it cuts both ways. It is a reason not to make too much of the 30 that ran out, and just as much a reason not to make too much of the four funds keeping up in all 20 of theirs, since all 20 of those include the same 11 years, 1996 to 2006.</p>
   <p>What the counts can do is test a promise. If a book says something works every time, or ’til death do you part, one stretch where it didn’t is enough to say otherwise.</p>
@@ -119,6 +130,7 @@
   <ol class="bb-sources">
     <li>The counts of stretches are arithmetic on the years in each record. The records themselves are described on <a href="../fund-records/">Fund records and costs</a>.</li>
     <li>The retirements follow <a href="../model/">How the retirements are modeled</a>, with each January’s raise set by the past year’s actual inflation, as on <a href="../eight/">Can you spend 8% a year?</a></li>
+    <li>Length of retirement: at 65, people in the United States live 19.8 more years on average (<a href="https://www.cdc.gov/nchs/products/databriefs/db581.htm">CDC, Mortality in the United States, 2025</a>). Morningstar’s yearly study of <a href="https://www.morningstar.com/retirement/whats-safe-retirement-withdrawal-rate-2026">safe withdrawal rates</a> assumes a 30-year retirement.</li>
   </ol>
 </article>
 

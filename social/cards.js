@@ -413,7 +413,7 @@
     kicker: "Ramsey’s retirement math, checked",
     title: "Prices rose about 3% a year, not 4%",
     sub: () =>
-      `The advice assumes 4% inflation. Over the last 100 years prices rose ${pct(inflation.century)} a year, and ${pct(inflation.since)} since the book came out in 2003. Guessing a little high is the safe way to be wrong.`,
+      `The advice assumes 4% inflation. Over the last 100 years prices rose ${pct(inflation.century)} a year, and ${pct(inflation.since)} since the book came out in 2003. It is safer to guess a little high than a little low.`,
     draw(g, box, colors, square) {
       const size = chartText(square);
       // teal, as on the page: red would read as a loss
@@ -456,7 +456,7 @@
       drawText(g, box.x, box.y + box.h, note, { fill: colors.muted, size: size - 1 });
     },
     caption: () =>
-      `Ramsey's advice assumes prices rise 4% a year. Over the last 100 years (1926–${LAST}) they rose ${pct(inflation.century)} a year: ${pct(inflation.before)} before The Total Money Makeover came out and ${pct(inflation.since)} since. Only ${inflation.aboveSince.length} years since 2003 ran above 4% (${inflation.aboveSince.join(", ")}). This part of the advice holds up, and guessing a little high is the safe way to be wrong.`,
+      `Ramsey's advice assumes prices rise 4% a year. Over the last 100 years (1926–${LAST}) they rose ${pct(inflation.century)} a year: ${pct(inflation.before)} before The Total Money Makeover came out and ${pct(inflation.since)} since. Only ${inflation.aboveSince.length} years since 2003 ran above 4% (${inflation.aboveSince.join(", ")}). This part of the advice holds up, and it is safer to guess a little high than a little low.`,
   };
 
   // ---------- inflation over 5, 10, 30 and 40-year stretches
@@ -472,7 +472,7 @@
     kicker: "Inflation over 5 to 40 years",
     title: "Over 40 years, 4% was often too low",
     sub: () =>
-      `The steady yearly rate prices rose over every 5, 10, 30 and 40 years ending that year. ${FORTY.above.length} of ${FORTY.all.length} forty-year stretches ran above 4%, all ending ${listRuns(endYears(FORTY.above))}, because each takes in the mid-1970s.`,
+      `Each line is the steady yearly rise in prices over the 5, 10, 30 or 40 years ending that year. ${FORTY.above.length} of ${FORTY.all.length} forty-year stretches ran above 4%, all ending ${listRuns(endYears(FORTY.above))}, because each one covers the mid-1970s.`,
     draw(g, box, colors, square) {
       const size = chartText(square);
       const isDark = colors === PALETTES.dark;
@@ -516,7 +516,7 @@
       );
     },
     caption: () =>
-      `Ramsey's advice assumes prices rise 4% a year. Over short stretches that's cautious: no 10-year stretch has run above 4% since the one ending in ${TEN.above.at(-1).end}. Over long ones it often wasn't. Since 1926, ${THIRTY.above.length} of ${THIRTY.all.length} thirty-year stretches and ${FORTY.above.length} of ${FORTY.all.length} forty-year stretches ran above 4%, every one taking in 1974 to 1978. Forty years is the book's saving example, $625 a month from age 30 to 70. The latest 40 years, ${FORTY.latest.start}–${FORTY.latest.end}, ran ${pct(FORTY.latest.rate)} a year; the latest five, ${FIVE.latest.start}–${FIVE.latest.end}, ran ${pct(FIVE.latest.rate)}.`,
+      `Ramsey's advice assumes prices rise 4% a year. Over short stretches that's cautious: no 10-year stretch has run above 4% since the one ending in ${TEN.above.at(-1).end}. Over long ones it often wasn't. Since 1926, ${THIRTY.above.length} of ${THIRTY.all.length} thirty-year stretches and ${FORTY.above.length} of ${FORTY.all.length} forty-year stretches ran above 4%, every one of them covering 1974 to 1978. Forty years is the book's saving example, $625 a month from age 30 to 70. The latest 40 years, ${FORTY.latest.start}–${FORTY.latest.end}, ran ${pct(FORTY.latest.rate)} a year; the latest five, ${FIVE.latest.start}–${FIVE.latest.end}, ran ${pct(FIVE.latest.rate)}.`,
   };
 
   /** Shades the years that end a 5 or 10-year stretch above 4%. */
@@ -615,7 +615,7 @@
   const perfectWorldCard = {
     id: "perfect-world",
     kicker: "Inside the 8%: the long run",
-    title: `Even with exactly 12% every year, spending 8% runs out`,
+    title: `Even at a steady 12% a year, 8% is too much to spend`,
     sub: () =>
       `$40,000 a year from $500,000, raised 4% a year for inflation, in a world with exactly 12% returns every year. Paid monthly like a paycheck, the money runs out in year ${monthly.gone}. The most that keeps up is ${safePct}.`,
     draw(g, box, colors, square) {
@@ -662,7 +662,7 @@
       );
     },
     caption: () =>
-      `The book's math: earn 12%, spend 8%, and the 4% left over keeps up with 4% inflation. Even in a perfect world with exactly 12% every year, that only works if the whole year's growth arrives before you spend a dollar. Paid out monthly like a paycheck, $40,000 a year from $500,000, raised 4% a year, runs out in year ${monthly.gone}. Taken all on January 1, it runs out in year ${january.gone}. The most you can spend monthly and keep up is ${safePct}, about ${money(safe.firstYearPay)} a year.`,
+      `The book's math: earn 12%, spend 8%, and the 4% left over keeps up with 4% inflation. Even in a perfect world with exactly 12% every year, that only works if the whole year's growth arrives before you spend a dollar. Paid out monthly like a paycheck, $40,000 a year from $500,000, raised 4% a year, runs out in year ${monthly.gone}. Taken all on January 1, it runs out in year ${january.gone}. To keep up, the most you can spend monthly is ${safePct}, about ${money(safe.firstYearPay)} a year.`,
   };
 
   // ---------- inside the perfect world: year one, where the safe percentage comes from, and when the money leaves
@@ -712,7 +712,7 @@
       });
     },
     caption: () =>
-      `Just year one of the book's advice. Start with $500,000 at a steady 12% and take out $40,000, the book's 8%. To raise the check 4% next year and keep up, you need ${money(yearOneTarget)} at the end of the year. Taking it all on December 31, after the growth, gets exactly there. Monthly ends at ${money(byMonth.yearOneEnd)}, ${shortOfTarget(byMonth)} short. All on January 1 ends at ${money(byJanuary.yearOneEnd)}, ${shortOfTarget(byJanuary)} short. The gap is small, but it repeats and grows every year.`,
+      `Just year one of the book's advice. Start with $500,000 at a steady 12% and take out $40,000, the book's 8%. To raise the check 4% next year and keep up, you need ${money(yearOneTarget)} at the end of the year. Take it all on December 31, after the growth, and you get exactly there. Take it monthly and you end at ${money(byMonth.yearOneEnd)}, ${shortOfTarget(byMonth)} short. Take it all on January 1 and you end at ${money(byJanuary.yearOneEnd)}, ${shortOfTarget(byJanuary)} short. The gap is small, but it repeats and grows every year.`,
   };
 
   /** The balance through year one for each timing, against the balance needed to keep up. */

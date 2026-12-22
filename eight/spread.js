@@ -120,8 +120,8 @@ function drawChart(groups) {
 
   const definition = (width) => {
     const wide = width >= 640;
-    $("#sp-note").textContent =
-      `Placed at the year each stretch ended.${wide ? "" : " Dashed lines mark the books, by year; the solid line is the book’s 8%."}`;
+    $("#sp-note").innerHTML =
+      `Placed at the year each stretch ended.${wide ? "" : " The dashed lines are <cite>Financial Peace</cite> (<cite>FP</cite>) and <cite>TMMO</cite>; the solid line is the book’s 8%."}`;
     return lineChart(rows, {
       x: "end",
       y: "value",
@@ -144,14 +144,14 @@ function bookLines(firstEnd, wide, top) {
   const books = [
     {
       at: FIRST_BOOK_AT,
-      label: wide ? "Financial Peace, 1992" : "1992",
+      label: wide ? "Financial Peace, 1992" : "FP, 1992",
       dy: -8,
       rule: { strokeWidth: 1.25, strokeOpacity: 0.55 },
       fill: "var(--ink-muted)",
     },
     {
       at: BOOK_AT,
-      label: wide ? "The Total Money Makeover, Sept 2003" : "Sept 2003",
+      label: wide ? "The Total Money Makeover, Sept 2003" : "TMMO, 2003",
       dy: -22,
       rule: { strokeWidth: 1.75, strokeOpacity: 1 },
       fill: "var(--ink)",
@@ -164,7 +164,7 @@ function bookLines(firstEnd, wide, top) {
       return [
         ruleX([at], { id, stroke: "var(--ink)", strokeDasharray: "4 3", ...rule }),
         text([{ x: at, y: top, label }], {
-          id: `${id}-label`,
+          id: `bb-annot-book-${i}`, // bb-annot: Bluebonnet sets these in italic, as book titles should be
           x: "x",
           y: "y",
           text: "label",

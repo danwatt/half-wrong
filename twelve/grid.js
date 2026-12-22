@@ -164,7 +164,7 @@ function drawBookLine(svg, year, bottom, label, faint = false) {
     "pointer-events": "none",
   };
   svgEl("line", line, null, svg);
-  const style = `fill: var(--${faint ? "ink-muted" : "ink"}); font-weight: 700`;
+  const style = `fill: var(--${faint ? "ink-muted" : "ink"}); font-weight: 700; font-style: italic`;
   svgEl("text", { x: at + 5, y: 12, "font-size": 11.5, style }, label, svg);
 }
 
@@ -358,13 +358,13 @@ function walkthroughSteps(spot, controls) {
     {
       el: thirtyYearBlock,
       title: "Longer windows start later",
-      text: `Each block going down is a longer window. My record of the funds starts in ${FIRST}, so their first 30-year window ends in ${FIRST + 29}. The S&P 500 index goes back further, so its row is full.`,
+      text: `Each block further down is a longer window. My record of the funds starts in ${FIRST}, so their first 30-year window ends in ${FIRST + 29}. The S&P 500 index goes back further, so its row is full.`,
     },
     {
       el: spotBlock(blocks[30], x(FIRST), x(BOOK)),
       title: "What a reader could have checked",
       measure: "avg",
-      text: "The dashed line is September 2003, when The Total Money Makeover came out. Everything to the left of it had already ended. For 30-year windows, that’s only the S&P 500 index. The fainter line is Financial Peace, in 1992.",
+      text: "The dashed line is September 2003, when <cite>The Total Money Makeover</cite> came out. Everything to the left of it had already ended. For 30-year windows, that’s only the S&P 500 index. The fainter line is <cite>Financial Peace</cite>, in 1992.",
     },
     {
       el: thirtyYearBlock,

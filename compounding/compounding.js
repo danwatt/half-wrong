@@ -21,7 +21,7 @@ const COUNTED = [
 ];
 
 // ---------- the book’s examples
-// deposit goes in when: "end", at the end of each month (Ramsey’s investment calculator); "year", on each January 1.
+// deposit goes in at the end of each month, as in Ramsey’s investment calculator.
 // lump: one amount on the first day and nothing after.
 const EXAMPLES = [
   {
@@ -32,7 +32,6 @@ const EXAMPLES = [
     source: "<cite>The Total Money Makeover</cite>, 3rd edition (2009)",
     deposit: 625,
     years: 40,
-    when: "end",
     match: "Neither",
   },
   {
@@ -43,7 +42,6 @@ const EXAMPLES = [
     source: "<cite>The Total Money Makeover</cite>, 2024 edition",
     deposit: 937,
     years: 40,
-    when: "end",
     match: "1% a month",
   },
   {
@@ -54,7 +52,6 @@ const EXAMPLES = [
     source: "<cite>The Complete Guide to Money</cite> (2011)",
     deposit: 50,
     years: 50,
-    when: "end",
     match: "1% a month",
   },
   {
@@ -63,10 +60,9 @@ const EXAMPLES = [
     book: 126000,
     bookText: "about $126,000",
     source: "<cite>Smart Money Smart Kids</cite> (2014)",
-    deposit: 2000,
+    deposit: 2000 / 12,
     years: 18,
-    when: "year",
-    match: "12% a year, roughly",
+    match: "1% a month",
   },
   {
     key: "fp",
@@ -84,13 +80,11 @@ let chosen = EXAMPLES[0];
 
 // ---------- the model
 /** The balance at the start and at each year end, a month at a time. */
-function yearEndBalances({ lump = 0, deposit, years, when }, rate) {
+function yearEndBalances({ lump = 0, deposit = 0, years }, rate) {
   let balance = lump;
   const balances = [balance];
   for (let month = 0; month < years * 12; month++) {
-    if (when === "year" && month % 12 === 0) balance += deposit;
-    balance *= 1 + rate;
-    if (when === "end") balance += deposit;
+    balance = balance * (1 + rate) + deposit;
     if (month % 12 === 11) balances.push(balance);
   }
   return balances;

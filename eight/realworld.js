@@ -642,7 +642,7 @@ function tourSteps(spot) {
     {
       el: area(firstCrossed, BOOK_YEAR, 0, BOOK_YEAR - firstCrossed),
       title: "What a reader could have checked",
-      text: "The solid stepped line is when The Total Money Makeover came out. Everything below it had already happened. Everything above it was still to come. The dashed line is the same thing for Financial Peace, in 1992.",
+      text: "The solid stepped line is when <cite>The Total Money Makeover</cite> came out. Everything below it had already happened. Everything above it was still to come. The dashed line is the same thing for <cite>Financial Peace</cite>, in 1992.",
     },
     {
       el: area(2009, LAST_START + 1, 0, LAST - 2009 + 1),

@@ -46,11 +46,11 @@
   <script src="../wip.js?v=3"></script>
 
   <h2 id="h-real">Taking inflation out of a return</h2>
-    <p>The book starts with a 12% return, takes away 4% for inflation and calls the 8% left over what you can spend. Subtracting gets close, but the exact way is to divide.</p>
+    <p>The book starts with a 12% return, takes away 4% for inflation and says you can spend the 8% that’s left. Subtracting gets close, but the exact way is to divide.</p>
     <p>Say $10,000 grows 12% in a year, to $11,200, while prices rise 4%. Something that cost $10,000 at the start of the year now costs $10,400. $11,200 ÷ $10,400 = 1.0769, so the money buys 7.69% more than it did, not 8%. That 7.69% is the real return: how fast money grows in what it can buy.</p>
     <p class="formula real-formula"><math displaystyle="true" aria-label="real return equals one plus the return, divided by one plus inflation, minus 1"><mtext>real return</mtext><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mtext>return</mtext></mrow><mrow><mn>1</mn><mo>+</mo><mtext>inflation</mtext></mrow></mfrac><mo>−</mo><mn>1</mn></math></p>
     <p>At 12% and 4%, the two are only 0.31 points apart. Over 30 years that adds up a little: $10,000 growing 8% a year after inflation ends at $100,627 in today’s dollars, and at 7.69% it ends at $92,372. The gap gets bigger when inflation is high. In 1974, stocks lost 25.9% while prices rose 12.3%. Subtracting says the money lost 38.2% of what it could buy; dividing says 34.0%. In 1946, stocks lost 8.4% while prices rose 18.1%, and it’s 26.6% against 22.5%.</p>
-    <p>Over a long stretch, though, <a href="../averages/">averaging instead of compounding</a> matters much more than subtracting. Here are three ways to figure what the S&amp;P 500 earned over inflation from 1926 to 2002, the record a reader of the book had:</p>
+    <p>Over a long stretch, though, the subtracting matters much less than <a href="../averages/">averaging instead of compounding</a>. Here are three ways to figure what the S&amp;P 500 earned over inflation from 1926 to 2002, the record a reader of the book had:</p>
     <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact real-ways">
       <caption>The S&amp;P 500 over inflation, 1926–2002</caption>
       <thead><tr><th scope="col">How</th><th scope="col">Over inflation</th><th scope="col">The math</th></tr></thead>
@@ -60,8 +60,8 @@
         <tr><th scope="row">Compounded, then divided (what the money did)</th><td>6.72%</td><td class="work">1.0998 ÷ 1.0305 − 1</td></tr>
       </tbody>
     </table></div>
-    <p>Going from the average to the compounded rate takes off almost two points. Dividing instead of subtracting takes off another 0.2. The “grew” line in <a href="../eight/#h-spread">Was it really 8%?</a> is the last row, worked out for every 20 to 40-year stretch.</p>
-    <p>To be fair to the book, subtracting is a fine rule of thumb, and plenty of people use it. At ordinary inflation it’s off by a few tenths of a point, much less than the gap between an average and a compounded rate. Where it matters is the 8% itself. The book’s spending rate is exactly 12 − 4, with nothing to spare, so a third of a point counts: at exactly 12% and 4%, spending 7.69% in monthly checks still runs out, in year 59 (see <a href="../year-one/#h-life">When the checks come out</a>).</p>
+    <p>The switch from the average to the compounded rate takes off almost two points. If you divide instead of subtract, that takes off another 0.2. The “grew” line in <a href="../eight/#h-spread">Was it really 8%?</a> is the last row, worked out for every 20 to 40-year stretch.</p>
+    <p>To be fair to the book, subtracting is a fine rule of thumb, and plenty of people use it. At ordinary inflation it’s off by a few tenths of a point, much less than the gap between an average and a compounded rate. Where it matters is the 8% itself. The book’s spending rate is exactly 12 − 4, with nothing to spare, so a third of a point counts: at exactly 12% and 4%, a retiree who spends 7.69% in monthly checks still runs out of money, in year 59 (see <a href="../year-one/#h-life">When the checks come out</a>).</p>
 
   <h2 id="h-dollars">Taking inflation out of a balance</h2>
     <p>The same thing happens to dollars. The book says Joe and Suzy will have $7,588,545 at age 70. That is a count of dollars 40 years after they started, and prices will have gone up the whole way. To see what a balance is really worth, I divide it by how much prices rose while it was building.</p>
@@ -82,7 +82,7 @@
     <p>How much this matters depends on the years. Here is what happened to prices over the mildest, the latest and the worst stretch since 1926, next to the book’s 4% a year:</p>
     <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact px-table">
       <caption>What $1 million at the end of a stretch buys</caption>
-      <thead><tr><th scope="col">Stretch</th><th scope="col">Years</th><th scope="col">What cost $1 came to cost</th><th scope="col">$1 million at the end buys what this did at the start</th></tr></thead>
+      <thead><tr><th scope="col">Stretch</th><th scope="col">Years</th><th scope="col">What a $1 item came to cost</th><th scope="col">$1 million at the end buys what this did at the start</th></tr></thead>
       <tbody>
         <tr><th scope="row">30 years, prices rose least</th><td data-f="px.30.least.years">1926–1955</td><td data-f="px.30.least">$1.50</td><td data-f="px.30.least.buys">$668,000</td></tr>
         <tr><th scope="row">30 years, the latest</th><td data-f="px.30.last.years">1996–2025</td><td data-f="px.30.last">$2.11</td><td data-f="px.30.last.buys">$473,000</td></tr>
@@ -99,8 +99,8 @@
   <h2 id="h-which">Which dollars each page uses</h2>
     <ul>
       <li><b>Plain dollars</b> are what an account statement would have said that year. The 12% pages stay in plain dollars, because that is how Ramsey states the 12%.</li>
-      <li><b>Dollars of the year it started</b>, sometimes written “in the money of the year they started saving,” are what I use to judge a result. <a href="../half-wrong/">Saving $625 a month</a> gives both. On <a href="../eight/">Can you spend 8% a year?</a> and <a href="../2003/">2003, the year the book came out</a>, a retirement only kept up with inflation if what was left still bought what the $500,000 did on the first day (<a href="../model/#h-outcomes">the rule</a>).</li>
-      <li><b>Today’s dollars</b> on <a href="../year-one/">When the checks come out</a> means the dollars of the day the made-up retiree stopped working, at the book’s 4% a year.</li>
+      <li><b>Dollars of the year it started</b>, sometimes written “in the money of the year they started saving,” are what I use to judge a result. Both are on <a href="../half-wrong/">Saving $625 a month</a>. The retirements on <a href="../eight/">Can you spend 8% a year?</a> and <a href="../2003/">2003, the year the book came out</a> are judged this way too: one kept up with inflation only if the money left at the end still bought what the $500,000 did on the first day (<a href="../model/#h-outcomes">the rule</a>).</li>
+      <li><b>Today’s dollars</b> are on <a href="../year-one/">When the checks come out</a>. There they mean the dollars of the day the made-up retiree stopped working, at the book’s 4% a year.</li>
     </ul>
     <p>Real years use actual inflation, whatever it was. The 4% is only used where a page is running the book’s own math.</p>
 
@@ -124,7 +124,7 @@
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
 <script src="../findings.js?v=3"></script>
-<script type="module" src="after-inflation.js?v=2"></script>
+<script type="module" src="after-inflation.js?v=3"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

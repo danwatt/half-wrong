@@ -137,7 +137,7 @@ function gapBars(width) {
 
 /** A dashed line at the book’s date, and its label. */
 function bookLine(width) {
-  const label = width >= 640 ? "The Total Money Makeover, Sept 2003" : "Sept 2003";
+  const label = width >= 640 ? "The Total Money Makeover, Sept 2003" : "TMMO, 2003";
   return [
     decorative(
       ruleX([BOOK_X], {
@@ -149,7 +149,7 @@ function bookLine(width) {
     ),
     decorative(
       text([{ x: BOOK_X, y: HIGH, label }], {
-        id: "fv-book-label",
+        id: "bb-annot-book", // bb-annot: Bluebonnet sets these in italic, as book titles should be
         x: "x",
         y: "y",
         text: "label",

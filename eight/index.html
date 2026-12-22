@@ -56,7 +56,7 @@
   .rw-grid svg text { font: 11.5px var(--font-ui); fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
   .rw-grid svg text.group { font-size: 14px; font-weight: 700; fill: var(--ink); }
   .rw-grid svg text.count { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
-  .rw-grid svg text.book-label { fill: var(--ink); font-weight: 700; }
+  .rw-grid svg text.book-label { fill: var(--ink); font-weight: 700; font-style: italic; }
   .rw-grid svg text.book-label--first { fill: var(--ink-muted); }
   .rw-kept2 { fill: var(--rw-kept2); } .rw-kept { fill: var(--rw-kept); }
   .rw-shrank { fill: var(--rw-shrank); } .rw-shrank2 { fill: var(--rw-shrank2); }
@@ -85,10 +85,10 @@
   <header class="bb-head">
     <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
     <script src="../vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
-    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · Claims 3 and 4 of 5</p>
+    <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · Claim 3 of 4</p>
     <h1 class="bb-head__title">Can you spend 8% a year?</h1>
-    <p class="bb-head__dek">In <i>The Total Money Makeover</i>, Ramsey says you can live off 8% of your nest egg every year. Stocks make 12%, inflation takes 4%, and the 4% left over keeps the nest egg growing, so your income gets a raise every year for the rest of your life.</p>
-    <p class="bb-head__dek">I wanted to check that the same three ways as the rest of this site. Does the math work in a perfect world, where every year is exactly 12% and 4%? What happened to people who retired and spent this way before the book came out? And what about after? <a href="../social/">Charts to share.</a></p>
+    <p class="bb-head__dek">In <cite>The Total Money Makeover</cite> (<cite>TMMO</cite>), Ramsey says you can live off 8% of your nest egg every year. Stocks make 12%, inflation takes 4%, and the 4% left over keeps the nest egg growing, so your income gets a raise every year for the rest of your life.</p>
+    <p class="bb-head__dek">I wanted to check his claim the same three ways as the rest of this site. Does the math work in a perfect world, where every year is exactly 12% and 4%? What happened to people who retired and spent this way before the book came out? And what about after?</p>
   </header>
   <script src="../wip.js?v=3"></script>
 
@@ -97,7 +97,7 @@
     <p>“You are secure and will leave a nice inheritance when you can live off of 8 percent of your nest egg per year. If you make <b>12 percent on your money [on] average</b> and <b>inflation steals 4 percent</b>, <b>8 percent is a dream number</b>. If you make <b>12 percent</b> and only <b>pull out 8 percent</b>, you <b>grow your nest egg by 4 percent per year</b>. That 4 percent <b>keeps your nest egg, and therefore your income, ahead of inflation</b> ’til death do you part. You get a <b>cost-of-living raise from your nest egg every year</b>. If you can live with dignity on $40,000, you need a nest egg of only $500,000.”</p>
     <footer>Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). Bold added.</footer>
   </blockquote>
-  <p>The 2024 edition keeps the 12%, the 4% and the 8%, and moves the example up to $60,000 on $750,000. That is still 8%, so every result here comes out the same with either pair. I kept the original $40,000 and $500,000. <a href="../twelve-history/#h-ch9">Both versions, with the changes marked</a>, are on What Ramsey said, and when.</p>
+  <p>The 2024 edition moves the example up to $60,000 on $750,000. That is still 8%, so every result here comes out the same with either pair. <a href="../twelve-history/#h-ch9">Both versions, with the changes marked</a>, are on What Ramsey said, and when.</p>
   <p class="ei-math" aria-label="The arithmetic">12% earned − 8% spent = <b>4% left over</b>, enough to keep up with 4% inflation</p>
   <p>Strictly speaking, inflation should be divided out, not subtracted, which leaves 7.69% instead of 8% (see <a href="../after-inflation/#h-real">After inflation</a>). The rest of this page doesn’t lean on either shortcut: it grows the money by the return and raises the check by inflation, one step at a time.</p>
 
@@ -106,9 +106,9 @@
   <ul>
     <li><b>All on January 1:</b> runs out in year 31.</li>
     <li><b>All on December 31:</b> works exactly, forever, if you can go a full year before the first check.</li>
-    <li><b>Monthly, like a paycheck:</b> runs out in year <span data-f="ideal.gone">41</span>. The most you can spend monthly and keep up is <b>7.59%</b>, about $37,955 a year.</li>
+    <li><b>Monthly, like a paycheck:</b> runs out in year <span data-f="ideal.gone">41</span>. To keep up, the most you can spend monthly is <b>7.59%</b>, about $37,955 a year.</li>
   </ul>
-  <p><a href="../year-one/">When the checks come out</a> has the chart and the math behind each one.</p>
+  <p>The chart and the math behind each one are on <a href="../year-one/">When the checks come out</a>.</p>
   <div class="bb-alert bb-alert--plain bb-alert--neutral ei-verdict" role="note" aria-label="Verdict on the book’s 8 percent">
     <p><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><b>spending 8% a year</b></p>
     <p>Counted yearly, a monthly 8% paycheck falls behind inflation from the first year, even with perfect years. Counted by the month, at 1% and a third of a percent, it can work, with little or nothing to spare (<a href="../compounding/">12% a year, or 1% a month?</a>).</p>
@@ -135,12 +135,12 @@
     <div class="bb-chart__plot" id="spread" data-label="Returns minus inflation over every 20, 25, 30 or 40-year stretch since 1926 on the S&amp;P 500, and since 1977 on VFINX and Ramsey’s four funds, against the book’s 8%"></div>
     <p class="bb-chart__source">S&amp;P 500 total returns and inflation (December to December CPI-U): Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928. Fund returns after yearly costs, before the Class A sales charge.</p>
   </figure>
-  <p>Measured the book’s way, the 8% was usually there. The S&amp;P 500 averaged 8% or more over inflation in 51 of 71 30-year stretches, and the middle one averaged 9.1%. But by what the money actually grew at after inflation, only 19 of 71 reached 8%, and the middle one grew 7.3%. The four funds did better: all 20 of their 30-year stretches averaged 8% or more, and 15 grew at 8% or more.</p>
+  <p>Measured the book’s way, the 8% was usually there. The S&amp;P 500 averaged 8% or more over inflation in 51 of 71 30-year stretches, and the middle one averaged 9.1%. But the money itself grew at 8% or more after inflation in only 19 of 71, and the middle one grew 7.3%. The four funds did better: all 20 of their 30-year stretches averaged 8% or more, and 15 grew at 8% or more.</p>
   <p><b>Before the book.</b> Of the 48 30-year S&amp;P 500 stretches that had ended by 2002, 28 averaged 8% or more over inflation, and 14 grew at 8% or more; the middle one grew 6.8%. <b>After the book came out.</b> All 23 that ended from 2003 to 2025 averaged 8% or more, but only 5 grew at 8% or more; the middle one grew 7.6%.</p>
-  <p>Even reaching 8% wasn’t enough on its own. On the S&amp;P 500, 19 30-year stretches averaged 8% or more over inflation and still ran out of money, including every retirement that began from 1926 to 1931. And 19 grew less than 8% and kept up anyway, like the retirements that began from 1947 to 1954 and from 1979 to 1989. When the good and bad years came mattered too, which is where the next section picks up. Hover the chart to see how each retirement turned out.</p>
+  <p>Even 8% wasn’t enough on its own. On the S&amp;P 500, 19 30-year stretches averaged 8% or more over inflation and still ran out of money, including every retirement that began from 1926 to 1931. And 19 grew less than 8% and kept up anyway, like the retirements that began from 1947 to 1954 and from 1979 to 1989. The timing of the good and bad years mattered too, which is where the next section picks up. Hover the chart to see how each retirement turned out.</p>
   <div class="bb-alert bb-alert--plain bb-alert--neutral ei-verdict" role="note" aria-label="Verdict on returns minus inflation">
     <p><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><b>12% − 4% = 8%</b></p>
-    <p>Averaged the book’s way, returns minus inflation usually came to 8% or more. What the money actually grew at after inflation usually fell short of 8% on the S&amp;P 500 and VFINX, while Ramsey’s four funds mostly reached it.</p>
+    <p>Averaged the book’s way, returns minus inflation usually came to 8% or more. After inflation, the money itself usually grew at less than 8% on the S&amp;P 500 and VFINX, while Ramsey’s four funds mostly reached it.</p>
   </div>
   <details class="bb-methods">
     <summary>Every length, both measures</summary>
@@ -154,7 +154,7 @@
 
   <h2 id="h-real">What actually happened</h2>
   <p>Real years don’t come in at exactly 12% and 4%. Here every retiree starts with <b>$500,000</b> and spends <b>$40,000</b> the first year, paid monthly. Each January the check goes up by the actual inflation of the year before. You can switch to the book’s flat 4% raise below. The money earns what the S&amp;P 500, VFINX or Ramsey’s four funds actually returned.</p>
-  <p><b>Kept up</b> means the nest egg still buys at least what $500,000 bought at the start, which is the book’s promise. <b>Lasted, but shrank</b> means there was money left, but it buys less than that. <b>Ran out of money</b> means it couldn’t cover a full month’s check before the period was over. <a href="../model/">How the retirements are modeled</a> has the rest of the rules.</p>
+  <p><b>Kept up</b> means the nest egg still buys at least what $500,000 bought at the start, which is the book’s promise. <b>Lasted, but shrank</b> means there was money left, but it buys less than that. <b>Ran out of money</b> means it couldn’t cover a full month’s check before the period was over. The rest of the rules are on <a href="../model/">How the retirements are modeled</a>.</p>
   <div class="bb-controls">
     <div class="bb-control"><span class="bb-control__label">First year</span>
       <div class="bb-seg" id="rw-draw" aria-label="First year’s withdrawal"><button type="button" data-value="book">$40,000 (8%, the book)</button><button type="button" data-value="steel">$37,955 (7.59%)</button></div></div>
@@ -166,7 +166,7 @@
   </div>
   <div class="bb-stats" id="rw-tiles"></div>
   <p>Each column is one retiree, placed at the year they <b>retired</b>, and it grows upward a year at a time. It’s blue in the years the nest egg was keeping up with inflation, and red in the years it wasn’t. If the money ran out, the strongest red marks the year it happened, and there’s nothing left above it. Columns that stop short of 40 years are still underway. To see how the 20, 25, 30 or 40-year retirements turned out, read across at that line. The count on the right is how many had kept up. Click a column to see it year by year.</p>
-  <p>The solid stepped line is September 2003, when <i>The Total Money Makeover</i> came out. Everything below it had already happened by the end of 2002, so a reader could have checked it (<a href="../stretches/#h-book">Reading the stretches</a> has more on that split). The dashed one is 1992, when Ramsey first published <i>Financial Peace</i>. The S&amp;P 500 index starts in 1960 here; tick the box to take it back to 1926. VFINX and the four funds start in 1977, where my record of them starts.</p>
+  <p>The solid stepped line is September 2003, when <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> came out. Everything below it had already happened by the end of 2002, so a reader could have checked it (see <a href="../stretches/#h-book">Reading the stretches</a> for more on that split). The dashed one is 1992, when Ramsey first published <cite>Financial Peace</cite>. The S&amp;P 500 index starts in 1960 here; tick the box to take it back to 1926. VFINX and the four funds start in 1977, where my record of them starts.</p>
   <figure class="bb-chart bb-wide" id="rw-fig">
     <div class="bb-chart__head">
       <div>
@@ -181,26 +181,27 @@
     <p class="bb-chart__source">S&amp;P 500 total returns and inflation (December to December CPI-U): Robert Shiller to 1927 and Aswath Damodaran (NYU Stern) from 1928. Fund returns after yearly costs, before the Class A sales charge.</p>
   </figure>
   <h3>How many kept up</h3>
-  <p>The same retirements, counted. Finished ones ran their full length by the end of 2025; still underway ones are judged as they stood then.</p>
+  <p>The same retirements, counted. Finished ones ran their full length by the end of 2025; the ones still underway are judged as they stood then.</p>
   <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact bb-table--nowrap" id="rw-counts"></table></div>
   <p><b>Before the book.</b> A reader in 2003 could have checked every 30-year retirement that had already ended. On the S&amp;P 500 there were <span data-f="ret.before30.n">48</span> of them, starting from 1926 to 1973; tick the box above the chart to see them all. Only <span data-f="ret.before30.kept">14</span> kept up, and <span data-f="ret.before30.out">30</span> ran out of money, including every one that began from 1926 to 1931 and every one from 1956 to 1973. VFINX and the four funds had no finished 30-year retirements yet.</p>
-  <p><b>After the book came out.</b> The 30-year retirements that began from 1977 to 1996 ended after the book, and they caught the long boom of the 1980s and 1990s. The four funds kept up in <span data-f="ret.after30.four.keptOf">all 20</span> of them, VFINX in <span data-f="ret.after30.vf.kept">12</span> and the S&amp;P 500 in <span data-f="ret.after30.sp77.kept">14</span>. Most of the four funds’ lead over VFINX comes from just six years, 1977 to 1979 and 2000 to 2002 (<a href="../four-funds/#h-fourvf">Ramsey’s four funds</a> has the year-by-year gap). People who retired from 1997 to 2008 have had a much harder time. Of those twelve 30-year retirements, 11 have already run out on the S&amp;P 500 and on VFINX, and 9 on the four funds. <a href="../2003/">2003, the year the book came out</a> follows the ones who retired closest to it, with the book’s 4% raises. Those who retired after the 2008 crash, from 2009 to 2025, are mostly on track so far. On the S&amp;P 500 and VFINX every one is, except 2022, which started with a bad year. On the four funds, 2014, 2021 and 2022 are falling behind.</p>
+  <p><b>After the book came out.</b> On the S&amp;P 500, the 30-year retirements in this group started from 1974 to 1996, and most caught the long boom of the 1980s and 1990s: <span data-f="ret.after30.sp.keptOf">15 of 23</span> kept up. The funds only have the 20 that began from 1977 on. The four funds kept up in <span data-f="ret.after30.four.keptOf">all 20</span> of those, VFINX in <span data-f="ret.after30.vf.kept">12</span> and the S&amp;P 500 in <span data-f="ret.after30.sp77.kept">14</span>. Most of the four funds’ lead over VFINX comes from just six years, 1977 to 1979 and 2000 to 2002 (the year-by-year gap is on <a href="../four-funds/#h-fourvf">Ramsey’s four funds</a>). People who retired from 1997 to 2008 have had a much harder time. Of those twelve 30-year retirements, 11 have already run out on the S&amp;P 500 and on VFINX, and 9 on the four funds. The ones who retired closest to the book are on <a href="../2003/">2003, the year the book came out</a>, with its 4% raises. Those who retired after the 2008 crash, from 2009 to 2025, are mostly on track so far. On the S&amp;P 500 and VFINX every one is, except 2022, which started with a bad year. On the four funds, 2014, 2021 and 2022 are falling behind.</p>
   <div class="bb-alert bb-alert--plain bb-alert--neutral ei-verdict" role="note" aria-label="Verdict on the real record">
     <p><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Falls short, depending on the year</span><b>$40,000 from $500,000 in real markets</b></p>
-    <p>The advice worked for some retirees and failed for others, and it came down mostly to the year they retired. Spending 7.59% instead of 8% helps only a little.</p>
+    <p>The advice worked for some retirees and failed for others, and it came down mostly to the year they retired. It helps only a little to spend 7.59% instead of 8%.</p>
   </div>
   <details class="bb-methods">
     <summary>More detail</summary>
     <div class="bb-methods__body">
-      <p>Counting every finished 30-year retirement on the S&amp;P 500 back to 1926, <span data-f="ret.all30.sp.kept">29</span> of <span data-f="ret.all30.sp.n">71</span> kept up and <span data-f="ret.all30.sp.out">33</span> ran out, nearly half.</p>
+      <p>Of the <span data-f="ret.all30.sp.n">71</span> finished 30-year retirements on the S&amp;P 500 back to 1926, <span data-f="ret.all30.sp.kept">29</span> kept up and <span data-f="ret.all30.sp.out">33</span> ran out, nearly half.</p>
       <p>Over 40 years at $40,000, the S&amp;P 500 kept up in 23 of 61 finished retirements and ran out in 37. Of the 38 that had ended by 2002, the ones a reader of the book could have checked, 14 kept up and 24 ran out. The four funds kept up in all 10 finished 40-year retirements, which began from 1977 to 1986, and VFINX in 8. Of the 40-year retirements still underway, 13 have already run out on the S&amp;P 500 and on VFINX, and 9 on the four funds: every one that began from 1999 to 2008 except 2003.</p>
-      <p>Spending 7.59% instead of $40,000 saves a few of the 2004 to 2008 retirements from running out, but none of them keeps up.</p>
+      <p>At 7.59% instead of $40,000, a few of the 2004 to 2008 retirements no longer run out, but none of them keeps up.</p>
       <p>With the book’s flat 4% raise, the check grows faster than prices actually did, which was about 3.6% a year since 1977, so the record gets worse. Over 30 years at $40,000, the four funds keep up in 15 of 20 retirements, 1 runs out, and 4 last but shrink. The S&amp;P 500 keeps up in 24 of 71 and runs out in 39. All twelve 30-year retirements that began from 1997 to 2008 have run out on the S&amp;P 500 and VFINX, and 11 on the four funds. Seven of the 17 four-fund retirements from 2009 to 2025 are falling behind so far, against only one, 2022, on the S&amp;P 500 and VFINX. Over 40 years, the four funds still keep up in all 10 finished retirements, and the S&amp;P 500 keeps up in 21 of 61.</p>
       <p>The grid runs through retirements that began in 2025, the last year in the record, so the newest ones are only a year or two in.</p>
-      <p><a href="../stretches/#h-overlap">Reading the stretches</a> covers what these counts can and can’t tell you, and <a href="../fund-records/">Fund records and costs</a> what the fund returns include.</p>
+      <p>See <a href="../stretches/#h-overlap">Reading the stretches</a> for what these counts can and can’t tell you, and <a href="../fund-records/">Fund records and costs</a> for what the fund returns include.</p>
     </div>
   </details>
 
+  <p class="bb-alert bb-alert--plain"><span><b>Try your own numbers:</b> <a href="../year-by-year/">One retirement, year by year</a>. Pick a start year, a fund and a withdrawal, and follow that one retirement.</span></p>
   <p class="bb-alert bb-alert--plain"><span><b>Checked against an advisor’s tool:</b> <a href="../morningstar/">Checking against Morningstar</a>. Seven retirements a financial planner ran in Morningstar, rerun from the public data used here.</span></p>
 
 </article>
@@ -218,8 +219,8 @@
 </dialog>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="realworld.js?v=32"></script>
-<script type="module" src="spread.js?v=7"></script>
+<script type="module" src="realworld.js?v=33"></script>
+<script type="module" src="spread.js?v=8"></script>
 <script src="../findings.js?v=3"></script>
 <script type="module" src="../site.js"></script>
 </body>

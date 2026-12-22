@@ -124,7 +124,7 @@ function showLegends() {
   const references = [
     [swatch("ref"), "Ramsey’s 4%"],
     [swatch("ref"), "Book published, 2003"],
-    [swatch("ref"), "<span><em>Financial Peace</em> published, 1992</span>"],
+    [swatch("ref"), "<span><cite>Financial Peace</cite> published, 1992</span>"],
   ];
   showLegend($("#years-legend"), [
     [swatch("square", YEAR_COLORS[HIGH]), "Year above 4%"],
@@ -469,10 +469,10 @@ function compareLengths(firstYear) {
 function makeTheCase([five, , thirty, forty]) {
   const spells = yearRuns(five.above.map((s) => s.end)).length;
   $("#case").innerHTML = [
-    `<li><b>A reader in 2003 had just lived through ${pct(rateOver(1973, 2002))} a year.</b> That was the rate from 1973 to 2002. Every 30-year stretch ending ${listEnds(thirty.above)} ran above 4%, ${thirty.above.length} in all. Assuming 4% was cautious against the record of the day, not careless.</li>`,
-    `<li><b>5-year stretches run hot often.</b> ${five.above.length} of ${five.all.length} ran above 4%, in ${spells} spells: stretches ending ${listEnds(five.above)}. The latest, ${yearSpan(five.latest)}, ran ${pct(five.latest.rate)} a year. A retiree whose raises follow prices feels those spells in full.</li>`,
+    `<li><b>Prices rose ${pct(rateOver(1973, 2002))} a year over the 30 years before the book.</b> That was 1973 to 2002. A reader in their 50s had paid those prices their whole adult life. A 25-year-old, an adult only since 1996, had seen ${pct(rateOver(1996, 2002))} a year and might have thought 4% was high. Every 30-year stretch ending ${listEnds(thirty.above)} ran above 4%, ${thirty.above.length} in all. The book’s 4% sat between what those two readers had seen, and above the ${pct(rateOver(1926, 2002))} average from 1926 to 2002.</li>`,
+    `<li><b>5-year stretches run hot often.</b> ${five.above.length} of ${five.all.length} ran above 4%, in ${spells} spells: stretches ending ${listEnds(five.above)}. The latest, ${yearSpan(five.latest)}, ran ${pct(five.latest.rate)} a year. A retiree feels those spells in full if the check rises with prices.</li>`,
     `<li><b>Over 40 years, 4% was often too low.</b> ${forty.above.length} of ${forty.all.length} 40-year stretches ran above 4%, every one ending ${listEnds(forty.above)}. Each of those includes 1974 to 1978, when prices rose 5% to 12% a year. Forty years is the book’s saving example, $625 a month from age 30 to 70, so a saver in those years needed more than the book’s numbers to keep the same buying power. The latest, ${yearSpan(forty.latest)}, ran ${pct(forty.latest.rate)} a year.</li>`,
-    `<li><b>Guessing high costs less than guessing low.</b> If prices rise slower than planned, the check needs smaller raises and the nest egg has room to spare. If they rise faster, the check falls behind or the nest egg drains faster. Of the book’s numbers, this is the one the record supports.</li>`,
+    `<li><b>It costs less to guess high than to guess low.</b> If prices rise slower than planned, the check needs smaller raises, and the nest egg has room to spare. If they rise faster, the check falls behind, or the nest egg drains faster. Of the book’s numbers, this is the one the record supports.</li>`,
   ].join("");
 }
 

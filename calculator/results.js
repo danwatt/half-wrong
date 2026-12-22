@@ -104,7 +104,7 @@ export function drawSummary(run) {
   }
   if (savingYears && !continuous) {
     html +=
-      "Since the pay is a share of the balance, whether it lasted depends only on the retirement years; the saving years set how many dollars that was.";
+      "Since the pay is a share of the balance, only the retirement years decided whether it lasted; the saving years set how many dollars that was.";
   }
   $("#summary").innerHTML = html;
 }

@@ -37,12 +37,14 @@ const QUOTES = {
   cgtm: {
     year: 2011,
     book: "The Complete Guide to Money",
+    short: "CGM",
     plan: { freq: "month", amt: 50, pay: 50, total: 50 },
     text: "“If you invest $50 a month at the stock market average of 12 percent, every month, from age twenty to age seventy, you will end up with $1,952,920—EVERY TIME! Not if you get lucky. Not if you pick the right numbers. Not if you score on a scratcher. EVERY TIME!”",
   },
   smsk: {
     year: 2014,
     book: "Smart Money Smart Kids",
+    short: "SMSK",
     plan: { freq: "year", amt: 2000, pay: 18, total: 18 },
     text: "“If you start that account when your child is born and the mutual fund grows at 12 percent per year (about what the market has averaged), you, yourself, will have put in only $2,000 for eighteen years, totaling $36,000, but the account will have grown to about $126,000.”",
   },
@@ -301,7 +303,8 @@ function drawPromise() {
     el.textContent = yearly() ? "year" : "month";
   }
   document.title = `${money(state.amt)} ${perPeriod()} at 12%, every time? · What if I am Half-Wrong?`;
-  $("#q-from").innerHTML = `From <cite>${quote.book}</cite> (${quote.year}):`;
+  $("#q-from").innerHTML =
+    `From <cite>${quote.book}</cite> (<cite>${quote.short}</cite>, ${quote.year}):`;
   $("#q-text").textContent = quote.text;
   $("#amt-label").textContent = yearly() ? "Each year" : "Each month";
   switches.freq.set(state.freq);
@@ -425,7 +428,7 @@ function drawStretchChart(survey) {
         ...(wide ? sideLabels(shownGoals, count, y) : []),
         middleLabel(middleBar, promise, y),
         ...(wide && !byYear ? endLabels(sorted) : []),
-        ...(byYear ? bookYearMark(stretches, top, barWidth) : []),
+        ...(byYear ? bookYearMark(stretches, top, barWidth, wide) : []),
       ],
       scales: { x: stretchAxis(bars, sorted, byYear, wide), y: moneyAxis(top) },
       color: { domain: colors, range: colors },
@@ -585,15 +588,15 @@ function endLabels(sorted) {
 }
 
 /** A line at the year the book came out, when a stretch ended that year, labeled on whichever side has room. */
-function bookYearMark(stretches, top, barWidth) {
-  const { book, year } = QUOTES[state.q];
+function bookYearMark(stretches, top, barWidth, wide) {
+  const { book, short, year } = QUOTES[state.q];
   const firstEnd = stretches[0].last;
   if (year < firstEnd || year > stretches.at(-1).last) return [];
   const at = year - firstEnd + 0.5;
-  const nearRightEdge = at > stretches.length - 240 / barWidth;
+  const nearRightEdge = at > stretches.length - (wide ? 240 : 90) / barWidth; // the label’s width, with some to spare
   return refLine(at, {
     axis: "x",
-    label: `${book}, ${year}`,
+    label: `${wide ? book : short}, ${year}`,
     at: top,
     ...(nearRightEdge ? { anchor: "end", dx: -5 } : { dx: 5 }),
     dy: -10,

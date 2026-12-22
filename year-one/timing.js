@@ -84,8 +84,8 @@ const LEGEND_SHAPE = { "": "line", "8 5": "dash", "2 4": "dots" };
 const NOTE = {
   year: {
     plain:
-      "The balance in plain dollars. To keep up with prices it has to grow 4% a year, to about $3.5 million after 50 years. Only all on December 31 and the monthly 7.59% do. Hover for each year.",
-    real: "The balance after inflation. Keeping up means staying at $500,000 or above. Only all on December 31, which stays exactly flat, and the monthly 7.59% do. Hover for each year.",
+      "The balance in plain dollars. To keep up with prices it has to grow 4% a year, to about $3.5 million after 50 years. Only two lines do: all on December 31 and the monthly 7.59%. Hover for each year.",
+    real: "The balance after inflation. Keeping up means staying at $500,000 or above. Only two lines do: all on December 31, which stays exactly flat, and the monthly 7.59%. Hover for each year.",
   },
   month: {
     plain:

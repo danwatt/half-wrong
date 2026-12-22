@@ -62,7 +62,7 @@
     <div class="bb-stat"><p class="bb-stat__label">8% a year, all stocks</p><p class="bb-stat__value">44%</p><p class="bb-stat__compare">the best any mix did at 8%</p></div>
     <div class="bb-stat"><p class="bb-stat__label">8% a year, all stocks, no raises</p><p class="bb-stat__value">74%</p><p class="bb-stat__compare">but it buys less every year</p></div>
   </div>
-  <p>Their own summary was that a retiree with at least 75% in stocks could take <b>4% to 5%</b> and raise it for inflation. The 8% is the rate Ramsey suggests, and <a href="../eight/">Can you spend 8% a year?</a> checks it on its own.</p>
+  <p>Their own summary was that a retiree with at least 75% in stocks could take <b>4% to 5%</b> and raise it for inflation. The 8% is the rate Ramsey suggests, and I check it on its own on <a href="../eight/">Can you spend 8% a year?</a></p>
   <p>To be fair to the higher rates, that last box is a real result from the same paper. If the check never goes up, 8% lasted in about three out of four stretches. The catch is what the check buys: after 30 years of 3% inflation, $40,000 buys about what $16,500 does today.</p>
 
   <h2 id="h-grid">Every mix, and my rerun</h2>
@@ -75,11 +75,11 @@
   </div>
   <div class="bb-table-wrap tr-grid" id="grid"></div>
   <p class="bb-muted tr-count" id="grid-count" aria-live="polite"></p>
-  <p>Over 30 years on the study’s years, my all-stocks row lands within two points of theirs at every rate. My rows with bonds come out lower, by up to 14 points, and most of what I can explain is the bonds: theirs were corporate bonds, which pay more than the Treasuries I used. Either way, with at least half in stocks, 4% nearly always lasted and 8% usually didn’t. At 4% and half and half, only the people who retired in 1965 and 1966 ran out, just ahead of the 1970s, and that is true all the way back to 1872.</p>
+  <p>Over 30 years on the study’s years, my all-stocks row lands within two points of theirs at every rate. My rows with bonds come out lower, by up to 14 points, and most of what I can explain is the bonds: theirs were corporate bonds, which pay more than the Treasuries I used. Either way, with at least half in stocks, 4% nearly always lasted and 8% usually didn’t. With half and half at 4%, only the people who retired in 1965 and 1966 ran out, just ahead of the 1970s, and that is true all the way back to 1872.</p>
   <details class="bb-methods">
     <summary>Why my bond rows come out lower</summary>
     <div class="bb-methods__body">
-      <p>I tested it with <a href="check-gap.py">check-gap.py</a>. Swapping in corporate bonds built from Moody’s Aaa yields, half and half lasts 93%, 67% and 42% of the time at 4%, 5% and 6%. With Treasuries it’s 95%, 63% and 37%, and the paper has 95%, 70% and 51%. Across the whole table, that closes a bit over a third of the gap.</p>
+      <p>I tested it with <a href="check-gap.py">check-gap.py</a>. With corporate bonds built from Moody’s Aaa yields swapped in, half and half lasts 93%, 67% and 42% of the time at 4%, 5% and 6%. With Treasuries it’s 95%, 63% and 37%, and the paper has 95%, 70% and 51%. Across the whole table, that closes a bit over a third of the gap.</p>
       <p>The study’s exact bond series isn’t free, and the free stand-ins don’t match it closely: Aaa-built bonds earn a bit less than the real series did, and lower-grade Baa bonds a lot more. So I stuck with Treasuries.</p>
     </div>
   </details>
@@ -95,7 +95,7 @@
 
   <h2 id="h-walk">There was no bucket of bonds</h2>
   <p>It’s easy to assume the bonds were there to live on while stocks were down. The study never did that. It kept a <b>fixed mix</b>: each check came out of the whole pot, and then the pot was set back to the mix, every year in the 1998 paper and every month in the follow-up.</p>
-  <p>So the mix decides what gets sold. After stocks rise, selling stocks pays the check and usually tops up the bonds too. After stocks fall, bonds pay, and the extra buys stocks while they’re cheap. The rest of the time, both chip in. Here is one 30-year retirement, starting from $1,000,000:</p>
+  <p>So the mix decides what gets sold. After stocks rise, some stocks are sold to pay the check, and usually to top up the bonds too. After stocks fall, bonds are sold to pay the check, and to buy stocks while they’re cheap. The rest of the time, both chip in. Here is one 30-year retirement, starting from $1,000,000:</p>
   <div class="bb-controls bb-wide" id="walk">
     <div class="bb-control"><label class="bb-control__label" for="walk-year">Retire in</label><select class="bb-field__control bb-select" id="walk-year"></select></div>
     <div class="bb-control"><span class="bb-control__label">Stocks / bonds</span>
@@ -120,7 +120,7 @@
     <summary>How this version moves the money</summary>
     <div class="bb-methods__body">
       <p>Each month both sides grow by that month’s own return, the check comes out of the total, and what’s left is split back into the mix. “Paid by” adds up the year: if stocks sold $60K and $20K of that bought bonds, stocks paid the $40K of checks and topped up bonds by $20K.</p>
-      <p>The other pages here spread each year’s return evenly over its months (<a href="../model/">How the retirements are modeled</a>). This one uses real months, because the study did, and it matters when the mix is reset every month: spread evenly, half and half at 5% lasts 58% of the time on the study’s years, not 63%.</p>
+      <p>The other pages here spread each year’s return evenly over its months (<a href="../model/">How the retirements are modeled</a>). This one uses real months, because the study did, and it matters when the mix is reset every month: with each year spread evenly, half and half at 5% lasts 58% of the time on the study’s years, not 63%.</p>
     </div>
   </details>
 

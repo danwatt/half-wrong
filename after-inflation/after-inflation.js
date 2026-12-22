@@ -71,7 +71,7 @@ function drawChart(rows) {
     tip: tipRows((d, points) => ({
       title: yearName(d.year),
       rows: [
-        d.year >= FROM ? `What cost $1 at the start now costs $${d.prices.toFixed(2)}` : null,
+        d.year >= FROM ? `$1 worth of goods at the start now costs $${d.prices.toFixed(2)}` : null,
         ...colors.domain
           .map((line) => points.find((p) => p.datum.line === line))
           .filter(Boolean)

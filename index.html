@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="vendor/bluebonnet-1.2/palettes/big-sky.css">
 <link rel="stylesheet" href="style.css?v=27">
 <style>
-  /* Home page on Bluebonnet 1.2 report parts. The claims table is its own layout (a claim, three verdicts, then a
-     sentence of context across the row), so it keeps page rules; verdicts are .bb-badge. */
+  /* Home page on Bluebonnet 1.2 report parts. The claims table is its own layout (a claim and three verdicts), so
+     it keeps page rules; each verdict is a .bb-badge button that opens a .bb-dialog. */
   .bb-report > section { margin-top: var(--space-12); }
   .bb-report > section > h2 { margin-top: 0; }
   /* the author section shares the page grid, so its pull quote can run the wide width */
@@ -19,23 +19,26 @@
   .bb-report blockquote footer { margin-top: var(--space-2); font: var(--text-control); font-weight: 400; color: var(--ink-muted); }
   .quote-lead { margin: var(--space-6) 0 var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 
-  .claims { width: 100%; margin: var(--space-4) 0 0; border-collapse: collapse; table-layout: fixed; font: var(--text-data); }
-  .claims thead th { text-align: left; vertical-align: bottom; padding: 0 var(--space-3) var(--space-2) 0; font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); border-bottom: var(--rule-heavy, 2px solid var(--ink)); }
-  .claims thead th small { display: block; font: var(--text-caption); letter-spacing: 0; text-transform: none; }
-  .claims thead th:first-child { width: 22%; }
-  .claims tbody + tbody .c-row > * { border-top: 1px solid var(--line); }
-  .claims .c-row > * { vertical-align: top; padding: var(--space-4) var(--space-3) var(--space-2) 0; text-align: left; font-weight: 400; color: var(--ink-muted); }
-  .claims .big { display: block; font: var(--text-figure); color: var(--brand); }
-  .claims .big small { font: var(--text-control); }
-  .claims h3 { margin: var(--space-1) 0 0; font: var(--text-h3); font-size: 18px; line-height: 1.3; color: var(--ink); }
-  .claims .c-row td p { margin: var(--space-2) 0 0; }
-  .claims .c-story td { padding: var(--space-1) 0 var(--space-5); font: var(--text-small); color: var(--ink-muted); }
-  .claims .c-story p { margin: 0; max-width: 92ch; }
-  .claims .where { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font: var(--text-control); }
-  .claims .where::before { content: "Where it\2019s checked:"; font-weight: 600; color: var(--ink-muted); }
-  .claims .c-story .where { margin-top: var(--space-2); }
-  .claims .c-story p + .where { margin-top: var(--space-2); }
-  .claims .pending { color: var(--ink-muted); }
+  .claims { width: 100%; margin: var(--space-4) 0 var(--space-3); border-collapse: collapse; font: var(--text-data); }
+  .claims th, .claims td { text-align: left; padding: var(--space-3) var(--space-3) var(--space-3) 0; }
+  .claims thead th { vertical-align: top; padding-top: 0; padding-bottom: var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); border-bottom: var(--rule-heavy, 2px solid var(--ink)); }
+  .claims thead small { display: block; font: var(--text-caption); letter-spacing: 0; text-transform: none; }
+  .claims tbody tr { border-bottom: 1px solid var(--line); }
+  .claims tbody th { font: var(--text-h3); font-size: 20px; line-height: 1.25; white-space: nowrap; color: var(--ink); }
+  /* a verdict is a badge that opens its numbers in a popup: the popover attribute, no script */
+  .verdict { border: 0; padding: var(--space-2) var(--space-3); font: var(--text-control); font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .verdict:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
+  .claims .bb-dialog:popover-open { display: flex; flex-direction: column; }
+  .claims .bb-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+  .claims .bb-dialog__body { padding-bottom: var(--space-6); }
+  .claims .bb-dialog__body p { margin: 0 0 var(--space-3); }
+  .claims .verdict-when { color: var(--ink-muted); }
+  .claims .verdict-when .bb-badge { margin-right: var(--space-1); }
+  .claims-hint { font: var(--text-small); color: var(--ink-muted); }
+  .where { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font: var(--text-control); }
+  .bb-report .where li { margin: 0; }
+  .bb-report .where + p { margin-top: var(--space-6); }
+  .where::before { content: "Where it\2019s checked:"; font-weight: 600; color: var(--ink-muted); }
 
   .concepts { list-style: none; margin: var(--space-4) 0 0; padding: 0; border-top: var(--rule-hair, 1px solid var(--line)); }
   .concepts li { border-bottom: 1px solid var(--line); }
@@ -46,14 +49,14 @@
   .concepts b { font: var(--text-ui); font-weight: 600; color: var(--brand); }
   .concepts small { font: var(--text-small); color: var(--ink-muted); }
 
-  @media (max-width: 760px) {
-    .claims, .claims tbody, .claims tr, .claims th, .claims td { display: block; }
-    .claims thead { display: none; }
-    .claims tbody { border-top: 1px solid var(--line); padding: var(--space-4) 0 var(--space-2); }
-    .claims tbody:first-of-type { border-top: 0; }
-    .claims .c-row > * { border: 0 !important; padding: 0 0 var(--space-3); }
-    .claims .c-row td::before { content: attr(data-label); display: block; font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); margin-bottom: 3px; }
-    .claims .c-story td { padding: 0 0 var(--space-2); }
+  @media (max-width: 560px) {
+    .claims th, .claims td { padding-right: 6px; }
+    .claims tr > :last-child { padding-right: 0; }
+    .claims tbody th { font-size: 16px; white-space: normal; }
+    .verdict { padding: var(--space-2) 6px; font-size: 12.5px; }
+  }
+  @media (max-width: 370px) {
+    .verdict { white-space: normal; }
   }
 </style>
 </head>
@@ -62,23 +65,25 @@
   <header class="bb-head">
     <div class="bb-head__tools" id="theme" data-bb-theme-key="retire-theme" data-bb-theme-default="dark"></div>
     <script src="vendor/bluebonnet-1.2/bluebonnet-theme.js"></script>
-    <p class="bb-head__kicker"><i>The Total Money Makeover</i>, checked against history</p>
+    <p class="bb-head__kicker"><cite>The Total Money Makeover</cite>, checked against history</p>
     <h1 class="bb-head__title">What if I am Half-Wrong?</h1>
     <p class="bb-head__dek">Ramsey Solutions’ retirement advice rests on a few round numbers: stocks average 12%, prices rise 4%, so a retiree can spend 8% of their savings a year and still get a raise every year. 12-8=4.</p>
-    <p class="bb-head__dek">This claim is often hedged with &quot;What if I am half-wrong?&quot; If the advice is off by some amount, as much as half, at least following it is better than nothing.</p>
+    <p class="bb-head__dek">This claim is hedged with "What if I am half-wrong?" If the advice is off by some amount, as much as half, at least following it is better than nothing.</p>
     <p class="bb-head__dek">Is the advice half-wrong? What happens when you apply it to real years of data? And, what terms exactly are being used when the advice is ambiguous?</p>
   </header>
   <script src="wip.js?v=3"></script>
 
   <section class="hw-author" aria-labelledby="h-author">
-    <h2 id="h-author">A note from the author</h2>
-    <p>I was an avid acolyte to the Ramsey way of doing things from 2008 to 2020. I had read all the books, I had gone to the events, I was employed by the company for close to 10 years. During that time, even though I was a software engineer and data nerd, I did not bother to check the factual claims made in the books or on air. Any outside voices that were critical only pushed me to further defend the company narratives.</p>
+    <h2 id="h-author">A preface from the author</h2>
+    <p>I was an avid acolyte to the Ramsey way of doing things from 2008 to 2020. I had read all the books, I had gone to the events, I was employed by the company for close to 10 years. We invested our long-term savings, college savings, and retirement "the Dave way".</p>
+    <p>During that time, even though I was a software engineer and data nerd, I did not bother to check the factual claims made in the books or on air. Any outside voices that were critical only pushed me to further defend the company narratives.</p>
     <p>I also took to heart the company’s mission statement:</p>
     <blockquote class="bb-pullquote">Ramsey Solutions provides biblically based, commonsense education and empowerment that give HOPE to everyone in every walk of life.</blockquote>
     <p>It was a place that prided itself on providing advice to a Christian audience, from a Christian perspective. The Bible may not talk about the S&amp;P, or American Funds, CAGR, sequence of returns and the like, but rather talks about being &quot;good stewards&quot; and &quot;A good man leaves an inheritance to his children’s children&quot;.</p>
-    <p>Now that I am years removed from this world, I’ve wanted to spend some time actually verifying the claims of the books, and understanding why so many say the claims are wrong. I also believe that if you are going to label something as "biblically based", that does not somehow excuse you from factual, mathematical inaccuracies.</p>
+    <p>Now that I am years removed from this world, I’ve wanted to spend some time actually verifying the claims of the books. I’ve tried to see why so many say his claims are exaggerated.</p>
+    <p>I also believe that if you are going to label something as "biblically based", that does not somehow excuse you from factual, mathematical inaccuracies.</p>
     <p>Looking back, I can see the many times Ramsey has engaged in straw-man argumentation. I don’t want to be that way. I want to find the strongest versions of the arguments I can while breaking them down and seeing if they actually work in the real world. And if you, the reader, find something wrong in my math or my assumptions, please, let me know.</p>
-    <p>The 2024 edition of <cite>The Total Money Makeover</cite> makes a promise in its introduction:</p>
+    <p>The 2024 edition of <cite>The Total Money Makeover</cite> (<cite>TMMO</cite>) makes a promise in its introduction:</p>
     <blockquote class="bb-pullquote bb-wide"><p>“This Book Is NOT Going to Mislead You on Investment Returns”</p><footer>Ramsey, <i>The Total Money Makeover</i>, 2024 edition, introduction</footer></blockquote>
     <p>Is that true?</p>
     <p>I want to explore three areas where it makes sense to:</p>
@@ -87,13 +92,12 @@
       <li>What did the real-world numbers look like in timeframes before the book?</li>
       <li>What do real-world numbers look like for timeframes that start or end after the book was published?</li>
     </ol>
-    <p>If you see something wrong in the calculations here, please, I welcome the correction. Direct me to where I can learn more.</p>
   </section>
 
   <section aria-labelledby="h-book">
     <h2 id="h-book">What the book says</h2>
     <p>The Ramsey books devote many pages to inspiring readers to possible retirements. They provide examples and make claims about returns in two phases: a period of building up a nest egg with regular contributions, and a period of drawing from and maintaining a nest egg in retirement while also leaving an inheritance to one’s family.</p>
-    <p>Two such examples come from <cite>The Total Money Makeover</cite>:</p>
+    <p>Two such examples come from <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite>:</p>
     <p class="quote-lead">Saving for retirement: the $625 a month claim, and where “half wrong” comes from.</p>
     <blockquote>
       <p>“If Joe and Suzy invest <b>$625 per month</b> with no match into Roth IRAs from age thirty to age seventy, they will have <b>$7,588,545</b> tax-FREE! … <b>What if I’m half wrong?</b> What if you end up with only $4 million?”</p>
@@ -106,72 +110,141 @@
     </blockquote>
   </section>
 
-  <section class="bb-wide" aria-labelledby="h-claims">
+  <section aria-labelledby="h-claims">
     <h2 id="h-claims">The claims being checked</h2>
     <table class="claims">
       <thead>
-        <tr><th scope="col">Claim</th><th scope="col">Ideal math<small>12% every year, 4% inflation</small></th><th scope="col">Before TMMO<small>Stretches ending by 2002</small></th><th scope="col">After TMMO<small>Stretches ending 2003 or later</small></th></tr>
+        <tr><th scope="col">Claim</th><th scope="col">Ideal<small>12% and 4% every year</small></th><th scope="col">Before <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite><small>Ended by 2002</small></th><th scope="col">After <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite><small>Ended 2003 or later</small></th></tr>
       </thead>
       <tbody>
-        <tr class="c-row">
-          <th scope="row"><span class="big">4%</span><h3>Prices rise 4% a year</h3></th>
-          <td data-label="Ideal math"><span class="bb-badge bb-badge--neutral"><span class="bb-badge__dot"></span>Assumed</span><p>The book’s input; nothing to check in the math itself.</p></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><p><span data-f="infl.before">3.0%</span> a year from 1926 to 2002, but <span data-f="infl.seventies">4.9%</span> for 1973–2002, the 30 years right before the book.</p></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="bb-badge bb-badge--success"><span class="bb-badge__dot"></span>Holds up</span><p><span data-f="infl.since">2.6%</span> a year from 2003 to 2025. Only <span data-f="infl.aboveSince">2007, 2021 and 2022</span> topped 4%.</p></td>
+        <tr>
+          <th scope="row">Inflation = 4%</th>
+          <td><button type="button" class="bb-badge bb-badge--neutral verdict" popovertarget="v-inflation-ideal">Assumed</button>
+            <dialog class="bb-dialog" id="v-inflation-ideal" popover aria-labelledby="v-inflation-ideal-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-inflation-ideal-t">Inflation = 4%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-inflation-ideal" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--neutral">Assumed</span> Ideal · 12% every year, 4% inflation</p>
+                <p>The book’s input; nothing to check in the math itself.</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--warning verdict" popovertarget="v-inflation-before">Mixed</button>
+            <dialog class="bb-dialog" id="v-inflation-before" popover aria-labelledby="v-inflation-before-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-inflation-before-t">Inflation = 4%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-inflation-before" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--warning">Mixed</span> Before <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending by 2002</p>
+                <p><span data-f="infl.before">3.0%</span> a year from 1926 to 2002, but <span data-f="infl.seventies">4.9%</span> for 1973–2002, the 30 years right before the book.</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--success verdict" popovertarget="v-inflation-after">Holds up</button>
+            <dialog class="bb-dialog" id="v-inflation-after" popover aria-labelledby="v-inflation-after-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-inflation-after-t">Inflation = 4%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-inflation-after" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--success">Holds up</span> After <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending 2003 or later</p>
+                <p><span data-f="infl.since">2.6%</span> a year from 2003 to 2025. Only <span data-f="infl.aboveSince">2007, 2021 and 2022</span> topped 4%.</p>
+              </div>
+            </dialog></td>
         </tr>
-        <tr class="c-story">
-          <td colspan="4"><p>Inflation ran <span data-f="infl.century">2.9%</span> a year from 1926 to 2025. <span data-f="infl.aboveShare">A quarter</span> of single years topped 4%. Longer stretches that took in the 1970s did too: <span data-f="infl.above30">29 of 71</span> 30-year stretches and <span data-f="infl.above40">36 of 61</span> 40-year ones, none ending after <span data-f="infl.lastAboveEnd40">2013</span>. Planning on 4% is the safe side to miss on, unless your decades include another stretch like the 1970s.</p>
-          <ul class="where"><li><a href="inflation/">Every year, and every 5 to 40-year stretch</a></li></ul></td>
+        <tr>
+          <th scope="row">Stocks = 12%</th>
+          <td><button type="button" class="bb-badge bb-badge--neutral verdict" popovertarget="v-stocks-ideal">Assumed</button>
+            <dialog class="bb-dialog" id="v-stocks-ideal" popover aria-labelledby="v-stocks-ideal-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-stocks-ideal-t">Stocks = 12%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-stocks-ideal" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--neutral">Assumed</span> Ideal · 12% every year, 4% inflation</p>
+                <p>$10,000 growing 12% every year for 40 years becomes <span data-f="twelve.target40">$930,510</span> (<span data-f="twelve.target30">$299,599</span> over 30 years). Ramsey means a simple average, but the math grows the money at 12% every year, which is the compound rate.</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--danger verdict" popovertarget="v-stocks-before">Half wrong</button>
+            <dialog class="bb-dialog" id="v-stocks-before" popover aria-labelledby="v-stocks-before-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-stocks-before-t">Stocks = 12%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-stocks-before" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--danger">Half wrong</span> Before <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending by 2002</p>
+                <p>At 12% a year, $10,000 becomes <span data-f="twelve.target30">$299,599</span> in 30 years and <span data-f="twelve.target40">$930,510</span> in 40. In the S&amp;P 500, it <em>grew</em> to at least that much in <span data-f="twelve.before30.hitShare">30%</span> of 30-year stretches (<span data-f="twelve.before30.hit">14 of 46</span>) and <span data-f="twelve.before40.hitShare">14%</span> of 40-year ones (<span data-f="twelve.before40.hit">5 of 36</span>). Most got past the half-way mark (<span data-f="twelve.half30">$149,800</span> and <span data-f="twelve.half40">$465,255</span>): <span data-f="twelve.before30.halfShare">91%</span> (<span data-f="twelve.before30.half">42 of 46</span>) and <span data-f="twelve.before40.halfShare">78%</span> (<span data-f="twelve.before40.half">28 of 36</span>).</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--danger verdict" popovertarget="v-stocks-after">Half wrong</button>
+            <dialog class="bb-dialog" id="v-stocks-after" popover aria-labelledby="v-stocks-after-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-stocks-after-t">Stocks = 12%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-stocks-after" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--danger">Half wrong</span> After <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending 2003 or later</p>
+                <p>At 12% a year, $10,000 becomes <span data-f="twelve.target30">$299,599</span> in 30 years and <span data-f="twelve.target40">$930,510</span> in 40. The S&amp;P 500 got there in <span data-f="twelve.after30.hitShare">22%</span> of 30-year stretches (<span data-f="twelve.after30.hit">5 of 23</span>) and <span data-f="twelve.after40.hitShare">9%</span> of 40-year ones (<span data-f="twelve.after40.hit">2 of 23</span>), but past the half-way mark in <span data-f="twelve.after30.halfShare">100%</span> (<span data-f="twelve.after30.half">23 of 23</span>) and <span data-f="twelve.after40.halfShare">83%</span> (<span data-f="twelve.after40.half">19 of 23</span>). The four funds did better: <span data-f="twelve.four30.hitShare">35%</span> (<span data-f="twelve.four30.hit">7 of 20</span>) and <span data-f="twelve.four40.hitShare">70%</span> (<span data-f="twelve.four40.hit">7 of 10</span>) got there, and <span data-f="twelve.four30.allHalf">all</span> of them got past half.</p>
+              </div>
+            </dialog></td>
         </tr>
-      </tbody>
-      <tbody>
-        <tr class="c-row">
-          <th scope="row"><span class="big">12%</span><h3>Stocks earn 12% a year</h3></th>
-          <td data-label="Ideal math"><span class="bb-badge bb-badge--neutral"><span class="bb-badge__dot"></span>Assumed</span><p>$10,000 growing 12% every year for 40 years becomes <span data-f="twelve.target40">$930,510</span> (<span data-f="twelve.target30">$299,599</span> over 30 years). Ramsey means a simple average, but the math grows the money at 12% every year, which is the compound rate.</p></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Half wrong</span><p>$10,000 in the S&amp;P 500 <em>grew</em> to at least that in <span data-f="twelve.before30.hitShare">30%</span> of 30-year stretches (<span data-f="twelve.before30.hit">14 of 46</span>) and <span data-f="twelve.before40.hitShare">14%</span> of 40-year ones (<span data-f="twelve.before40.hit">5 of 36</span>). Most got past the half-way mark (<span data-f="twelve.half30">$149,800</span> and <span data-f="twelve.half40">$465,255</span>): <span data-f="twelve.before30.halfShare">91%</span> (<span data-f="twelve.before30.half">42 of 46</span>) and <span data-f="twelve.before40.halfShare">78%</span> (<span data-f="twelve.before40.half">28 of 36</span>).</p></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Half wrong</span><p>The S&amp;P 500 got there in <span data-f="twelve.after30.hitShare">22%</span> of 30-year stretches (<span data-f="twelve.after30.hit">5 of 23</span>) and <span data-f="twelve.after40.hitShare">9%</span> of 40-year ones (<span data-f="twelve.after40.hit">2 of 23</span>), but past the half-way mark in <span data-f="twelve.after30.halfShare">100%</span> (<span data-f="twelve.after30.half">23 of 23</span>) and <span data-f="twelve.after40.halfShare">83%</span> (<span data-f="twelve.after40.half">19 of 23</span>). The four funds did better: <span data-f="twelve.four30.hitShare">35%</span> (<span data-f="twelve.four30.hit">7 of 20</span>) and <span data-f="twelve.four40.hitShare">70%</span> (<span data-f="twelve.four40.hit">7 of 10</span>) got there, and <span data-f="twelve.four30.allHalf">all</span> of them got past half.</p></td>
+        <tr>
+          <th scope="row">12% − 4% = 8%</th>
+          <td><button type="button" class="bb-badge bb-badge--warning verdict" popovertarget="v-spend-ideal">Mixed</button>
+            <dialog class="bb-dialog" id="v-spend-ideal" popover aria-labelledby="v-spend-ideal-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-spend-ideal-t">12% − 4% = 8%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-spend-ideal" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--warning">Mixed</span> Ideal · 12% every year, 4% inflation</p>
+                <p>Depends on the compounding. At 12% and 4% a year, $40,000 a year from $500,000, paid monthly and raised with prices, runs out in year <span data-f="ideal.gone">41</span>; <span data-f="ideal.safe">7.59%</span> is the most that keeps up. At 1% and a third of a percent a month, 8% can keep up, with little or nothing to spare. A raise that matches inflation keeps the check worth the same for as long as the money lasts.</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--danger verdict" popovertarget="v-spend-before">Falls short</button>
+            <dialog class="bb-dialog" id="v-spend-before" popover aria-labelledby="v-spend-before-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-spend-before-t">12% − 4% = 8%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-spend-before" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--danger">Falls short</span> Before <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending by 2002</p>
+                <p>$40,000 a year from $500,000, raised each January by inflation. Of the <span data-f="ret.before30.n">48</span> 30-year S&amp;P 500 retirements that ended by 2002, <span data-f="ret.before30.kept">14</span> kept up and <span data-f="ret.before30.out">30</span> ran out of money, typically in year <span data-f="ret.before30.typicalYear">14</span>, and as early as year <span data-f="ret.before30.earliestYear">9</span> for someone who retired in <span data-f="ret.before30.earliestStart">1929</span>. Over 40 years, <span data-f="ret.before40.kept">14</span> of <span data-f="ret.before40.n">38</span> kept up and <span data-f="ret.before40.out">24</span> ran out.</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--warning verdict" popovertarget="v-spend-after">Mixed</button>
+            <dialog class="bb-dialog" id="v-spend-after" popover aria-labelledby="v-spend-after-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-spend-after-t">12% − 4% = 8%</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-spend-after" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--warning">Mixed</span> After <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending 2003 or later</p>
+                <p>$40,000 a year from $500,000, raised each January by inflation. Most of the 30-year retirements that ended in 2003 or later kept up: <span data-f="ret.after30.sp.keptOf">15 of 23</span> on the S&amp;P 500 (<span data-f="ret.after30.sp.out">3</span> ran out), <span data-f="ret.after30.vf.keptOf">12 of 20</span> on VFINX (<span data-f="ret.after30.vf.out">2</span> ran out) and <span data-f="ret.after30.four.keptOf">all 20</span> on Ramsey’s four funds. But every one that began from 2004 to 2008, right after the book, has already run out, in year <span data-f="ret.after.0408.years">16 to 22</span>.</p>
+              </div>
+            </dialog></td>
         </tr>
-        <tr class="c-story">
-          <td colspan="4"><p>Ramsey’s 12% is a simple average, and as one it’s about right over long stretches. What the money actually grows at is lower: the typical 30-year stretch of the S&amp;P 500 since 1928 grew at <span data-f="twelve.median30">10.8%</span> a year, and the typical 40-year one at <span data-f="twelve.median40">11.2%</span>. Ramsey’s four funds came closer: the typical 40-year stretch grew at <span data-f="twelve.fourMedian40">12.3%</span> a year, before sales charges. No 30 or 40-year stretch even averaged the 18% that the 1992 <i>Financial Peace</i> put forward.</p>
-          <ul class="where"><li><a href="twelve/">Every year and every 5 to 40-year stretch since 1977, and each fund’s lifetime return</a></li><li><a href="twelve-history/">What Ramsey said, and when</a></li><li><a href="2003/#h-before">What the 30 and 40 years before the book returned</a></li></ul></td>
-        </tr>
-      </tbody>
-      <tbody>
-        <tr class="c-row">
-          <th scope="row"><span class="big">8%</span><h3>12% − 4% leaves 8% to spend</h3></th>
-          <td data-label="Ideal math"><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><p>Depends on the compounding. At 12% and 4% a year, $40,000 a year from $500,000, paid monthly, runs out in year <span data-f="ideal.gone">41</span>; <span data-f="ideal.safe">7.59%</span> is the most that keeps up. At 1% and a third of a percent a month, 8% can keep up, with little or nothing to spare.</p></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Falls short</span><p>$40,000 a year from $500,000, raised by inflation. Of the <span data-f="ret.before30.n">48</span> 30-year S&amp;P 500 retirements that ended by 2002, <span data-f="ret.before30.kept">14</span> kept up and <span data-f="ret.before30.out">30</span> ran out of money. Over forty years, <span data-f="ret.before40.kept">14</span> of <span data-f="ret.before40.n">38</span> kept up and <span data-f="ret.before40.out">24</span> ran out.</p></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><p>Most 30-year retirements that ended after the book kept up: <span data-f="ret.after30.sp.keptOf">15 of 23</span> on the S&amp;P 500 (<span data-f="ret.after30.sp.out">3</span> ran out), <span data-f="ret.after30.vf.keptOf">12 of 20</span> on VFINX (<span data-f="ret.after30.vf.out">2</span> ran out) and <span data-f="ret.after30.four.keptOf">all 20</span> on Ramsey’s four funds. But every one that began from 2004 to 2008, right after the book, has already run out.</p></td>
-        </tr>
-        <tr class="c-story">
-          <td colspan="4"><ul class="where"><li><a href="eight/">Spending 8% in a perfect world, and in every real retirement since 1926</a></li><li><a href="2003/">The year the book came out: every retirement from 1960 to 2012, before and after it</a></li><li><a href="year-one/">When the checks come out, and the first two years check by check</a></li><li><a href="year-by-year/" target="_blank" rel="noopener">One retirement, year by year: pick a start year and fund</a></li></ul></td>
-        </tr>
-      </tbody>
-      <tbody>
-        <tr class="c-row">
-          <th scope="row"><span class="big">Raise <small>every year</small></span><h3>Your income keeps up for life</h3></th>
-          <td data-label="Ideal math"><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><p>Depends on the compounding. The check goes up 4% every year, the same as prices. Paid monthly at 12% a year, it keeps coming for 40 years and stops in year <span data-f="ideal.gone">41</span>. Counted 1% a month, it never stops.</p></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Falls short</span><p>Raised each January by actual inflation, the check kept coming for all 30 years in <span data-f="ret.before30.lasted">18</span> of the <span data-f="ret.before30.n">48</span> S&amp;P 500 retirements that ended by 2002. In the other <span data-f="ret.before30.out">30</span> it stopped, typically in year <span data-f="ret.before30.typicalYear">14</span>, and as early as year <span data-f="ret.before30.earliestYear">9</span> for someone who retired in <span data-f="ret.before30.earliestStart">1929</span>.</p></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="bb-badge bb-badge--warning"><span class="bb-badge__dot"></span>Mixed</span><p>It kept coming for 30 years in <span data-f="ret.after30.sp.lasted">20 of 23</span> S&amp;P 500 retirements that ended after the book, <span data-f="ret.after30.vf.lasted">18 of 20</span> on VFINX and <span data-f="ret.after30.four.lasted">all 20</span> on the four funds. For those who retired from 2004 to 2008, it has already stopped, in year <span data-f="ret.after.0408.years">16 to 22</span>.</p></td>
-        </tr>
-        <tr class="c-story">
-          <td colspan="4"><p>A raise that matches inflation keeps the check worth the same for as long as the money lasts, so whether the income keeps up for life comes down to whether the money runs out first.</p>
-          <ul class="where"><li><a href="eight/#h-real">Which real retirements kept up with prices</a></li></ul></td>
-        </tr>
-      </tbody>
-      <tbody>
-        <tr class="c-row">
-          <th scope="row"><span class="big">$7.6M</span><h3>$625 a month for 40 years makes $7,588,545</h3></th>
-          <td data-label="Ideal math"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Falls short</span><p>Even a steady 12% a year turns $625 a month for 40 years into about <span data-f="save.steady12">$6.1 million</span>, not $7.59 million. Growing 1% a month, which compounds to 12.68% a year, makes <span data-f="save.monthly1">$7.43 million</span> with each deposit at the start of the month, or <span data-f="save.monthly1End">$7.35 million</span> at the end of it, the way Ramsey’s calculator counts. The book’s figure takes about <span data-f="save.bookRate">12.76%</span> a year.</p></td>
-          <td data-label="Before TMMO · ending by 2002"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Half wrong</span><p>$625 a month in the S&amp;P 500. Of the <span data-f="save.before.n">38</span> 40-year stretches that ended by 2002, <span data-f="save.before.hit">2</span> reached $7.59 million (saving from <span data-f="save.before.hitYears">1959 and 1960</span>, ending in 1998 and 1999) and <span data-f="save.before.four">34</span> reached the book’s “half wrong” $4 million. In the money of the year they started saving, they were worth <span data-f="save.before.real">$0.66 to $3.1 million</span>.</p></td>
-          <td data-label="After TMMO · ending 2003 or later"><span class="bb-badge bb-badge--danger"><span class="bb-badge__dot"></span>Half wrong</span><p><span data-f="save.after.hit">None</span> reached $7.59 million. Of the <span data-f="save.after.n">23</span> S&amp;P 500 stretches that ended after the book, <span data-f="save.after.four">16</span> reached $4 million; the four funds did in <span data-f="save.after.fourFunds">9 of 10</span>, and VFINX in <span data-f="save.after.vf">7 of 10</span>. In the money of the year they started saving, they were worth <span data-f="save.after.real">$0.54 to $2.0 million</span>.</p></td>
-        </tr>
-        <tr class="c-story">
-          <td colspan="4"><p>In plain dollars, the book’s own “What if I’m half wrong?” is about right: most real 40-year stretches ended near $4 million, and only <span data-f="save.all.hit">2 of 61</span> on the S&amp;P 500 reached $7.59 million. But those are dollars 40 years later, after prices rose several times over. In the money of the year they started saving, the balances were closer to “six times wrong.”</p>
-          <ul class="where"><li><a href="half-wrong/#h-results">What $625 a month became over every 40-year stretch</a></li></ul></td>
+        <tr>
+          <th scope="row">$625/month = $7.6M</th>
+          <td><button type="button" class="bb-badge bb-badge--danger verdict" popovertarget="v-save-ideal">Falls short</button>
+            <dialog class="bb-dialog" id="v-save-ideal" popover aria-labelledby="v-save-ideal-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-save-ideal-t">$625/month = $7.6M</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-save-ideal" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--danger">Falls short</span> Ideal · 12% every year, 4% inflation</p>
+                <p>Even a steady 12% a year turns $625 a month for 40 years into about <span data-f="save.steady12">$6.1 million</span>, not $7.59 million. At 1% a month, which compounds to 12.68% a year, it makes <span data-f="save.monthly1">$7.43 million</span> with each deposit at the start of the month, or <span data-f="save.monthly1End">$7.35 million</span> at the end of it, the way Ramsey’s calculator counts. The book’s figure takes about <span data-f="save.bookRate">12.76%</span> a year.</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--danger verdict" popovertarget="v-save-before">Half wrong</button>
+            <dialog class="bb-dialog" id="v-save-before" popover aria-labelledby="v-save-before-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-save-before-t">$625/month = $7.6M</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-save-before" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--danger">Half wrong</span> Before <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending by 2002</p>
+                <p>$625 a month in the S&amp;P 500. Of the <span data-f="save.before.n">38</span> 40-year stretches that ended by 2002, <span data-f="save.before.hit">2</span> reached $7.59 million (saving from <span data-f="save.before.hitYears">1959 and 1960</span>, ending in 1998 and 1999) and <span data-f="save.before.four">34</span> reached the book’s “half wrong” $4 million. In the money of the year they started saving, they were worth <span data-f="save.before.real">$0.66 to $3.1 million</span>.</p>
+              </div>
+            </dialog></td>
+          <td><button type="button" class="bb-badge bb-badge--danger verdict" popovertarget="v-save-after">Half wrong</button>
+            <dialog class="bb-dialog" id="v-save-after" popover aria-labelledby="v-save-after-t">
+              <div class="bb-dialog__head"><h3 class="bb-dialog__title" id="v-save-after-t">$625/month = $7.6M</h3><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" popovertarget="v-save-after" popovertargetaction="hide" aria-label="Close">✕</button></div>
+              <div class="bb-dialog__body">
+                <p class="verdict-when"><span class="bb-badge bb-badge--danger">Half wrong</span> After <cite><abbr title="The Total Money Makeover">TMMO</abbr></cite> · stretches ending 2003 or later</p>
+                <p>$625 a month for 40 years. <span data-f="save.after.hit">None</span> of the <span data-f="save.after.n">23</span> S&amp;P 500 stretches that ended in 2003 or later reached $7.59 million, but <span data-f="save.after.four">16</span> reached $4 million. The four funds reached $4 million in <span data-f="save.after.fourFunds">9 of 10</span>, and VFINX in <span data-f="save.after.vf">7 of 10</span>. In the money of the year they started saving, they were worth <span data-f="save.after.real">$0.54 to $2.0 million</span>.</p>
+              </div>
+            </dialog></td>
         </tr>
       </tbody>
     </table>
+    <p class="claims-hint">Pick a verdict to see its numbers.</p>
+
+    <h3>Prices rise 4% a year</h3>
+    <p>Inflation ran <span data-f="infl.century">2.9%</span> a year from 1926 to 2025, so 4% is a good hedge. The exception is a long stretch that includes the 1970s: <span data-f="infl.above30">29 of 71</span> 30-year stretches ran above 4%, and so did <span data-f="infl.above40">36 of 61</span> 40-year ones.</p>
+    <ul class="where"><li><a href="inflation/">Do prices rise 4% a year?</a></li></ul>
+
+    <h3>Stocks earn 12% a year</h3>
+    <p>Ramsey’s 12% is a simple average, and as such it’s about right over long stretches. The money itself grows (compounds) at a lower rate, so any claim about dollar values is exaggerated. The typical 30-year stretch of the S&amp;P 500 since 1928 grew at <span data-f="twelve.median30">10.8%</span> a year, and the typical 40-year one at <span data-f="twelve.median40">11.2%</span>. Most stretches ended with less than a steady 12% would have made, but above the "half-wrong" hedge.</p>
+    <ul class="where"><li><a href="twelve/">Did stocks grow 12%?</a></li><li><a href="averages/">Why money grows slower than its average</a></li><li><a href="twelve-history/">What Ramsey said, and when</a></li><li><a href="2003/#h-before">What the 30 and 40 years before the book returned</a></li></ul>
+
+    <h3>12% − 4% leaves 8% to spend, with a raise every year</h3>
+    <p>Even at exactly 12% and 4% every year, 8% is right at the limit. The money runs out in year <span data-f="ideal.gone">41</span>, or just barely keeps up, depending on how the 12% compounds. In real history, <span data-f="ret.before30.out">30</span> of the <span data-f="ret.before30.n">48</span> 30-year S&amp;P 500 retirements that follow this formula ending by 2002 ran out of money. The ones that ended later did better, and <span data-f="ret.after30.sp.keptOf">15 of 23</span> kept up. But all five that began from 2004 to 2008, right after the book was published, have run out of money. Three of them (2004, 2005 and 2007) ran out before the updated edition came out in May 2024. The other two (2006 and 2008) ran out by the end of 2025.</p>
+    <ul class="where"><li><a href="eight/">Can you spend 8% a year?</a></li><li><a href="year-one/">When the checks come out</a></li><li><a href="year-by-year/" target="_blank" rel="noopener">One retirement, year by year</a></li><li><a href="2003/">The year the book came out: every retirement from 1960 to 2012, before and after it</a></li></ul>
+
+    <h3>$625 a month for 40 years makes $7,588,545</h3>
+    <p>Even a steady 12% a year makes about <span data-f="save.steady12">$6.1 million</span>, not $7.59 million, and only <span data-f="save.all.hit">2 of 61</span> real 40-year stretches of the S&amp;P 500 got to the book's number. In plain dollars, the book’s own “What if I’m half wrong?” is about right: most of those stretches reached $4 million. But those are dollars 40 years later, after prices rose several times over. In the money of the year they started saving, the balances were closer to “six times wrong.”</p>
+    <ul class="where"><li><a href="half-wrong/">Saving $625 a month: every 40-year stretch</a></li><li><a href="compounding/">12% a year, or 1% a month?</a></li><li><a href="after-inflation/#h-dollars">What those dollars would buy</a></li></ul>
+
     <p class="bb-muted"><a href="social/">Charts to share</a>: pictures of the checked numbers, sized for a post, each with a caption.</p>
   </section>
 
@@ -189,6 +262,7 @@
       <li><a href="compounding/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20C9 19 15 15 21 5" fill="none" stroke-width="2.2" stroke-linecap="round" style="stroke: var(--brand)"/><path d="M3 20C9 19.5 15 17 21 9" fill="none" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3" style="stroke: var(--brand)" opacity=".55"/></svg><span><b>12% a year, or 1% a month?</b><small>How often the 12% compounds, and which way each of Ramsey’s examples counts it</small></span></a></li>
       <li><a href="model/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16" fill="none" stroke-width="2" stroke-linecap="round" style="stroke: var(--brand)" opacity=".45"/><circle cx="8" cy="5" r="2.2" fill="none" stroke-width="2" style="stroke: var(--brand)"/><circle cx="15" cy="12" r="2.2" fill="none" stroke-width="2" style="stroke: var(--brand)"/><circle cx="10" cy="19" r="2.2" fill="none" stroke-width="2" style="stroke: var(--brand)"/></svg><span><b>How the retirements are modeled</b><small>When the checks come out, how the raise is figured, and what counts as keeping up</small></span></a></li>
       <li><a href="stretches/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10M6 11h10M9 16h10" fill="none" stroke-width="2.4" stroke-linecap="round" style="stroke: var(--brand)"/><path d="M15 2.5v19" fill="none" stroke-width="1.6" stroke-dasharray="2.5 2.5" style="stroke: var(--brand)" opacity=".55"/></svg><span><b>Reading the stretches</b><small>How every 20 to 40-year stretch is counted, what “before the book” means, and why neighbors aren’t separate tries</small></span></a></li>
+      <li><a href="morningstar/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke: var(--brand)"/><path d="M8.5 12.5 11 15l4.5-6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--brand)"/></svg><span><b>Checking against Morningstar</b><small>This site’s retirement model next to a financial planner’s Morningstar reports</small></span></a></li>
     </ul></nav>
   </section>
 
@@ -199,21 +273,6 @@
       <li><a href="calculator/"><svg viewBox="0 0 24 24" aria-hidden="true" style="color: var(--brand)"><rect x="4.5" y="2" width="15" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5" width="9" height="4.2" rx="1" fill="currentColor"/><g fill="currentColor"><circle cx="8.9" cy="13.2" r="1.35"/><circle cx="12.3" cy="13.2" r="1.35"/><circle cx="8.9" cy="17.3" r="1.35"/><circle cx="12.3" cy="17.3" r="1.35"/><rect x="14.4" y="11.85" width="2.7" height="6.8" rx="1.35"/></g></svg><span><b>Saving, then spending</b><small>A calculator for both halves, saving and then living on it, against every real stretch of the S&amp;P 500</small></span></a></li>
       <li><a href="year-by-year/"><svg viewBox="0 0 24 24" aria-hidden="true" style="color: var(--brand)"><rect x="4.5" y="2" width="15" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5" width="9" height="4.2" rx="1" fill="currentColor"/><g fill="currentColor"><circle cx="8.9" cy="13.2" r="1.35"/><circle cx="12.3" cy="13.2" r="1.35"/><circle cx="8.9" cy="17.3" r="1.35"/><circle cx="12.3" cy="17.3" r="1.35"/><rect x="14.4" y="11.85" width="2.7" height="6.8" rx="1.35"/></g></svg><span><b>One retirement, year by year</b><small>Pick a start year, a fund and a withdrawal, and follow one retirement through real history</small></span></a></li>
       <li><a href="every-time/"><svg viewBox="0 0 24 24" aria-hidden="true" style="color: var(--brand)"><rect x="4.5" y="2" width="15" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5" width="9" height="4.2" rx="1" fill="currentColor"/><g fill="currentColor"><circle cx="8.9" cy="13.2" r="1.35"/><circle cx="12.3" cy="13.2" r="1.35"/><circle cx="8.9" cy="17.3" r="1.35"/><circle cx="12.3" cy="17.3" r="1.35"/><rect x="14.4" y="11.85" width="2.7" height="6.8" rx="1.35"/></g></svg><span><b>$50 a month at 12%, every time?</b><small><cite>The Complete Guide to Money</cite>’s $50 a month, run against every stretch of S&amp;P 500 history</small></span></a></li>
-    </ul></nav>
-  </section>
-
-  <section aria-labelledby="h-pages">
-    <h2 id="h-pages">All other pages</h2>
-    <p>Everything else on the site.</p>
-    <nav aria-label="All other pages"><ul class="concepts">
-      <li><a href="twelve/"><span><b>Did stocks grow 12%?</b><small>How often the S&amp;P 500 and Ramsey’s funds made 12% over every 5 to 40-year window</small></span></a></li>
-      <li><a href="twelve-history/"><span><b>What Ramsey said, and when</b><small>Every passage this site checks, in full, and each way the 12% has been stated and backed up since <cite>Financial Peace</cite> in 1992</small></span></a></li>
-      <li><a href="inflation/"><span><b>Do prices rise 4% a year?</b><small>How often prices rose faster or slower than the book’s 4%, one year at a time and over long stretches</small></span></a></li>
-      <li><a href="eight/"><span><b>Can you spend 8% a year?</b><small>Spending 8% with a raise every year, in a perfect world and in every real retirement since 1926</small></span></a></li>
-      <li><a href="2003/"><span><b>2003, the year the book came out</b><small>What a reader could check when the book came out, and how retirements before and after it went</small></span></a></li>
-      <li><a href="half-wrong/"><span><b>Saving $625 a month</b><small>What $625 a month for 40 years actually became, next to the book’s nearly $8 million</small></span></a></li>
-      <li><a href="morningstar/"><span><b>Checking against Morningstar</b><small>This site’s retirement model next to Morningstar reports a financial planner ran</small></span></a></li>
-      <li><a href="social/"><span><b>Charts to share</b><small>Charts sized for a post, each with a caption, from three of these pages</small></span></a></li>
     </ul></nav>
   </section>
 

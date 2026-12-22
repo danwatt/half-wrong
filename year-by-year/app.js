@@ -362,7 +362,7 @@ function peekText({ length, balance, ranOut, unfinished }) {
 function summaryText(retirement) {
   const { investment, start, length, nestEgg, balance, real, paid, ranOut, unfinished } =
     retirement;
-  const setup = `Retiring in January ${start} with ${money(nestEgg)} in ${investment.name}, taking ${money(plan.draw)} the first year in monthly checks, ${raiseText()}`;
+  const setup = `For someone who retired in January ${start} with ${money(nestEgg)} in ${investment.name} and took ${money(plan.draw)} the first year in monthly checks, ${raiseText()}`;
   if (ranOut) {
     const times = (paid / nestEgg).toFixed(1).replace(/\.0$/, "");
     return `${setup}, the money ran out in ${MONTHS[ranOut.month]} ${ranOut.year}, in its ${ordinal(ranOut.nth)} year. By then it had paid out ${money(paid)}, ${times} times the nest egg.`;

@@ -255,7 +255,7 @@ function pick(year) {
   const place = current.reversed ? ` (year ${row.slot + 1} of saving)` : "";
   $("#sr-readout").innerHTML =
     `<span><b>${row.year}</b>${place}: the funds returned <b>${signedPct(row.fundReturn)}</b>. ` +
-    `The saver had about <b>${money(row.average)}</b> in on average that year, so it ${row.gain >= 0 ? "gained" : "lost"} <b>${money(Math.abs(row.gain))}</b>.</span>`;
+    `The saver had about <b>${money(row.average)}</b> in the funds on average that year, so it ${row.gain >= 0 ? "gained" : "lost"} <b>${money(Math.abs(row.gain))}</b>.</span>`;
   drawCharts();
 }
 

@@ -26,7 +26,7 @@
 }
 </script>
 <style>
-  /* On Bluebonnet 1.2: one success grid as a table() with .bb-table--heat shading, stats() tiles, and the balances as
+  /* On Bluebonnet 1.2: two grids as a table() with .bb-table--heat shading, stats() tiles, and the balances as
      stackedColumns() (TanStack) through chart(), with each year's detail folded under it by figureData(). */
   .tr-grid .bb-table { width: auto; }
   .tr-grid .bb-table.bb-table--heat { font: var(--text-table, var(--text-small)); }
@@ -39,6 +39,7 @@
     .tr-grid .bb-table.bb-table--heat :is(td, th):not(:first-child) { padding-inline: 2px; }
     .tr-grid thead small { display: none; }
   }
+  .tr-grid td.tr-said { outline: 2px solid var(--ink); outline-offset: -2px; }
   .tr-count { min-height: 2lh; }
   .bb-report > .bb-stats { --bb-stat-min: 9rem; margin-block: var(--space-4); }
 </style>
@@ -133,6 +134,31 @@
     <li><b>Buckets.</b> Plans that keep a few years of spending in bonds or cash come from financial planners. These numbers say nothing about them either way.</li>
   </ul>
 
+  <h2 id="h-honest">The chart George Kamel showed</h2>
+  <p>In October 2023, George Kamel, one of Ramsey’s own hosts, made <a href="https://www.youtube.com/watch?v=ZUzaSPPejEo&amp;t=281s">a video about retiring at 35</a>. Kamel said that 4% is too much if you retire that young and that 3% is closer, and showed <a href="https://static1.squarespace.com/static/5f68c924ecd4bd5a411130d8/t/61644acb3701f657741cf8b8/1633962699601/CheatSheet.pdf">a chart from Honest Math</a> to back it up.</p>
+  <p>The chart covers two things the Trinity paper left out: taxes, and retirements of up to 50 years. It also isn’t history. A computer made up 10,000 markets for each rate, using the lower returns that investment banks expected in 2021. That makes it a much harder test. After 30 years at 4%, its middle run has 3% of the money left. So I ran the same 70/30 mix, with the same taxes, through the real markets since 1926.</p>
+  <div class="bb-controls">
+    <div class="bb-control"><span class="bb-control__label">Numbers from</span>
+      <div class="bb-seg" id="honest-view" aria-label="Whose numbers"><button type="button" data-value="chart">Honest Math</button><button type="button" data-value="future">My rerun</button><button type="button" data-value="today">My rerun, in today’s dollars</button></div></div>
+  </div>
+  <div class="bb-table-wrap tr-grid" id="honest"></div>
+  <p class="bb-muted tr-count" id="honest-count" aria-live="polite"></p>
+  <p>The outlined cells are the ones Kamel read out: 3% left after 30 years at 4%, then 90% and 37% left after 35 and 45 years at 3%. The video leaves out three things:</p>
+  <ul>
+    <li><b>It’s the middle, not a promise.</b> Half of the runs ended with less than the number shown.</li>
+    <li><b>It’s in future dollars.</b> Honest Math’s guide says its balances aren’t adjusted for inflation. The 90% left after 35 years is $900,000 out of $1,000,000, and with 2% inflation that buys what $450,000 buys today.</li>
+    <li><b>3% runs out too.</b> Kamel was talking about “living for 55 years off one account and not depleting it.” The chart stops at 50 years, and by then the middle run at 3% is out of money. Only 2% and 2.5% have any left.</li>
+  </ul>
+  <p>To be fair to Kamel, the advice holds up better in real markets than it does on the chart. With the same taxes, 3% lasted 50 years in 50 of 51 retirements, and 4% in only 31. If you retire in your 30s, history also says to start lower than 4%. And the chart’s low returns were a forecast from a time when interest rates were near record lows, so they may turn out to be too gloomy.</p>
+  <p>Ramsey’s 8% isn’t on the chart. It stops at 5%, where the middle run is out of money by year 25. Honest Math’s <a href="https://www.honestmath.com/user-guide">own guide</a> also says that stocks haven’t averaged 12% over the long run, and that the 12% comes from mixing up <a href="../averages/">two kinds of average</a>. About a month after the video, a caller asked Ramsey about it. Ramsey said 3% was wrong, and <a href="../twelve-history/#h-air-8">stayed with 8%</a>.</p>
+  <details class="bb-methods">
+    <summary>What the chart seems to assume</summary>
+    <div class="bb-methods__body">
+      <p>The chart lists its mix, its 10,000 runs and its taxes (20% on 75% of each withdrawal), but not its returns or its inflation. I worked backward with <a href="check-honestmath.py">check-honestmath.py</a>. Steady growth of 4.8% a year with 2.3% inflation comes within 0.10x of every number on it, as long as the taxes come on top of the spending. So at 4%, about 4.7% leaves the account in the first year. That is my best fit, not something Honest Math published.</p>
+      <p>In Shiller’s data, the same mix grew 9.0% a year from 1926 through 2025, with 2.9% inflation. That gap is why my rerun looks so different. With the chart’s returns and taxes, 8% would run out in year 13.</p>
+    </div>
+  </details>
+
   <h2 id="h-where">Where it comes up</h2>
   <ul>
     <li><a href="../eight/">Can you spend 8% a year?</a>: Ramsey’s rate in every real retirement since 1926, all in stocks.</li>
@@ -147,11 +173,12 @@
     <li>William Reichenstein, “<a href="https://www.aaii.com/journal/article/will-your-savings-last-what-the-withdrawal-rate-studies-show">Will Your Savings Last? What the Withdrawal Rate Studies Show</a>,” <i>AAII Journal</i>, July 2008, for the 1998 paper’s years and its lack of taxes and fees.</li>
     <li>My rerun and the chart use <a href="https://shillerdata.com/">Robert Shiller’s</a> monthly S&amp;P 500 and 10-year Treasury total returns and CPI inflation, 1872–2025, built by <a href="build-monthly.py">build-monthly.py</a>. His stock prices are each month’s average of daily closes, not the last day’s close, which smooths the months a little.</li>
     <li>The test of the bonds uses Moody’s <a href="https://fred.stlouisfed.org/series/AAA">Aaa</a> and <a href="https://fred.stlouisfed.org/series/BAA">Baa</a> corporate bond yields from FRED, priced as 20-year bonds.</li>
+    <li>Honest Math, “<a href="https://static1.squarespace.com/static/5f68c924ecd4bd5a411130d8/t/61644acb3701f657741cf8b8/1633962699601/CheatSheet.pdf">Retirement Drawdown Simulation</a>,” October 2021, and its <a href="https://www.honestmath.com/user-guide">user guide</a> for how the simulator treats inflation and taxes. George Kamel, “<a href="https://www.youtube.com/watch?v=ZUzaSPPejEo&amp;t=281s">Why Retiring At Age 35 Is A Bad Idea</a>,” YouTube, October 4, 2023; the chart comes up at about 5:15.</li>
   </ol>
 </article>
 
 <script src="monthly.js?v=1"></script>
-<script type="module" src="trinity.js?v=11"></script>
+<script type="module" src="trinity.js?v=12"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

@@ -1,10 +1,12 @@
-// The Trinity Study, explained. Two parts:
+// The Trinity Study, explained. Three parts:
 //  1. #grid: how often the money lasted, by mix and first-year rate: the authors' published table (1999 follow-up,
 //     inflation-adjusted, 1926–1997), or the same test rerun on Robert Shiller's monthly data (monthly.js).
 //  2. #walk: one retirement, the way the 1999 follow-up kept the money. Each month the check comes out of the whole
 //     pot and what is left is set back to the chosen stock/bond mix. Each year's months are added up to show which
 //     side paid and which side got topped up.
-// Drawn with Bluebonnet 1.2: table() with .bb-table--heat for the grid, floatingTip() for a cell's list; stats() tiles;
+//  3. #honest: Honest Math's chart of the balance left (honestmath.com, 2021), which George Kamel used in a video, or the
+//     same test rerun on monthly.js.
+// Drawn with Bluebonnet 1.2: table() with .bb-table--heat for the grids, floatingTip() for a cell's list; stats() tiles;
 // stackedColumns() (TanStack Charts) through chart() for the balances, with the spending as a TanStack tickY across each
 // year; figureData() for the year-by-year table and the PNG and CSV buttons; segmented() for the switches.
 import { text, tickY } from "@tanstack/charts";
@@ -162,10 +164,33 @@ function failedStarts(first, last, years) {
   return reruns.get(key);
 }
 
+/** Point at a rerun's cell to list the years that ran out. failedAt(row, column) is null when they aren't known. */
+function ranOutTips(box, failedAt) {
+  const tip = floatingTip();
+  box.addEventListener("pointermove", (e) => {
+    const cell = e.target.closest?.("td");
+    const row = cell?.closest("tr[data-row]");
+    const failed = row && failedAt(row.dataset.row, cell.cellIndex - 1);
+    if (!failed) {
+      tip.hide();
+      return;
+    }
+    const content = failed.length
+      ? {
+          title: `Retired in these years and ran out (${failed.length})`,
+          lines: [failed.join(", ")],
+        }
+      : { title: "None ran out" };
+    tip.show(tipHTML(content), e.clientX, e.clientY);
+  });
+  box.addEventListener("pointerleave", () => tip.hide());
+}
+
+const rateLabel = (rate, note) => `${rate}%${note ? ` <small>${note}</small>` : ""}`;
+
 function setUpGrid() {
   const state = { view: "paper", years: "30" };
   const box = $("#grid");
-  const tip = floatingTip();
   let failures = null; // from failedStarts(); the published table doesn't say which years ran out
 
   const grid = table(box, {
@@ -174,7 +199,7 @@ function setUpGrid() {
       { key: "name", label: "Stocks / bonds", rowHeader: true, text: true },
       ...RATES.map((rate, i) => ({
         key: `c${rate}`,
-        label: `${rate}%${RATE_NOTES[rate] ? ` <small>${RATE_NOTES[rate]}</small>` : ""}`,
+        label: rateLabel(rate, RATE_NOTES[rate]),
         value: (row) => row.lasted[i],
         format: (v) => `${v}%`,
         // stops at .65, where the ordinary ink still reads in both themes
@@ -206,23 +231,7 @@ function setUpGrid() {
         : "10-year Treasuries for the bonds. Point at a cell to see which years ran out.");
   }
 
-  box.addEventListener("pointermove", (e) => {
-    const cell = e.target.closest?.("td");
-    const row = cell?.closest("tr[data-row]");
-    const failed = row && failures?.[row.dataset.row]?.[cell.cellIndex - 1];
-    if (!failed) {
-      tip.hide();
-      return;
-    }
-    const content = failed.length
-      ? {
-          title: `Retired in these years and ran out (${failed.length})`,
-          lines: [failed.join(", ")],
-        }
-      : { title: "None ran out" };
-    tip.show(tipHTML(content), e.clientX, e.clientY);
-  });
-  box.addEventListener("pointerleave", () => tip.hide());
+  ranOutTips(box, (row, column) => failures?.[row]?.[column]);
 
   const onPick = (key) => (value) => {
     state[key] = value;
@@ -446,5 +455,106 @@ function setUpWalk() {
   draw();
 }
 
+// ---------- 3. the Honest Math chart
+// "Retirement Drawdown Simulation," honestmath.com, October 2021: the median balance left, as a multiple of the starting
+// balance, over 10,000 simulated runs at each rate. 0 is a dash on the chart. check-honestmath.py works out what it assumes.
+const HONEST = {
+  mix: 0.7,
+  afterTax: 1 - 0.75 * 0.2, // 20% tax on 75% of each withdrawal, taken on top of the spending
+  rates: [2, 2.5, 3, 3.5, 4, 4.5, 5],
+  years: [20, 25, 30, 35, 40, 45, 50],
+  left: [
+    [1.61, 1.36, 1.13, 0.89, 0.67, 0.43, 0.17],
+    [1.78, 1.44, 1.11, 0.73, 0.4, 0.07, 0],
+    [2.07, 1.49, 1.01, 0.5, 0.03, 0, 0],
+    [2.38, 1.54, 0.9, 0.19, 0, 0, 0],
+    [2.67, 1.59, 0.68, 0, 0, 0, 0],
+    [3.04, 1.6, 0.37, 0, 0, 0, 0],
+    [3.43, 1.54, 0, 0, 0, 0, 0],
+  ],
+};
+const HONEST_NOTES = { 3: "Kamel", 4: "the 4% rule" };
+// the cells Kamel reads out in the video, as years-rate
+const READ_OUT = new Set(["30-4", "35-3", "45-3"]);
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/**
+ * The same grid from real months: every retirement since 1926 that is finished, with the chart's mix and taxes. For each
+ * length and rate, the median left in future dollars and in the first year's dollars, and the start years that ran out.
+ */
+let honestRuns = null;
+function rerunHonest() {
+  honestRuns ??= HONEST.years.map((years) => {
+    const starts = range(FIRST_START, DATA.last - years + 1);
+    const prices = starts.map((start) =>
+      growth(range(start, start + years - 1).map((year) => inflation(year))),
+    );
+    return HONEST.rates.map((rate) => {
+      const runs = starts.map((start) =>
+        retire(start, HONEST.mix, rate / 100 / HONEST.afterTax, years),
+      );
+      return {
+        future: median(runs.map((run) => run.end / START)),
+        today: median(runs.map((run, i) => run.end / START / prices[i])),
+        failed: starts.filter((_, i) => !runs[i].lasted),
+      };
+    });
+  });
+  return honestRuns;
+}
+
+function setUpHonest() {
+  const box = $("#honest");
+  let view = "chart";
+
+  const grid = table(box, {
+    className: "bb-table--compact bb-table--heat",
+    columns: [
+      { key: "years", label: "Years", rowHeader: true, text: true },
+      ...HONEST.rates.map((rate, i) => ({
+        key: `c${rate}`,
+        label: rateLabel(rate, HONEST_NOTES[rate]),
+        value: (row) => row.left[i],
+        format: (v) => (v ? `${v.toFixed(v < 10 ? 2 : 1)}x` : "–"),
+        // full shade at twice the starting balance
+        attrs: (v) => ({ style: `--bb-heat:${(0.325 * Math.min(v, 2)).toFixed(3)}` }),
+        cls: (_, row) => (READ_OUT.has(`${row.years}-${rate}`) ? "tr-said" : ""),
+      })),
+    ],
+  });
+
+  function draw() {
+    const chartView = view === "chart";
+    grid.update(
+      HONEST.years.map((years, i) => ({
+        years,
+        left: chartView ? HONEST.left[i] : rerunHonest()[i].map((cell) => cell[view]),
+      })),
+    );
+    const count = (years) => DATA.last - years + 1 - FIRST_START + 1;
+    $("#honest-count").textContent = chartView
+      ? "The balance left in the middle run of 10,000, where 1.00x is all of the starting money. A dash means at least half of the runs had run out."
+      : `The balance left, in ${view === "future" ? "future dollars like the chart’s" : "dollars of the year they retired"}, ` +
+        `in the middle retirement of all that started since ${FIRST_START} and finished by ${DATA.last}: ` +
+        `${count(20)} of them at 20 years, ${count(50)} at 50. Point at a cell to see which years ran out.`;
+  }
+
+  ranOutTips(box, (row, column) => (view === "chart" ? null : rerunHonest()[row]?.[column]?.failed));
+  segmented($("#honest-view"), {
+    value: view,
+    onChange: (value) => {
+      view = value;
+      draw();
+    },
+  });
+  draw();
+}
+
 setUpWalk();
 setUpGrid();
+setUpHonest();

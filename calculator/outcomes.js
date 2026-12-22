@@ -15,6 +15,8 @@ export const COLORS = {};
 /** Reads the colors again; call it at the start and after a theme change. */
 export function readColors() {
   const probe = document.createElement("span");
+  // under "reduce motion" Bluebonnet gives everything a very short transition, and a color read during one is the old color
+  probe.style.transition = "none";
   document.body.appendChild(probe);
   const resolve = (color) => {
     probe.style.color = color;

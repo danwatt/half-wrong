@@ -298,7 +298,7 @@ function explainRates({ rows, reversed, fundsRate, saverRate, balance }, best, w
 function drawData({ start, reversed, rows }) {
   const columns = [
     { key: "year", label: "Year" },
-    { key: "slot", label: "Year of saving", value: (row) => row.slot + 1 },
+    { key: (row) => row.slot + 1, label: "Year of saving" },
     { key: "fundReturn", label: "Funds' return", numeric: true, format: signedPct },
     { key: "average", label: "Average balance", numeric: true, format: money },
     { key: "gain", label: "Gained or lost", numeric: true, format: money },

@@ -29,6 +29,23 @@
   /* the passages: each quote in full, with the book and edition under it; edition changes underlined */
   .bb-report blockquote footer { margin-top: var(--space-2); font: var(--text-control); font-weight: 400; color: var(--ink-muted); }
   .bb-report > h3 { margin-top: var(--space-8); }
+  /* on the air: no figure column, and each cell holds one or more quotes from the same show */
+  .hist--air thead th:nth-child(2) { width: auto; }
+  .hist--air blockquote { margin: 0 0 var(--space-4); padding: 0; border: 0; max-width: 70ch; }
+  .hist--air blockquote:last-child { margin-bottom: 0; }
+  .bb-report .hist--air blockquote footer { margin-top: 0; font: var(--text-caption); }
+  /* the YouTube quotes: a link in the quote's footer opens the video in a dialog (watch.js), sized so that the video and
+     a short quote under it fit the window */
+  .video-link { white-space: nowrap; }
+  .video-link::before { content: "\25B6\FE0E" / ""; display: inline-block; margin-right: .4em; font-size: .75em; }
+  .watch-dialog { width: min(56rem, calc(100vw - 2 * var(--space-4)), max(20rem, calc((100dvh - 17rem) * 16 / 9))); }
+  .watch-dialog .bb-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+  .watch-player { aspect-ratio: 16 / 9; background: #000; }
+  .watch-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .watch-quote { margin: var(--space-4) 0 0; max-width: none; }
+  .watch-quote p { margin: 0 0 var(--space-2); }
+  .watch-quote p:last-child { margin-bottom: 0; }
+  .watch-source { margin-top: var(--space-3); font: var(--text-caption); color: var(--ink-muted); }
   @media (max-width: 760px) {
     .hist, .hist tbody, .hist tr, .hist tbody :is(th, td) { display: block; }
     .hist caption { display: block; }
@@ -37,6 +54,7 @@
     .hist tbody tr:last-child { border-bottom: 0; }
     .hist tbody :is(th, td) { border: 0; padding: var(--space-1) 0; }
     .hist td[data-label]::before { content: attr(data-label); display: block; font: var(--text-caption); color: var(--ink-muted); }
+    .watch-player { margin-inline: calc(-1 * var(--space-6)); } /* edge to edge in the dialog */
   }
 </style>
 </head>
@@ -48,7 +66,7 @@
   <p class="bb-head__kicker"><a href="../">← What if I am Half-Wrong?</a> · The books’ own words</p>
     <h1 class="bb-head__title">What Ramsey said, and when</h1>
   <p class="bb-head__dek">Every passage this site checks, in full, with what changed from one edition to the next. The other pages quote only what they need and link back here.</p>
-  <p class="bb-head__dek">After that, the 12%. It has been part of Ramsey’s advice since <i>Financial Peace</i> in 1992. The number itself has barely moved, but the figures offered to back it up have. Below is each version I could find, with the date, the rate used and a link to a copy of the page as it read at the time.</p>
+  <p class="bb-head__dek">After that, the 12%. It has been part of Ramsey’s advice since <i>Financial Peace</i> in 1992. The number itself has barely moved, but the figures offered to back it up have. Below is each version I could find, with the date, the rate used and a link to a copy of the page as it read at the time. The last section is what Ramsey and the other hosts have said <a href="#h-air">on the air</a>, with the video.</p>
   <p class="bb-head__dek">The web pages come from the Internet Archive’s Wayback Machine. I looked at about one saved copy per quarter for each page, so a change could have happened up to a few months before the date I first saw it. Where a page carried its own “updated” date, that’s listed too.</p>
   </header>
   <script src="../wip.js?v=3"></script>
@@ -252,6 +270,228 @@
       </tbody>
     </table></div>
 
+  <h2 id="h-air">On the air</h2>
+  <p>These are from <cite>The Ramsey Show</cite> and the hosts’ own videos, 2023 to 2026. I didn’t go back further because many of the older videos have been taken down or made private. I picked the quotes by hand, so they show what was said, not how often. Click a time to watch that moment here.</p>
+  <p>The words come from the videos’ automatic captions, so a word may be off here and there. I added punctuation and fixed a few spellings; anything else I changed is in brackets, and a slash marks a change of speaker. The captions don’t say who is talking. I worked that out from who was hosting and what was said, and I say so where I’m not sure.</p>
+  <p>The first table is the <a href="#h-ch9">chapter 9</a> rule, said out loud: earn 12%, leave 4% in for inflation and spend the other 8%. I check it in <a href="../eight/">Can you spend 8% a year?</a></p>
+  <div class="bb-table-wrap bb-wide" id="h-air-8"><table class="bb-table hist hist--air">
+      <caption>On 8%: take it every year and never touch the principal</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">What was said</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Nov 2, 2023<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you’re making 12 in good mutual funds, and the S&amp;P is averaged 11.8, and if inflation for the last 80 years is averaged 4%, if you make 12 and you need to leave 4% in there for inflation raises, that leaves you eight. So I’m perfectly comfortable drawing eight.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=Xg4Z8EQY3Ao&amp;t=4547s" data-title="You Can’t Win With Money if You Don’t Know Where Your Money Is | November 2, 2023">Watch at 1:15:50</a> · The caller had seen a video by George Kamel, another Ramsey host, that put it <a href="#h-air-4">closer to 3%</a>.</footer></blockquote>
+          <blockquote><p>“I’m not destroying the nest egg. I’m not even touching the nest egg. I’m growing the nest egg by leaving 4% in there, taking eight off of a 12.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=Xg4Z8EQY3Ao&amp;t=4698s" data-title="You Can’t Win With Money if You Don’t Know Where Your Money Is | November 2, 2023">Watch at 1:18:21</a></footer></blockquote>
+          <blockquote><p>“A million dollars should create for you an $80,000 income, boys and girls. So you perpetually, like, if forever, you should be able to pull 80,000 forever and never destroy it.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=Xg4Z8EQY3Ao&amp;t=4776s" data-title="You Can’t Win With Money if You Don’t Know Where Your Money Is | November 2, 2023">Watch at 1:19:39</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jun 25, 2024<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“I’ve got mine invested at 12%. If I pull off 8% of my investments and I’m making 12, that means I’m raising my principal balance by four every year, right, right? That would be what inflation has averaged, 4.2% for the past 78 years.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=QXv43QCK4VQ&amp;t=3670s" data-title="No One Accidentally Wanders Into the Land of Success | June 25, 2024">Watch at 1:01:13</a></footer></blockquote>
+          <blockquote><p>“That’s anywhere from, like, a six to 8% withdraw rate. That math is perpetual motion. It does not ever destroy, because we’ve never dipped into the principal.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=QXv43QCK4VQ&amp;t=3714s" data-title="No One Accidentally Wanders Into the Land of Success | June 25, 2024">Watch at 1:01:57</a> · Ramsey had just said the math is “not exact.”</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Sep 13, 2024<span class="bb-subline">George Kamel, on YouTube</span></th>
+          <td><blockquote><p>“The S&amp;P 500 has had an average annual return of 10 to 12%. That means even with 4% inflation, you could technically withdraw 8% and not touch the principal balance. That’s pretty amazing.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=g9muQTDJv4w&amp;t=173s" data-title="How to Make $100,000/Year in Retirement">Watch at 2:56</a> · Kamel then plans with 4% anyway.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Dec 16, 2024<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you can live off of 8% of your nest egg and it’s invested at 12, you’ll be fine. So if you have $500,000, 8% of that would be 40,000 a year, and it’ll be growing at a little more than that. It’ll be growing at about 60,000 a year. So if you grow 60 and you pull off 40, you’ll be fine. And that, that, that program right there will run in perpetuation. It doesn’t have an, it doesn’t have any, you never run out of money with that program.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=jYNm5kYT318&amp;t=1792s" data-title="The Ramsey Show | December 16, 2024">Watch at 29:55</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Mar 19, 2025<span class="bb-subline">Rachel Cruze, on YouTube</span></th>
+          <td><blockquote><p>“8% is what we say at Ramsey, when you go to withdraw, the percentage every single year when it comes to retirement. And so there’s some controversy around this, because it is a pretty aggressive percentage, I would say. You know, some industry, you know, say four to 5%.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=KOwbHNwKxo8&amp;t=394s" data-title="5 Numbers Everyone MUST Know Before Retiring">Watch at 6:37</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Apr 15, 2025<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you invest it in good mutual funds and it makes an average of 12, which the market has averaged 11.8 since it began. The last two years, 23 and 26, or 2024 and 23, it averaged over 25%. Now, that’s not normal, though. But in those two years, if you’d taken off eight, your portfolio would have grown substantially. Okay? So, if you take off eight, as long as it’s making more than eight, the thing will run perpetually.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=1L4MZUQTYf0&amp;t=2898s" data-title="It’s Not Too Late to Get Back on Financial Track | April 15, 2025">Watch at 48:21</a> · The S&amp;P 500 did average 25.5% over 2023 and 2024.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">May 13, 2025<span class="bb-subline">probably Dave Ramsey</span></th>
+          <td><blockquote><p>“Let’s say you get $300,000. You can take about 8% off of that and be safe.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=zmKHB5XtMnk&amp;t=3623s" data-title="Life Happens—But Your Plan Doesn’t Have to Fall Apart | May 13, 2025">Watch at 1:00:26</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Dec 16, 2025<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you’ve got your stuff invested in that 1.2 and it averages what the market has averaged, 11.8. Okay. / Yes. / Let’s call it 12 for easy math right now. / And you leave 4% in there every year and took off 8%. The mar, the nest egg on average will grow at the rate of inflation. So if you can live off of 8% of that nest egg or a little less, you can make it pretty fine.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=sppIipWwCgg&amp;t=7452s" data-title="Financial Victories Don’t Happen Without Sacrifices | December 16, 2025">Watch at 2:04:15</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Feb 20, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you pull off eight or less, your money is growing still more than or equal to inflation, and it would run forever, if you’re, if that math is correct. Okay. Now, that’s assuming you’re earning 12 and inflation is truly four, average, over years.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=l2bYFJCSitA&amp;t=4090s" data-title="Take Ownership Of Where Your Life Is Headed | February 20, 2026">Watch at 1:08:13</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jun 10, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you want to live off of 8% and it’s growing at 10 or 12, it’s still growing. You’re not even touching it. So this runs to the point that you make this amount of money the rest of your entire life, and you still leave $2 and half million dollars to your heirs, because you never even touched the goose. You only lived off the golden eggs.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=a4Dgs1S1qAQ&amp;t=7402s" data-title="Start Telling Your Money What To Do | June 10, 2026">Watch at 2:03:25</a> · On about $2.5 million.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jul 1, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If your 1.5 is going up by, let’s just use from, let’s pretend, if it’s going up by 12% a year and you pulled off 8%, that means it would still go up by 4% a year.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=tmbq0Agafsg&amp;t=1760s" data-title="You Aren’t Defined By Your Financial Mistakes | July 1, 2026">Watch at 29:23</a> · On $1.5 million. The caller, 62, was afraid of running out.</footer></blockquote>
+          <blockquote><p>“If we, if we make 12 and we pull off eight, we never touch the 1.5, and it grows by four a year. You never even touch the principal, much less run out of money.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=tmbq0Agafsg&amp;t=1795s" data-title="You Aren’t Defined By Your Financial Mistakes | July 1, 2026">Watch at 29:58</a></footer></blockquote>
+          <blockquote><p>“It’s mathematically infinite if you don’t touch it.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=tmbq0Agafsg&amp;t=1821s" data-title="You Aren’t Defined By Your Financial Mistakes | July 1, 2026">Watch at 30:24</a> · Probably Dave Ramsey, but it could be George Kamel.</footer></blockquote>
+          <blockquote><p>“If you’re invested in good mutual funds, you can withdraw 6 to 8% and never touch your principal. And leave 100% of your nest egg to your kids.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=tmbq0Agafsg&amp;t=2442s" data-title="You Aren’t Defined By Your Financial Mistakes | July 1, 2026">Watch at 40:45</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Aug 6, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If the million dollars is invested in mutual funds and it’s making 12 and you’re pulling off eight, it will run forever. Infinite.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=b4v_6xjzRUI&amp;t=5335s" data-title="Make Hard Decisions Now So Future You Can Win | August 6, 2026">Watch at 1:28:58</a> · On a trust to pay for a child’s lifelong care.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Nov 5, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If it’s making 12% and you pull off less than 12%, it will always be there. You understand? So, you’re never going to actually touch the million if you live on less than what it makes. It runs in perpetuation.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=nqiEQAwWVtA&amp;t=4031s" data-title="Make Decisions Based on Facts, Not Fear | November 5, 2026">Watch at 1:07:14</a> · Ramsey then recommends 8% or less.</footer></blockquote></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+  <p>The quotes in the next table leave nothing in for inflation. At a steady 10%, the nest egg stays the same size in dollars but buys less every year.</p>
+  <div class="bb-table-wrap bb-wide" id="h-air-10"><table class="bb-table hist hist--air">
+      <caption>On 10%: take all of it and never touch the principal</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">What was said</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Oct 11, 2023<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“10% of 500,000 is 50,000 a year, right? Without touching the nest egg, without touching the goose, it will lay 50,000 golden eggs a year.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=dBdX-SxXAdA&amp;t=890s" data-title="Stop Losing Battles And Win The War With Your Budget">Watch at 14:53</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jul 30, 2024<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you got $4 million, you pull off 10% a year, that’s $400,000 a year, and you didn’t even touch the principal.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=SGtI2Fbr578&amp;t=6258s" data-title="Get Fed Up With Your Debt and Get RID of It! | July 30, 2024">Watch at 1:44:21</a> · Ramsey’s point was that market swings don’t matter in retirement.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Mar 5, 2025<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If it’s producing north of 10%, you know, you should be able, without even touching the nest egg, to bring that 10% out every year.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=xTJP20Zs-H0&amp;t=3748s" data-title="Your Financial Journey Is a Marathon, Not a Sprint! | March 5, 2025">Watch at 1:02:31</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Aug 7, 2025<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If your mutual funds are earning 12%, 11%, and you pull 10, you got 700,000 a year to do something with without touching the nest egg.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=OdpNjrg3z3c&amp;t=6075s" data-title="Lose the Ego, Win With Money | August 7, 2025">Watch at 1:41:18</a> · On $7 million.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Sep 2, 2025<span class="bb-subline">Jade Warshaw</span></th>
+          <td><blockquote><p>“If you’ve been making 10% on that, what is 10%? $100,000. Does that make sense? So, you should be able to live off the interest alone without touching the nest egg.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=Xi-wWecd_5A&amp;t=2319s" data-title="You’ll Always Live Paycheck-to-Paycheck Until You Have a Budget | September 2, 2025">Watch at 38:42</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Sep 30, 2025<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If 2.7 makes 10, that’s 270 without touching the 2.7 every year, right?”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=cv4aiEoBHfU&amp;t=1592s" data-title="It’s Not Too Late to Get Control of Your Money | September 30, 2025">Watch at 26:35</a> · On $2.7 million.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Oct 1, 2025<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If she made 10% on 600,000, it creates 60,000 of income without touching the nest egg that is created. The goose will keep laying that golden eggs perpetually.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=mRtkM_iPqAs&amp;t=5316s" data-title="You Have To Clean Up Your Financial Mess Before Building Wealth | October 1, 2025">Watch at 1:28:39</a> · On life insurance for a widow with children. <cite><abbr title="The Complete Guide to Money">CGM</abbr></cite> gave the same advice <a href="#h-books">in 2011</a>.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Nov 18, 2025<span class="bb-subline">probably Jade Warshaw</span></th>
+          <td><blockquote><p>“You’ve got 1.5 million here. Let’s pretend that the interest on that is about 10, 10 percent, right? That’s the compounding growth that’s occurring. You could pull 150,000 a year from that and never touch the nest egg, essentially.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=36xS1_EZUMM&amp;t=3539s" data-title="You Can’t Control the Past, But You CAN Control the Path Forward | November 18, 2025">Watch at 59:02</a> · The caller had just said how much prices had risen.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Apr 7, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If that were invested in a decent mutual fund and, let’s just pretend for easy numbers, it produced 10% a year, without touching the principal, the 10% would be $250,000.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=7Hv_YK1TgPo&amp;t=1535s" data-title="Don’t Let Fear Drive Your Financial Decisions | April 7, 2026">Watch at 25:38</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jun 8, 2026<span class="bb-subline">speaker not confirmed</span></th>
+          <td><blockquote><p>“Your annual retirement expenses, you can divide that by 0.1. That’s your retirement nest egg goal if you’re looking at 10% rate of return annually. So if you need 60 grand a year to live on, you need at least $600,000 invested in good growth stock mutual funds averaging 10% annually. So that 60k comes from growth alone.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=Do8Bfysob8k&amp;t=6382s" data-title="Stop Looking for Shortcuts and Make Progress with Your Money | June 8, 2026">Watch at 1:46:25</a> · Dividing by 0.1 is the same as spending 10% a year.</footer></blockquote></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+  <div class="bb-table-wrap bb-wide" id="h-air-goal"><table class="bb-table hist hist--air">
+      <caption>On the goal: live off the growth</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">What was said</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Jun 12, 2024<span class="bb-subline">George Kamel, on YouTube</span></th>
+          <td><blockquote><p>“You want a nest egg that’s large enough that you can live off the growth that creates each year without dwindling down the principal.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=cIR6xDu5oYk&amp;t=398s" data-title="10 Alarming Retirement Stats… Are You Ready?">Watch at 6:41</a> · Kamel adds that the 10% average won’t happen every year.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Aug 12, 2025<span class="bb-subline">George Kamel, on Ken Coleman’s channel</span></th>
+          <td><blockquote><p>“If you withdraw about 4% a year from your nest egg, you will never run out of money. You’ll never touch the principal.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=YX9EcEDDeYw&amp;t=2591s" data-title="Financial Expert: These Common Money Habits Are Keeping You Poor">Watch at 43:14</a> · On the Trinity Study, which tested whether the money lasts a set number of years, not whether the principal is left alone.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jul 16, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you’ve got $2 million and it’s invested and it’s making 10%, that’s $200,000 a year. You probably don’t need $200,000 a year. You’re probably taking off 150. So you leave 50 in there. It’s growing, and you never are touching the nest egg. So, the nest egg can go up and down without really affecting your life.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=nqHv2XkhgqM&amp;t=3389s" data-title="Ordinary Habits Will Build Extraordinary Wealth | July 16, 2026">Watch at 56:32</a> · $150,000 is 7.5% of $2 million.</footer></blockquote></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+  <p>To be fair, Ramsey and the other hosts have also said what can go wrong.</p>
+  <div class="bb-table-wrap bb-wide" id="h-air-catch"><table class="bb-table hist hist--air">
+      <caption>On the catch: bad years, inflation and a shrinking nest egg</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">What was said</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Sep 6, 2024<span class="bb-subline">George Kamel, on YouTube</span></th>
+          <td><blockquote><p>“We’re saying, here’s what you could do, based on the math of, if the market did this, and here was inflation. That is not reality.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=6HVtq2tYTkY&amp;t=1096s" data-title="We Will Never Agree On THIS | Agree to Disagree with Caleb Hammer">Watch at 18:19</a> · From a debate with Caleb Hammer.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Dec 5, 2025<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“There’s some years it’s going to be up, some years it’s going to be down. What do I do in the down years? / Use some of it.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=GQgh4A7aPdU&amp;t=2094s" data-title="&quot;Should I Open Up A Secret Bank Account to Protect Myself?&quot; | December 5, 2025">Watch at 34:57</a> · A caller asks, and Ramsey answers.</footer></blockquote>
+          <blockquote><p>“The down years very seldom are below 5 percent. Find a time that the mute, that the stock market made under 5 percent, the number of times in the last 30 years. Hardly ever, right? Okay, right? Like, maybe two.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=GQgh4A7aPdU&amp;t=2114s" data-title="&quot;Should I Open Up A Secret Bank Account to Protect Myself?&quot; | December 5, 2025">Watch at 35:17</a> · The S&amp;P 500 returned less than 5% in 9 of the 30 years from 1995 to 2024.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Feb 20, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If I draw out 12, the value of my nest egg starts to go away at the rate of inflation.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=l2bYFJCSitA&amp;t=4032s" data-title="Take Ownership Of Where Your Life Is Headed | February 20, 2026">Watch at 1:07:15</a> · This answers the 10% quotes above.</footer></blockquote>
+          <blockquote><p>“If you whittle away at your two million and it gets down to only a million five before you die, oh well, you didn’t kill anything, right? No big deal.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=l2bYFJCSitA&amp;t=4189s" data-title="Take Ownership Of Where Your Life Is Headed | February 20, 2026">Watch at 1:09:52</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Mar 30, 2026<span class="bb-subline">speaker not confirmed</span></th>
+          <td><blockquote><p>“It’s not prescriptive to say you should withdraw 10% every month.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=BWnfzVfzPYU&amp;t=7132s" data-title="Break The Cycle And Build Wealth | March 30, 2026">Watch at 1:58:55</a> · The caller had taken the talk of 10% literally.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jul 1, 2026<span class="bb-subline">speaker not confirmed, on George Kamel’s channel</span></th>
+          <td><blockquote><p>“If you’re willing to not do 8% in a down market for 3 years.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=c9Nv0PM_vQc&amp;t=362s" data-title="You Do NOT Need $2 Million to Retire">Watch at 6:05</a></footer></blockquote></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+  <div class="bb-table-wrap bb-wide" id="h-air-4"><table class="bb-table hist hist--air">
+      <caption>On 4%: a safer number, or “bogus math”</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">What was said</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Oct 4, 2023<span class="bb-subline">George Kamel, on YouTube</span></th>
+          <td><blockquote><p>“They say you can withdraw 4% of your nest egg, but you’ll really need to withdraw closer to 3% if you retire that early.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=ZUzaSPPejEo&amp;t=281s" data-title="Why Retiring At Age 35 Is A Bad Idea">Watch at 4:44</a> · Kamel was talking about retiring in your 30s.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Nov 2, 2023<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“When you tell people that a million dollars creates a [$40,000] income, you go, oh, I’ve got to have $2 million and I can’t make that, then this system doesn’t work. So what you’re doing with this bogus math is you’re stealing people’s hope.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=Xg4Z8EQY3Ao&amp;t=4794s" data-title="You Can’t Win With Money if You Don’t Know Where Your Money Is | November 2, 2023">Watch at 1:19:57</a> · The captions say $440,000, but 4% of $1 million is $40,000.</footer></blockquote>
+          <blockquote><p>“Stay away from 4% withdrawal rate morons who are telling you this is the thing.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=Xg4Z8EQY3Ao&amp;t=4848s" data-title="You Can’t Win With Money if You Don’t Know Where Your Money Is | November 2, 2023">Watch at 1:20:51</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jul 1, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“If you draw 4% and you leave 8% in there, this money’s going to double in about 7 years.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=tmbq0Agafsg&amp;t=2171s" data-title="You Aren’t Defined By Your Financial Mistakes | July 1, 2026">Watch at 36:14</a> · At a steady 8%, money doubles in about 9 years.</footer></blockquote></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+  <p>A simple average comes out higher than the rate the money grew at. <a href="../averages/">Simple average vs compound growth</a> explains why.</p>
+  <div class="bb-table-wrap bb-wide" id="h-air-avg"><table class="bb-table hist hist--air">
+      <caption>On averages: simple or compound</caption>
+      <thead><tr><th scope="col">When</th><th scope="col">What was said</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Aug 21, 2023<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“Is that CGR? What kind of math, what kind of freaking nerd cares? You got a million dollars more than your dad, who had nothing.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=qnGYNmnn1-I&amp;t=4886s" data-title="These 3 Things Will Keep You Broke">Watch at 1:21:29</a> · “CGR” is how the captions spell CAGR, the compound annual growth rate.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Oct 31, 2023<span class="bb-subline">probably Dave Ramsey</span></th>
+          <td><blockquote><p>“The S&amp;P for the past 5 years is up 53.91 per[cent]. There you, so that would be almost 11% a year. Love it. Okay, for five years. That’s the average for five years.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=CJTxllJ1DYo&amp;t=4830s" data-title="What Happens When Parents Misbehave">Watch at 1:20:33</a> · That’s 53.91 divided by 5. Compounded, it’s 9.0% a year.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Sep 9, 2024<span class="bb-subline">speaker not confirmed</span></th>
+          <td><blockquote><p>“If it was up 30, down 12%, up 20%, down 6%, if you take into account all of those years, you’re looking at 10 to 12% on average.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=lcyx6maDB9U&amp;t=3462s" data-title="Slow and Steady Is the Best Way To Build Wealth | September 9, 2024">Watch at 57:45</a> · Those four years average 8.0% and compound at 6.6%.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Nov 26, 2025<span class="bb-subline">speaker not confirmed</span></th>
+          <td><blockquote><p>“You would hit around 12%. $100 a month invested from age 25 to age 65 is $1,176,000.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=wk6QGX2UgEQ&amp;t=5181s" data-title="There’s Hope on the Other Side of Your Worst Case Scenario | November 26, 2025">Watch at 1:26:24</a> · At a steady 12%, $100 a month for 40 years does come to $1,176,477.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jun 24, 2026<span class="bb-subline">speaker not confirmed</span></th>
+          <td><blockquote><p>“If you add all that together and accumulate all of that information, you’re going to find an annualized rate of return of around 10 to 11%, 11.8, which is what Dave just said.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=rC2MB3S_d3c&amp;t=6503s" data-title="You Can’t Shortcut Your Way to Wealth | June 24, 2026">Watch at 1:48:26</a> · From 1928 to 2025, the simple average is 11.86% and the annualized rate is 10.02%.</footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Jul 1, 2026<span class="bb-subline">Dave Ramsey</span></th>
+          <td><blockquote><p>“We need to use CGR, and we need, and would you shut up and join us over here in the real world?”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=tmbq0Agafsg&amp;t=2162s" data-title="You Aren’t Defined By Your Financial Mistakes | July 1, 2026">Watch at 36:05</a></footer></blockquote></td>
+        </tr>
+        <tr>
+          <th scope="row">Oct 21, 2026<span class="bb-subline">speaker not confirmed</span></th>
+          <td><blockquote><p>“The average returns from the inception, this is the, the, the biggest piece of data that we have, 1926, has been 10 and 1/2%.”</p><footer><a class="video-link" href="https://www.youtube.com/watch?v=TcW5OjXpNnI&amp;t=3351s" data-title="Your Financial Comeback Can Start Today | October 21, 2026">Watch at 55:54</a> · That’s close to what money actually grew at from 1926 to 2025, 10.3% a year. The simple average is 12.1%.</footer></blockquote></td>
+        </tr>
+      </tbody>
+    </table></div>
+
   <details class="bb-methods" id="h-notes">
     <summary>How the dates were found</summary>
     <div class="bb-methods__body"><ul>
@@ -265,10 +505,23 @@
   <ol class="bb-sources">
       <li>Books: <cite>Financial Peace</cite> (1992), pages 68 and 127, and its 1995 revision; <cite>The Total Money Makeover</cite> (2003), chapter 9, its 3rd edition (2009), chapter 9, and its 2024 edition, introduction and chapter 9; <cite>The Complete Guide to Money</cite> (2011); <cite>Smart Money Smart Kids</cite> (2014); <cite>Financial Peace University</cite> course materials, editions through 2012.</li>
       <li>Web pages: the Internet Archive’s <a href="https://web.archive.org/">Wayback Machine</a>, with each saved copy linked in the tables above.</li>
+      <li>Videos: <cite>The Ramsey Show</cite>, George Kamel, Rachel Cruze and <cite>Front Row Seat with Ken Coleman</cite> on YouTube, each linked at the quote.</li>
       <li>S&amp;P growth in “The 12% Reality” table: S&amp;P 500 total returns, compounded over the years that reproduce each quoted average. The four figures from 1928 on match <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran’s</a> calendar-year returns to within a hundredth of a point, so the growth uses the same years. The 12.25% matches <a href="https://shillerdata.com/">Robert Shiller’s</a> monthly data from December 1923 to December 2017, which is calendar years 1924–2017, one year later than the page says. No common way of counting years gives exactly 11.69% for 1926–2011; Shiller’s calendar years come closest at 11.61%, and the growth comes from those. Other windows near 11.69% all give growth between 9.7% and 9.8%.</li>
   </ol>
 </article>
 
+<dialog class="bb-dialog watch-dialog" id="watch" aria-labelledby="watch-title">
+  <div class="bb-dialog__head">
+    <h2 class="bb-dialog__title" id="watch-title"></h2>
+    <form method="dialog"><button class="bb-btn bb-btn--quiet bb-btn--sm" aria-label="Close">✕</button></form>
+  </div>
+  <div class="bb-dialog__body">
+    <div class="watch-player"></div>
+    <blockquote class="watch-quote"></blockquote>
+    <p class="watch-source">If the video doesn’t play here, <a target="_blank" rel="noopener">open it on YouTube</a>.</p>
+  </div>
+</dialog>
+<script type="module" src="watch.js?v=1"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

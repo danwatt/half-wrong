@@ -1,5 +1,6 @@
 // Edit mode for tools/edit/server.py: makes each block the server marked with data-ed editable in place, and saves
 // the ones that changed back into the page's source file. Not part of the site; the server adds it to pages it serves.
+// Who said each quote on twelve-history/ is edited by speakers.js and saved from here.
 (() => {
   const css = `
     [data-ed] { cursor: text; border-radius: 3px; transition: outline-color .1s; outline: 1px dashed transparent; outline-offset: 3px; }
@@ -16,13 +17,16 @@
     .ed-bar .ed-save:disabled { background: #3a4556; color: #9aa4b4; cursor: default; }
     .ed-bar .ed-discard { background: transparent; color: #cfd6e2; }
     .ed-bar .ed-discard:disabled { visibility: hidden; }
+    .ed-bar .ed-next { background: #2a3648; color: #fff; }
     .ed-bar .ed-msg { min-width: 12em; }
     .ed-bar .ed-msg.err { color: #ff94a8; }`;
   const style = document.createElement("style");
   style.textContent = css;
   document.head.append(style);
 
+  const speakers = window.speakerEdits;
   let version = window.__EDIT_VERSION__;
+  let saving = false;
   const orig = new Map(); // each editable block, with its HTML as last saved
   const splits = new Map(); // a block that was split since the last save, with the new blocks after it, in order
   const pieces = (el) => [el, ...(splits.get(el) || [])];
@@ -30,24 +34,29 @@
   const bar = document.createElement("div");
   bar.className = "ed-bar";
   bar.innerHTML = `<span class="ed-msg">Edit mode: click any text</span><button type="button" class="ed-discard">Discard</button><button type="button" class="ed-save">Save</button>`;
-  const msg = bar.querySelector(".ed-msg");
   const save = bar.querySelector(".ed-save");
   const discard = bar.querySelector(".ed-discard");
 
   const changed = () =>
     [...orig.keys()].filter((el) => splits.has(el) || el.innerHTML !== orig.get(el));
+  const unsaved = () => changed().length + speakers.count();
+  /** The message and the Save buttons, in the bar and under a video that's playing. */
+  function say(text, { error = false, canSave = false } = {}) {
+    for (const el of document.querySelectorAll(".ed-msg")) {
+      el.textContent = text;
+      el.classList.toggle("err", error);
+    }
+    for (const button of document.querySelectorAll(".ed-save")) button.disabled = !canSave;
+  }
   function refresh(note) {
     const els = changed();
-    const count = els.length;
+    const count = unsaved();
     for (const el of orig.keys()) {
       for (const piece of pieces(el)) piece.classList.toggle("ed-changed", els.includes(el));
     }
-    save.disabled = !count;
     discard.disabled = !count;
-    msg.classList.remove("err");
-    if (note) msg.textContent = note;
-    else if (count) msg.textContent = `${count} unsaved change${count > 1 ? "s" : ""}`;
-    else msg.textContent = "Edit mode: click any text";
+    const waiting = count ? `${count} unsaved change${count > 1 ? "s" : ""}` : "";
+    say(note || waiting || "Edit mode: click any text", { canSave: count > 0 && !saving });
   }
 
   // what the browser's editing leaves behind that the source never had: non-breaking spaces, a stray trailing <br>
@@ -157,29 +166,37 @@
   }
 
   async function doSave() {
+    if (saving || !unsaved()) return;
     const els = changed();
-    if (!els.length) return;
+    const quotes = speakers.edits();
     const edits = {};
     els.forEach((el) => {
       edits[el.dataset.ed] = textOf(el);
     });
-    save.disabled = true;
-    msg.textContent = "Saving…";
+    saving = true;
+    say("Saving…");
     try {
       const r = await fetch("/__edit/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: location.pathname, version, edits }),
+        body: JSON.stringify({
+          path: location.pathname,
+          version,
+          edits,
+          quotes,
+          quoteCount: speakers.total(),
+        }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || r.statusText);
       version = j.version;
       settle(edits);
+      speakers.saved(quotes, j.quotes);
+      saving = false;
       refresh(`Saved ${j.saved} change${j.saved > 1 ? "s" : ""} to the file`);
     } catch (e) {
-      save.disabled = false;
-      msg.textContent = e.message;
-      msg.classList.add("err");
+      saving = false;
+      say(e.message, { error: true, canSave: true });
     }
   }
 
@@ -190,6 +207,7 @@
       orig.set(el, el.innerHTML);
     });
     document.body.append(bar);
+    speakers.start({ bar, save: doSave, onChange: () => refresh() });
     refresh();
   }
 
@@ -232,7 +250,8 @@
       const link = e.target.closest?.("a[href]");
       if (!link || link.hasAttribute("download")) return;
       const editing = link.closest("[data-ed]") && (e.altKey || !getSelection().isCollapsed);
-      const leaving = !newTab(e, link) && !samePage(link) && changed().length;
+      const plays = link.matches(".video-link"); // in a dialog on this page
+      const leaving = !newTab(e, link) && !samePage(link) && !plays && unsaved();
       if (!editing && !leaving) return;
       e.preventDefault();
       e.stopPropagation();
@@ -255,10 +274,11 @@
       el.innerHTML = html;
     });
     splits.clear();
+    speakers.discard();
     refresh("Changes discarded");
   });
   window.addEventListener("beforeunload", (e) => {
-    if (changed().length) {
+    if (unsaved()) {
       e.preventDefault();
       e.returnValue = "";
     }

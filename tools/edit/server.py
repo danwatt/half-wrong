@@ -5,9 +5,11 @@
 
 It serves the repo like `python3 -m http.server`, with one difference: every .html page gets an edit mode. The text
 blocks inside the page's <article> (paragraphs, headings, list items, quote footers, <summary> lines) become editable
-in place. Save sends back only the blocks you changed, and the server writes each one into the same spot in the
-source file. Parts of a page that its scripts draw (tiles, tables, chart titles) aren't in the source, so they
-aren't editable here; change those in the .js file.
+in place. Enter splits a paragraph or list item in two, and Backspace at the start of the new one joins them again.
+Links still work; Option-click (Alt-click) one to put the cursor in it instead.
+Save sends back only the blocks you changed, and the server writes each one into the same spot in the source file.
+Parts of a page that its scripts draw (tiles, tables, chart titles) aren't in the source, so they aren't editable here;
+change those in the .js file.
 
 Local only: it listens on 127.0.0.1, and the site's deploy leaves tools/ out. Review what changed with `git diff`.
 """
@@ -27,11 +29,12 @@ EDITOR = Path(__file__).with_name("editor.js")
 TAGS = "p|h1|h2|h3|h4|li|summary|footer|figcaption"
 BLOCK = re.compile(rf"<({TAGS})(\s[^>]*)?>(.*?)</\1\s*>", re.S | re.I)
 NESTED = re.compile(r"<(p|div|ul|ol|li|h[1-6]|blockquote|figure|table|section|details)[\s>]", re.I)
+ID = re.compile(r"""\s+id\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)""", re.I)
 MASK = re.compile(r"<(script|style|template)\b.*?</\1\s*>|<!--.*?-->", re.S | re.I)
 
 
 def blocks(html):
-    """The editable blocks of a page, in order: (start of the opening tag's end, inner start, inner end)."""
+    """The editable blocks of a page, in order: (block start, inner start, inner end, block end)."""
     a, b = html.find("<article"), html.rfind("</article>")
     if a < 0 or b < 0:
         return []
@@ -42,8 +45,18 @@ def blocks(html):
         inner = m.group(3)
         if not inner.strip() or NESTED.search(inner):
             continue
-        out.append((m.start(3) - 1, m.start(3), m.end(3)))  # m.start(3) - 1 is the '>' of the opening tag
+        out.append((m.start(), m.start(3), m.end(3), m.end()))
     return out
+
+
+def written(html, spot, pieces):
+    """One block's new source: its text, or a block for each piece when it was split, each on its own line."""
+    start, s, e, end = spot
+    opening, closing = html[start:s], html[e:end]
+    lead = html[html.rfind("\n", 0, start) + 1 : start]
+    gap = "" if lead.strip() else "\n" + lead  # a block that shares its line with others stays on it
+    another = closing + gap + ID.sub("", opening)  # an id can only be used once
+    return opening + another.join(pieces) + closing
 
 
 def version(html):
@@ -52,7 +65,8 @@ def version(html):
 
 def inject(html):
     parts, last = [], 0
-    for n, (gt, _, _) in enumerate(blocks(html)):
+    for n, (_, s, _, _) in enumerate(blocks(html)):
+        gt = s - 1  # the '>' of the opening tag
         parts += [html[last:gt], f' data-ed="{n}"']
         last = gt
     parts.append(html[last:])
@@ -111,17 +125,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         edits = {int(k): v for k, v in req.get("edits", {}).items()}
         if any(n < 0 or n >= len(spots) for n in edits):
             return self.send_body(400, json.dumps({"error": "An edited block no longer lines up with the file. Reload."}), "application/json")
-        # write from the end of the file backwards, so earlier positions stay put
+        # each edit is a list: the block's text, or its pieces if it was split. Write from the end of the file backwards,
+        # so earlier positions stay put
         for n in sorted(edits, reverse=True):
-            _, s, e = spots[n]
-            html = html[:s] + edits[n] + html[e:]
+            html = html[: spots[n][0]] + written(html, spots[n], edits[n]) + html[spots[n][3] :]
+        # the editor renumbers its blocks by the same count, so a mismatch would put the next save in the wrong place
+        if len(blocks(html)) != len(spots) + sum(sum(1 for p in e if p.strip()) - 1 for e in edits.values()):
+            return self.send_body(400, json.dumps({"error": "That edit doesn't fit the page's layout, so nothing was saved."}), "application/json")
         f.write_text(html, encoding="utf-8")
         print(f"saved {len(edits)} block(s) to {f.relative_to(ROOT)}", flush=True)
         return self.send_body(200, json.dumps({"ok": True, "version": version(html), "saved": len(edits)}), "application/json")
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # the default, 5, drops some of a page's scripts when they're all asked for at once
+
+
 if __name__ == "__main__":
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    srv = Server(("127.0.0.1", PORT), Handler)
     print(f"Edit mode: http://127.0.0.1:{PORT}/  (Ctrl+C to stop)", flush=True)
     try:
         srv.serve_forever()

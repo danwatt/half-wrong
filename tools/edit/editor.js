@@ -3,8 +3,10 @@
 (() => {
   const css = `
     [data-ed] { cursor: text; border-radius: 3px; transition: outline-color .1s; outline: 1px dashed transparent; outline-offset: 3px; }
+    [data-ed] a[href] { cursor: pointer; }
     [data-ed]:hover { outline-color: color-mix(in srgb, currentColor 35%, transparent); }
     [data-ed]:focus { outline: 2px solid #0a64c8; outline-offset: 3px; }
+    [data-ed]:empty::before { content: "\\200b"; } /* a new, empty paragraph keeps its line */
     [data-ed].ed-changed { background: color-mix(in srgb, #ffd21f 22%, transparent); }
     .ed-bar { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; display: flex; align-items: center; gap: 8px;
       padding: 8px 10px 8px 14px; border-radius: 10px; background: #121a26; color: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .25);
@@ -22,6 +24,9 @@
 
   let version = window.__EDIT_VERSION__;
   const orig = new Map(); // each editable block, with its HTML as last saved
+  const splits = new Map(); // a block that was split since the last save, with the new blocks after it, in order
+  const pieces = (el) => [el, ...(splits.get(el) || [])];
+  const ownerOf = (el) => [...orig.keys()].find((block) => pieces(block).includes(el));
   const bar = document.createElement("div");
   bar.className = "ed-bar";
   bar.innerHTML = `<span class="ed-msg">Edit mode: click any text</span><button type="button" class="ed-discard">Discard</button><button type="button" class="ed-save">Save</button>`;
@@ -29,11 +34,14 @@
   const save = bar.querySelector(".ed-save");
   const discard = bar.querySelector(".ed-discard");
 
-  const changed = () => [...orig.keys()].filter((el) => el.innerHTML !== orig.get(el));
+  const changed = () =>
+    [...orig.keys()].filter((el) => splits.has(el) || el.innerHTML !== orig.get(el));
   function refresh(note) {
     const els = changed();
     const count = els.length;
-    orig.forEach((_, el) => el.classList.toggle("ed-changed", els.includes(el)));
+    for (const el of orig.keys()) {
+      for (const piece of pieces(el)) piece.classList.toggle("ed-changed", els.includes(el));
+    }
     save.disabled = !count;
     discard.disabled = !count;
     msg.classList.remove("err");
@@ -49,12 +57,111 @@
     return h;
   };
 
+  /** A block's text to save, as a list: one entry, or one for each piece with text in it if it was split. */
+  function textOf(el) {
+    const was = orig.get(el);
+    if (!splits.has(el)) return [clean(el.innerHTML, was)];
+    const texts = pieces(el).map((piece) => clean(piece.innerHTML, was).trim());
+    const kept = texts.filter(Boolean);
+    return kept.length ? kept : [""];
+  }
+
+  /** After a save: the new blocks become blocks like any other, and all are renumbered the way the server counts them. */
+  function settle(edits) {
+    const blocks = [...orig.keys()].sort((a, b) => a.dataset.ed - b.dataset.ed);
+    let shift = 0;
+    for (const el of blocks) {
+      const n = Number(el.dataset.ed);
+      const texts = edits[n];
+      el.dataset.ed = n + shift;
+      if (!texts) continue;
+      const all = pieces(el);
+      splits.delete(el);
+      all.forEach((piece, i) => {
+        if (i >= texts.length) return piece.remove();
+        piece.innerHTML = texts[i];
+        piece.dataset.ed = n + shift + i;
+        orig.set(piece, piece.innerHTML);
+      });
+      if (texts[0].trim()) shift += texts.length - 1;
+      else {
+        // emptied: the server doesn't count a block with no text
+        orig.delete(el);
+        el.removeAttribute("data-ed");
+        el.contentEditable = "false";
+        shift -= 1;
+      }
+    }
+  }
+
+  // ---------- Enter splits a paragraph or list item; Backspace at the start of the new one joins them again
+  const caretAt = (node, offset) => getSelection().collapse(node, offset);
+
+  function split(el) {
+    const range = getSelection().getRangeAt(0);
+    range.deleteContents();
+    // the bold, links and so on the caret is inside: the split leaves a copy of each on both sides
+    const around = [];
+    for (let node = range.startContainer; node !== el; node = node.parentNode) {
+      if (node.nodeType === Node.ELEMENT_NODE) around.push(node);
+    }
+    range.setEnd(el, el.childNodes.length);
+    const rest = el.cloneNode(false);
+    rest.removeAttribute("id");
+    rest.dataset.ed = "new";
+    rest.append(range.extractContents());
+    const copies = [];
+    for (
+      let node = rest.firstElementChild;
+      copies.length < around.length;
+      node = node.firstElementChild
+    ) {
+      node.removeAttribute("id");
+      copies.unshift(node);
+    }
+    for (const node of [...around, ...copies]) {
+      if (!node.textContent && !node.querySelector("img, svg")) node.remove();
+    }
+    el.after(rest);
+    const owner = ownerOf(el);
+    const all = pieces(owner);
+    all.splice(all.indexOf(el) + 1, 0, rest);
+    splits.set(owner, all.slice(1));
+    rest.focus();
+    caretAt(rest, 0);
+    refresh();
+  }
+
+  /** True if the caret was at the start of a new block, which is now joined to the one before it. */
+  function join(el) {
+    const caret = getSelection().getRangeAt(0);
+    const before = document.createRange();
+    before.setStart(el, 0);
+    before.setEnd(caret.startContainer, caret.startOffset);
+    if (!orig.has(el) && caret.collapsed && !before.toString()) {
+      const owner = ownerOf(el);
+      const all = pieces(owner);
+      const previous = all[all.indexOf(el) - 1];
+      const end = previous.childNodes.length;
+      previous.append(...el.childNodes);
+      el.remove();
+      const left = all.slice(1).filter((piece) => piece !== el);
+      if (left.length) splits.set(owner, left);
+      else splits.delete(owner);
+      previous.focus();
+      caretAt(previous, end);
+      refresh();
+      return true;
+    }
+    return false;
+  }
+
   async function doSave() {
     const els = changed();
     if (!els.length) return;
     const edits = {};
     els.forEach((el) => {
-      edits[el.dataset.ed] = clean(el.innerHTML, orig.get(el));
+      edits[el.dataset.ed] = textOf(el);
     });
     save.disabled = true;
     msg.textContent = "Saving…";
@@ -67,10 +174,7 @@
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || r.statusText);
       version = j.version;
-      els.forEach((el) => {
-        el.innerHTML = edits[el.dataset.ed];
-        orig.set(el, el.innerHTML);
-      });
+      settle(edits);
       refresh(`Saved ${j.saved} change${j.saved > 1 ? "s" : ""} to the file`);
     } catch (e) {
       save.disabled = false;
@@ -92,15 +196,21 @@
   document.addEventListener("input", (e) => {
     if (e.target.closest?.("[data-ed]")) refresh();
   });
-  // one block stays one block: no new paragraphs, and pasted text comes in plain
+  // Enter splits a paragraph or list item and does nothing in other blocks; pasted text comes in plain
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
       doSave();
       return;
     }
-    if (e.key === "Enter" && e.target.closest?.("[data-ed]")) e.preventDefault();
-    if (e.key === "Escape" && e.target.closest?.("[data-ed]")) e.target.blur();
+    const block = e.target.closest?.("[data-ed]");
+    if (!block || e.isComposing) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!e.shiftKey && block.matches("p, li")) split(block);
+    }
+    if (e.key === "Backspace" && join(block)) e.preventDefault();
+    if (e.key === "Escape") e.target.blur();
   });
   document.addEventListener("paste", (e) => {
     if (!e.target.closest?.("[data-ed]")) return;
@@ -111,22 +221,40 @@
       (e.clipboardData.getData("text/plain") || "").replace(/\s+/g, " "),
     );
   });
-  // a link inside text being edited shouldn't navigate (or open the page's own pop-ups)
+  // Links work as they do on the site. Two exceptions: Option-click (Alt) only puts the cursor in the link, to edit its
+  // words, and a link that would leave the page waits until the changes on it are saved or discarded.
+  const newTab = (e, link) => e.metaKey || e.ctrlKey || link.target === "_blank";
+  const samePage = (link) =>
+    link.href.includes("#") && link.href.split("#")[0] === location.href.split("#")[0];
   document.addEventListener(
     "click",
     (e) => {
-      if (e.target.closest?.("[data-ed]") && e.target.closest("a")) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      const link = e.target.closest?.("a[href]");
+      if (!link || link.hasAttribute("download")) return;
+      const editing = link.closest("[data-ed]") && (e.altKey || !getSelection().isCollapsed);
+      const leaving = !newTab(e, link) && !samePage(link) && changed().length;
+      if (!editing && !leaving) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!editing) refresh("Save or discard your changes, then follow the link");
     },
     true,
   );
+  // browsers don't follow a link inside editable text, so do it here, after any handler of the page's own
+  window.addEventListener("click", (e) => {
+    const link = e.target.closest?.("[data-ed] a[href]");
+    if (!link || e.defaultPrevented) return;
+    e.preventDefault();
+    if (newTab(e, link)) window.open(link.href, "_blank", "noopener");
+    else location.href = link.href;
+  });
   save.addEventListener("click", doSave);
   discard.addEventListener("click", () => {
     orig.forEach((html, el) => {
+      for (const piece of splits.get(el) || []) piece.remove();
       el.innerHTML = html;
     });
+    splits.clear();
     refresh("Changes discarded");
   });
   window.addEventListener("beforeunload", (e) => {

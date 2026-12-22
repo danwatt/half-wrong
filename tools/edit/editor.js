@@ -21,19 +21,25 @@
   document.head.append(style);
 
   let version = window.__EDIT_VERSION__;
-  const orig = new Map();
+  const orig = new Map(); // each editable block, with its HTML as last saved
   const bar = document.createElement("div");
   bar.className = "ed-bar";
   bar.innerHTML = `<span class="ed-msg">Edit mode: click any text</span><button type="button" class="ed-discard">Discard</button><button type="button" class="ed-save">Save</button>`;
-  const msg = bar.querySelector(".ed-msg"), save = bar.querySelector(".ed-save"), discard = bar.querySelector(".ed-discard");
+  const msg = bar.querySelector(".ed-msg");
+  const save = bar.querySelector(".ed-save");
+  const discard = bar.querySelector(".ed-discard");
 
   const changed = () => [...orig.keys()].filter((el) => el.innerHTML !== orig.get(el));
   function refresh(note) {
-    const n = changed();
-    orig.forEach((_, el) => el.classList.toggle("ed-changed", n.includes(el)));
-    save.disabled = discard.disabled = !n.length;
+    const els = changed();
+    const count = els.length;
+    orig.forEach((_, el) => el.classList.toggle("ed-changed", els.includes(el)));
+    save.disabled = !count;
+    discard.disabled = !count;
     msg.classList.remove("err");
-    msg.textContent = note || (n.length ? `${n.length} unsaved change${n.length > 1 ? "s" : ""}` : "Edit mode: click any text");
+    if (note) msg.textContent = note;
+    else if (count) msg.textContent = `${count} unsaved change${count > 1 ? "s" : ""}`;
+    else msg.textContent = "Edit mode: click any text";
   }
 
   // what the browser's editing leaves behind that the source never had: non-breaking spaces, a stray trailing <br>
@@ -47,16 +53,24 @@
     const els = changed();
     if (!els.length) return;
     const edits = {};
-    els.forEach((el) => { edits[el.dataset.ed] = clean(el.innerHTML, orig.get(el)); });
+    els.forEach((el) => {
+      edits[el.dataset.ed] = clean(el.innerHTML, orig.get(el));
+    });
     save.disabled = true;
     msg.textContent = "Saving…";
     try {
-      const r = await fetch("/__edit/save", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: location.pathname, version, edits }) });
+      const r = await fetch("/__edit/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: location.pathname, version, edits }),
+      });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || r.statusText);
       version = j.version;
-      els.forEach((el) => { el.innerHTML = edits[el.dataset.ed]; orig.set(el, el.innerHTML); });
+      els.forEach((el) => {
+        el.innerHTML = edits[el.dataset.ed];
+        orig.set(el, el.innerHTML);
+      });
       refresh(`Saved ${j.saved} change${j.saved > 1 ? "s" : ""} to the file`);
     } catch (e) {
       save.disabled = false;
@@ -75,25 +89,52 @@
     refresh();
   }
 
-  document.addEventListener("input", (e) => { if (e.target.closest?.("[data-ed]")) refresh(); });
+  document.addEventListener("input", (e) => {
+    if (e.target.closest?.("[data-ed]")) refresh();
+  });
   // one block stays one block: no new paragraphs, and pasted text comes in plain
   document.addEventListener("keydown", (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); doSave(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      doSave();
+      return;
+    }
     if (e.key === "Enter" && e.target.closest?.("[data-ed]")) e.preventDefault();
     if (e.key === "Escape" && e.target.closest?.("[data-ed]")) e.target.blur();
   });
   document.addEventListener("paste", (e) => {
     if (!e.target.closest?.("[data-ed]")) return;
     e.preventDefault();
-    document.execCommand("insertText", false, (e.clipboardData.getData("text/plain") || "").replace(/\s+/g, " "));
+    document.execCommand(
+      "insertText",
+      false,
+      (e.clipboardData.getData("text/plain") || "").replace(/\s+/g, " "),
+    );
   });
   // a link inside text being edited shouldn't navigate (or open the page's own pop-ups)
-  document.addEventListener("click", (e) => {
-    if (e.target.closest?.("[data-ed]") && e.target.closest("a")) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.target.closest?.("[data-ed]") && e.target.closest("a")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true,
+  );
   save.addEventListener("click", doSave);
-  discard.addEventListener("click", () => { orig.forEach((html, el) => { el.innerHTML = html; }); refresh("Changes discarded"); });
-  window.addEventListener("beforeunload", (e) => { if (changed().length) { e.preventDefault(); e.returnValue = ""; } });
+  discard.addEventListener("click", () => {
+    orig.forEach((html, el) => {
+      el.innerHTML = html;
+    });
+    refresh("Changes discarded");
+  });
+  window.addEventListener("beforeunload", (e) => {
+    if (changed().length) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
 
   // after the page's own scripts have run, so the snapshot is what the reader sees
   if (document.readyState === "complete") setTimeout(start, 300);

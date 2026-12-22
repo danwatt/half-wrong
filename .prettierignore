@@ -1,0 +1,18 @@
+# Formatted by hand
+*.html
+*.css
+*.md
+.claude/
+.serena/
+
+# Third-party code
+vendor/
+
+# Written by the build scripts (build-data.py and its neighbors)
+data.js
+explainer-4/funds.js
+four-funds/monthly.js
+four-funds/r-shares.js
+four-funds/tsp.js
+morningstar/reports.js
+trinity/monthly.js

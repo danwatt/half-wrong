@@ -2,106 +2,245 @@
 // returns with VFINX (Vanguard 500 Index) over every rolling 3 or 5-year window, from monthly.js.
 // Class A only (the other share classes hold the same portfolio, so they move the same way).
 // Drawn with Bluebonnet 1.2: lineChart() with figureData(), table() for then and now, segmented() for the window.
+import { $, average } from "../common.js";
 import { legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
-import { chart, figureData, lineChart, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
+import {
+  chart,
+  figureData,
+  lineChart,
+  tipRows,
+  valueAxis,
+} from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
 import { segmented, table } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
 
-const M = window.MONTHLY, R = M.returns, N = R.VFINX.length;
-const [FY, FM] = M.first.split("-").map(Number);
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const at = (i) => { const k = FY * 12 + FM - 1 + i; return { y: Math.floor(k / 12), m: (k % 12) + 1 }; };
-const T = ["AIVSX", "AGTHX", "CWGIX", "ANWPX"];
-const SERIES = [
+const { MONTHLY } = window;
+const FUNDS = [
   { key: "AIVSX", label: "Growth and income", sub: "AIVSX" },
   { key: "AGTHX", label: "Growth", sub: "AGTHX" },
   { key: "CWGIX", label: "International", sub: "CWGIX" },
   { key: "ANWPX", label: "Aggressive growth", sub: "ANWPX" },
-  { key: "MIX", label: "Four-fund mix", sub: "25% each" },
 ];
-const $ = (s) => document.querySelector(s);
-const fix = (v) => v.toFixed(2);
+const MIX = { key: "MIX", label: "Four-fund mix", sub: "25% each" };
+const SERIES = [...FUNDS, MIX];
 
-// the mix: 25% in each fund every January, left to drift with each fund’s returns through the year
-R.MIX = (() => {
-  const out = [];
-  let w = null;
-  for (let i = 0; i < N; i++) {
-    if (T.some((t) => R[t][i] == null)) { out.push(null); w = null; continue; }
-    if (at(i).m === 1 || !w) w = T.map(() => 0.25);
-    const total = w.reduce((a, b) => a + b, 0), grown = T.map((t, j) => w[j] * (1 + R[t][i]));
-    out.push(grown.reduce((a, b) => a + b, 0) / total - 1);
-    w = grown;
-  }
-  return out;
-})();
+// the four funds match the outlines of their boxes at the top of the page (.ff-defs--four in index.html); the mix is
+// teal
+const COLORS = {
+  domain: SERIES.map((s) => s.label),
+  range: [1, 5, 6, 8, 3].map((n) => `var(--chart-${n})`),
+};
+const colorOf = (name) => COLORS.range[COLORS.domain.indexOf(name)];
 
-function corr(a, b) {
-  const n = a.length, ma = a.reduce((x, y) => x + y, 0) / n, mb = b.reduce((x, y) => x + y, 0) / n;
-  let sab = 0, sa = 0, sb = 0;
-  for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); sa += (a[i] - ma) ** 2; sb += (b[i] - mb) ** 2; }
-  return sab / Math.sqrt(sa * sb);
+// ---------- months, counted from the start of monthly.js
+const MONTH_NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const MONTH_COUNT = MONTHLY.returns.VFINX.length;
+const [FIRST_YEAR, FIRST_MONTH] = MONTHLY.first.split("-").map(Number);
+/** The calendar month at a place in the record: { year, month }, with January 1. */
+function monthAt(i) {
+  const months = FIRST_YEAR * 12 + FIRST_MONTH - 1 + i;
+  return { year: Math.floor(months / 12), month: (months % 12) + 1 };
 }
-// every window of `months` months that ends on a month end, for one series against VFINX
-function rolling(key, months) {
-  const out = [];
-  for (let e = months - 1; e < N; e++) {
-    const a = [], b = [];
-    for (let i = e - months + 1; i <= e; i++) {
-      if (R[key][i] == null || R.VFINX[i] == null) break;
-      a.push(R[key][i]); b.push(R.VFINX[i]);
+const monthName = ({ year, month }) => `${MONTH_NAMES[month - 1]} ${year}`;
+const isoMonth = ({ year, month }) => `${year}-${String(month).padStart(2, "0")}`;
+
+// the table compares the window ending December 2005 with the latest one ending in December
+const THEN = 2005;
+const LAST = monthAt(MONTH_COUNT - 1);
+const NOW = LAST.month === 12 ? LAST.year : LAST.year - 1;
+
+// ---------- the model
+/** The mix: 25% in each fund every January, left to drift with each fund’s returns through the year. */
+function mixReturns() {
+  const sum = (values) => values.reduce((total, v) => total + v, 0);
+  const mix = [];
+  let holdings = null;
+  for (let i = 0; i < MONTH_COUNT; i++) {
+    const returns = FUNDS.map((fund) => MONTHLY.returns[fund.key][i]);
+    if (returns.some((r) => r == null)) {
+      mix.push(null);
+      holdings = null;
+      continue;
     }
-    if (a.length < months) continue;
-    const end = at(e), start = at(e - months + 1);
-    out.push({ key, x: end.y + end.m / 12, end, start, r: corr(a, b) });
+    if (monthAt(i).month === 1 || !holdings) holdings = FUNDS.map(() => 0.25);
+    const before = sum(holdings);
+    holdings = holdings.map((held, j) => held * (1 + returns[j]));
+    mix.push(sum(holdings) / before - 1);
   }
-  return out;
+  return mix;
 }
-const span = (p) => `${MON[p.start.m - 1]} ${p.start.y} to ${MON[p.end.m - 1]} ${p.end.y}`;
-const LAST = at(N - 1), THEN = 2005, NOW = LAST.m === 12 ? LAST.y : LAST.y - 1;
+const RETURNS = { ...MONTHLY.returns, MIX: mixReturns() };
 
-// the four funds match the outlines of their boxes at the top of the page (.ff-defs--four in index.html); the mix is teal
-const colors = { domain: SERIES.map((s) => s.label), range: [1, 5, 6, 8, 3].map((n) => `var(--chart-${n})`) };
-const colorOf = (k) => colors.range[colors.domain.indexOf(SERIES.find((s) => s.key === k).label)];
-legend($("#corr-legend"), colors, { line: true });
+function correlation(a, b) {
+  const averageA = average(a);
+  const averageB = average(b);
+  let together = 0;
+  let spreadA = 0;
+  let spreadB = 0;
+  for (let i = 0; i < a.length; i++) {
+    together += (a[i] - averageA) * (b[i] - averageB);
+    spreadA += (a[i] - averageA) ** 2;
+    spreadB += (b[i] - averageB) ** 2;
+  }
+  return together / Math.sqrt(spreadA * spreadB);
+}
 
-const corrTable = table($("#corr-table"), { columns: [], className: "bb-table--nums bb-table--compact bb-table--nowrap", labels: false });
-let months = 36;
-function draw() {
-  const yrs = months / 12, all = SERIES.flatMap((s) => rolling(s.key, months).map((p) => ({ ...p, name: s.label })));
-  const dec = (key, y) => all.find((p) => p.key === key && p.end.y === y && p.end.m === 12);
-  const first = Math.min(...all.map((p) => p.x)), last = Math.max(...all.map((p) => p.x));
-  $("#corr-title").textContent = `Correlation with the S&P 500 index fund, every ${yrs}-year stretch of monthly returns`;
-  $("#corr-note").textContent = `Each point is one ${yrs}-year stretch, placed at its last month. 1.0 would be lockstep with VFINX.`;
-  const xTicks = [];
-  for (let y = Math.ceil(first / 5) * 5; y <= last; y += 5) xTicks.push(y);
-  chart($("#corr-plot"), (width) => lineChart(all, {
-    x: "x", y: "r", z: "name", color: colors, crosshair: true, emphasis: "Four-fund mix",
-    margin: { right: width >= 560 ? 24 : 12 },
-    xAxis: valueAxis({ domain: [first, last], nice: false, grid: false, values: xTicks, format: String }),
-    yAxis: valueAxis({ domain: [0.75, 1], nice: false, values: [0.75, 0.8, 0.85, 0.9, 0.95, 1], format: fix }),
-    tip: tipRows((d, points) => ({
-      title: `${yrs} years to ${MON[points[0].datum.end.m - 1]} ${points[0].datum.end.y}`,
-      rows: points.map((p) => [p.datum.name, fix(p.datum.r), colorOf(p.datum.key)]),
+/** Every window of this many months, for one series against VFINX, skipping any with a month missing. */
+function rollingWindows({ key, label }, months) {
+  const windows = [];
+  for (let last = months - 1; last < MONTH_COUNT; last++) {
+    const first = last - months + 1;
+    const returns = RETURNS[key].slice(first, last + 1);
+    const vfinx = RETURNS.VFINX.slice(first, last + 1);
+    if ([...returns, ...vfinx].some((r) => r == null)) continue;
+    const end = monthAt(last);
+    windows.push({
+      key,
+      name: label,
+      start: monthAt(first),
+      end,
+      at: end.year + end.month / 12,
+      correlation: correlation(returns, vfinx),
+    });
+  }
+  return windows;
+}
+
+// ---------- formats
+const twoDigits = (v) => v.toFixed(2);
+const monthSpan = (w) => `${monthName(w.start)} to ${monthName(w.end)}`;
+
+// ---------- the chart
+function drawChart(windows, years) {
+  const from = Math.min(...windows.map((w) => w.at));
+  const to = Math.max(...windows.map((w) => w.at));
+  const everyFive = [];
+  for (let year = Math.ceil(from / 5) * 5; year <= to; year += 5) everyFive.push(year);
+
+  $("#corr-title").textContent =
+    `Correlation with the S&P 500 index fund, every ${years}-year stretch of monthly returns`;
+  $("#corr-note").textContent =
+    `Each point is one ${years}-year stretch, placed at its last month. 1.0 would be lockstep with VFINX.`;
+  const lines = (width) =>
+    lineChart(windows, {
+      x: "at",
+      y: "correlation",
+      z: "name",
+      color: COLORS,
+      crosshair: true,
+      emphasis: MIX.label,
+      margin: { right: width >= 560 ? 24 : 12 },
+      xAxis: valueAxis({
+        domain: [from, to],
+        nice: false,
+        grid: false,
+        values: everyFive,
+        format: String,
+      }),
+      yAxis: valueAxis({
+        domain: [0.75, 1],
+        nice: false,
+        values: [0.75, 0.8, 0.85, 0.9, 0.95, 1],
+        format: twoDigits,
+      }),
+      tip: tipRows((d, points) => ({
+        title: `${years} years to ${monthName(points[0].datum.end)}`,
+        rows: points.map(({ datum }) => [
+          datum.name,
+          twoDigits(datum.correlation),
+          colorOf(datum.name),
+        ]),
+      })),
+    });
+  chart($("#corr-plot"), lines, {
+    height: 320,
+    label: `Correlation of monthly returns with VFINX over every ${years}-year stretch`,
+  });
+}
+
+function addChartData(windows, years) {
+  const columns = [
+    { key: "name", label: "Fund" },
+    { key: monthSpan, label: "Months" },
+    { key: "correlation", label: "Correlation", numeric: true, format: twoDigits },
+  ];
+  figureData($("#corr-fig"), windows, columns, {
+    caption: `Correlation of monthly returns with VFINX, every ${years}-year stretch`,
+    name: `four-funds-correlation-${years}y`,
+    csv: windows.map((w) => ({
+      fund: w.key,
+      first_month: isoMonth(w.start),
+      last_month: isoMonth(w.end),
+      correlation: +w.correlation.toFixed(4),
     })),
-  }), { height: 320, label: `Correlation of monthly returns with VFINX over every ${yrs}-year stretch` });
-  figureData($("#corr-fig"), all, [
-    { key: "name", label: "Fund" }, { key: (p) => span(p), label: "Months" }, { key: "r", label: "Correlation", numeric: true, format: fix },
-  ], { caption: `Correlation of monthly returns with VFINX, every ${yrs}-year stretch`, name: `four-funds-correlation-${yrs}y`,
-    csv: all.map((p) => ({ fund: p.key, first_month: `${p.start.y}-${String(p.start.m).padStart(2, "0")}`, last_month: `${p.end.y}-${String(p.end.m).padStart(2, "0")}`, correlation: +p.r.toFixed(4) })) });
-  // then and now: the stretch ending December 2005, the latest one ending in December, and the lowest and highest
-  corrTable.update(SERIES.map((s) => {
-    const list = all.filter((p) => p.key === s.key);
-    const lo = list.reduce((a, b) => (b.r < a.r ? b : a)), hi = list.reduce((a, b) => (b.r > a.r ? b : a));
-    return { ...s, then: dec(s.key, THEN), now: dec(s.key, NOW), lo, hi };
-  }), { columns: [
-    { key: "label", label: "Fund", text: true, rowHeader: true, format: (v, s) => `${v}<span class="bb-subline">${s.sub}</span>` },
-    { key: "then", label: `${THEN - yrs + 1}–${THEN}`, value: (s) => s.then?.r ?? null, format: fix },
-    { key: "now", label: `${NOW - yrs + 1}–${NOW}`, value: (s) => s.now?.r ?? null, format: fix },
-    { key: "lo", label: "Lowest", value: (s) => s.lo.r, format: (v, s) => `${fix(v)}<span class="bb-subline">${span(s.lo)}</span>` },
-    { key: "hi", label: "Highest", value: (s) => s.hi.r, format: (v, s) => `${fix(v)}<span class="bb-subline">${span(s.hi)}</span>` },
-  ], caption: `Correlation with VFINX over ${yrs} years of monthly returns, 20 years ago and now` });
-  window.FF_CORR = { all, months };
+  });
 }
-segmented($("#corr-len"), { value: "36", onChange: (v) => { months = +v; draw(); } });
+
+// ---------- then and now: the window ending December 2005, the latest one, and the lowest and highest
+const thenAndNow = table($("#corr-table"), {
+  columns: [],
+  className: "bb-table--nums bb-table--compact bb-table--nowrap",
+  labels: false,
+});
+
+function fillThenAndNow(windows, years) {
+  const rows = SERIES.map((series) => {
+    const own = windows.filter((w) => w.key === series.key);
+    const endingIn = (year) => own.find((w) => w.end.year === year && w.end.month === 12);
+    return {
+      ...series,
+      then: endingIn(THEN),
+      now: endingIn(NOW),
+      lowest: own.reduce((a, b) => (b.correlation < a.correlation ? b : a)),
+      highest: own.reduce((a, b) => (b.correlation > a.correlation ? b : a)),
+    };
+  });
+  const yearColumn = (key, end) => ({
+    key,
+    label: `${end - years + 1}–${end}`,
+    value: (row) => row[key]?.correlation ?? null,
+    format: twoDigits,
+  });
+  const extremeColumn = (key, label) => ({
+    key,
+    label,
+    value: (row) => row[key].correlation,
+    format: (v, row) => `${twoDigits(v)}<span class="bb-subline">${monthSpan(row[key])}</span>`,
+  });
+  thenAndNow.update(rows, {
+    columns: [
+      {
+        key: "label",
+        label: "Fund",
+        text: true,
+        rowHeader: true,
+        format: (label, row) => `${label}<span class="bb-subline">${row.sub}</span>`,
+      },
+      yearColumn("then", THEN),
+      yearColumn("now", NOW),
+      extremeColumn("lowest", "Lowest"),
+      extremeColumn("highest", "Highest"),
+    ],
+    caption: `Correlation with VFINX over ${years} years of monthly returns, 20 years ago and now`,
+  });
+}
+
+// ---------- startup, and the switch between 3 and 5 years
+let windowMonths = 36;
+function draw() {
+  const years = windowMonths / 12;
+  const windows = SERIES.flatMap((series) => rollingWindows(series, windowMonths));
+  drawChart(windows, years);
+  addChartData(windows, years);
+  fillThenAndNow(windows, years);
+}
+
+legend($("#corr-legend"), COLORS, { line: true });
+segmented($("#corr-len"), {
+  value: String(windowMonths),
+  onChange: (months) => {
+    windowMonths = +months;
+    draw();
+  },
+});
 draw();
 window.addEventListener("themechange", draw);

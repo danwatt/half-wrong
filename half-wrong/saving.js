@@ -3,205 +3,508 @@
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 // Drawn with Bluebonnet 1.2: stats() for the tiles, segmented() for the switches, a grouped barChart (TanStack Charts)
 // with refLine() goals, figureData() for the folded data table and the PNG and CSV buttons.
+import {
+  $,
+  fourFundReturn,
+  inflation,
+  money,
+  monthlyRate,
+  pct,
+  range,
+  stockReturn,
+  vfinxReturn,
+} from "../common.js";
 import { categorical, legend } from "../vendor/bluebonnet-1.2/bluebonnet-charts.js";
-import { barChart, chart, figureData, refLine, slots, tipRows, valueAxis } from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
+import {
+  barChart,
+  chart,
+  figureData,
+  refLine,
+  slots,
+  tipRows,
+  valueAxis,
+} from "../vendor/bluebonnet-1.2/bluebonnet-marks.js";
 import { esc, segmented, stats } from "../vendor/bluebonnet-1.2/bluebonnet-report.js";
 
-const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
-const MONTHLY = 625, BOOK_SUM = 7588545, FROM = F.first, Y0 = 1926, LAST = H.last;
-const HALF = BOOK_SUM / 2; // $3,794,272.50
-// the book’s own rate: the monthly growth that turns $625 at the start of each month for 40 years into $7,588,545
-// (about 1.0057% a month); a 30-year saver is measured against what that same rate gives over 30 years
-const mill = (v) => "$" + (v / 1e6).toFixed(2) + "M";
-const fv = (m, n) => (MONTHLY * (Math.pow(1 + m, n) - 1) / m) * (1 + m);
-const BOOK_M = (() => { let lo = 0.005, hi = 0.02; for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; fv(mid, 480) < BOOK_SUM ? (lo = mid) : (hi = mid); } return (lo + hi) / 2; })();
-// name: in sentences; label: beside its line on the chart
-const GOALSETS = {
-  40: [
-    { v: BOOK_SUM, label: "$7.59M, the book", name: "the book’s $7.59 million" },
-    { v: 4e6, label: "$4M, “half wrong”", name: "“half wrong”, $4 million", short: "$4 million" },
-    { v: BOOK_SUM / 6, label: "$1.26M, “six times wrong”", name: "“six times wrong”, $1.26 million" },
-  ],
-  30: ((t) => [
-    { v: t, label: `${mill(t)}, the book’s math`, name: `the book’s math for 30 years, ${mill(t)}` },
-    { v: t / 2, label: `${mill(t / 2)}, half`, name: `half of that, ${mill(t / 2)}`, short: `half the book’s math, ${mill(t / 2)}` },
-    { v: t / 6, label: `${mill(t / 6)}, a sixth`, name: `a sixth of it, ${mill(t / 6)}` },
-  ])(fv(BOOK_M, 360)),
-};
-let YEARS = 40, GOALS = GOALSETS[40];
+const MONTHLY = 625;
+const BOOK_SUM = 7588545;
+const RAISE = 1.04; // a raised deposit grows 4% each January, keeping up with the book’s inflation
+const STOCKS_FROM = 1926;
+const FUNDS_FROM = window.FUNDS.first;
+const LAST_YEAR = window.HIST.last;
+
+// inText: the name inside a sentence
 const SERIES = [
-  { key: "four", name: "Four funds", long: "Ramsey’s four funds, 25% each", first: F.first, r: (y) => T.reduce((a, t) => a + F.returns[t][y - F.first], 0) / T.length },
-  { key: "sp", name: "S&P 500 index", long: "the S&P 500 index (no costs)", first: Y0, r: (y) => H.stocks[y - H.first] },
-  { key: "vf", name: "VFINX", long: "VFINX, Vanguard 500 Index Fund", first: F.first, r: (y) => F.compare.SP[y - F.first] },
+  {
+    key: "four",
+    name: "Four funds",
+    inText: "the four funds",
+    first: FUNDS_FROM,
+    returnIn: fourFundReturn,
+  },
+  {
+    key: "sp",
+    name: "S&P 500 index",
+    inText: "the S&P 500",
+    first: STOCKS_FROM,
+    returnIn: stockReturn,
+  },
+  { key: "vf", name: "VFINX", inText: "VFINX", first: FUNDS_FROM, returnIn: vfinxReturn },
 ];
-// raise: the deposit grows 4% each January, keeping up with the book’s inflation
+const COLORS = categorical(SERIES.map((series) => series.name));
+const colorOf = (series) => COLORS.range[COLORS.domain.indexOf(series.name)];
+
+// ---------- state
+// early: show 1926–1976 too, S&P 500 only
+// raise: raise the deposit each January
 // len: 40 years saving, age 30 to 70 (the book), or 30 years, age 35 to 65
 // goal: "book" measures against the book’s figures; "custom" against a yearly rate the reader picks
 const state = { early: false, raise: false, len: 40, goal: "book", rate: 0.12 };
-const $ = (s) => document.querySelector(s);
-const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
-const pct = (r) => +(r * 100).toFixed(1) + "%";
 
-// Ramsey’s investment calculator: the yearly rate split into twelve equal months, each deposit added at the end of
-// its month. $625 a month for 40 years gives $7,352,983 at 12% and $5,375,079 at 11%, within $3 of the calculator.
-// deposits: one monthly amount per year
-function calc(deposits, apr) {
-  const m = apr / 12;
-  let v = 0;
-  for (let i = 0; i < deposits.length * 12; i++) v = v * (1 + m) + deposits[Math.floor(i / 12)];
-  return v;
-}
-// the calculator rate that turns these deposits into this balance
-function calcRate(deposits, B) {
-  let lo = -0.3, hi = 0.6;
-  for (let k = 0; k < 50; k++) { const x = (lo + hi) / 2; calc(deposits, x) > B ? (hi = x) : (lo = x); }
+// ---------- formats
+const millions = (v) => "$" + (v / 1e6).toFixed(2) + "M";
+/** To a tenth of a percent, without a trailing zero: 12%, 9.1% */
+const shortPct = (rate) => +(rate * 100).toFixed(1) + "%";
+/** In percent, rounded down to a tenth, for "at least" and "the best". */
+const floorTenth = (rate) => Math.floor(rate * 1000) / 10;
+const listOf = (items) => items.join(", ").replace(/, ([^,]*)$/, ", and $1");
+const depositText = () =>
+  state.raise ? `${money(MONTHLY)} a month, raised 4% a year` : `${money(MONTHLY)} a month`;
+
+// ---------- the model
+/** The rate between lo and hi where tooLow() stops being true, found by halving the gap. */
+function findRate(tooLow, lo, hi, steps) {
+  for (let i = 0; i < steps; i++) {
+    const middle = (lo + hi) / 2;
+    if (tooLow(middle)) lo = middle;
+    else hi = middle;
+  }
   return (lo + hi) / 2;
 }
-const schedule = () => { const d = []; let D = MONTHLY; for (let i = 0; i < YEARS; i++) { d.push(D); if (state.raise) D *= 1.04; } return d; };
-// the goal lines for a rate the reader picks: what the calculator promises, half of it, and a sixth
+
+/** The monthly deposit in each year of saving. */
+function depositSchedule(years, raise) {
+  const deposits = [];
+  let deposit = MONTHLY;
+  for (let i = 0; i < years; i++) {
+    deposits.push(deposit);
+    if (raise) deposit *= RAISE;
+  }
+  return deposits;
+}
+
+/** What $625 at the start of each month becomes at one monthly rate. */
+const steadyBalance = (monthly, months) =>
+  ((MONTHLY * (Math.pow(1 + monthly, months) - 1)) / monthly) * (1 + monthly);
+
+/** The same for a schedule of deposits, at one yearly rate spread evenly over the months. */
+function balanceAt(deposits, yearly) {
+  const monthly = monthlyRate(yearly);
+  let balance = 0;
+  for (const deposit of deposits) {
+    for (let month = 0; month < 12; month++) balance = (balance + deposit) * (1 + monthly);
+  }
+  return balance;
+}
+
+/**
+ * Ramsey’s investment calculator: the yearly rate split into twelve equal months, each deposit added at the end of
+ * its month. $625 a month for 40 years gives $7,352,983 at 12% and $5,375,079 at 11%, within $3 of the calculator.
+ */
+function calculatorBalance(deposits, yearly) {
+  const monthly = yearly / 12;
+  let balance = 0;
+  for (const deposit of deposits) {
+    for (let month = 0; month < 12; month++) balance = balance * (1 + monthly) + deposit;
+  }
+  return balance;
+}
+
+/** One saver: a deposit at the start of every month, each year’s return spread evenly over its months. */
+function save(series, start, years, raise) {
+  const deposits = depositSchedule(years, raise);
+  let balance = 0;
+  let prices = 1;
+  let deposited = 0;
+  deposits.forEach((deposit, i) => {
+    const monthly = monthlyRate(series.returnIn(start + i));
+    for (let month = 0; month < 12; month++) {
+      balance = (balance + deposit) * (1 + monthly);
+      deposited += deposit;
+    }
+    prices *= 1 + inflation(start + i);
+  });
+  return {
+    series,
+    start,
+    end: start + years - 1,
+    balance,
+    real: balance / prices, // in first-year dollars
+    // the steady rates that turn the same deposits into the same balance: a year’s growth, and the calculator’s way
+    rate: findRate((rate) => balanceAt(deposits, rate) <= balance, -0.2, 0.4, 60),
+    calculatorRate: findRate((rate) => calculatorBalance(deposits, rate) <= balance, -0.3, 0.6, 50),
+    deposited,
+    lastDeposit: deposits[years - 1],
+  };
+}
+
+const runCache = {};
+/**
+ * Every stretch, by series key, for the length, deposit and first year picked. They’re kept, so dragging the goal
+ * rate, which doesn’t change them, stays quick.
+ */
+function allRuns(from, lastStart) {
+  const { len, raise } = state;
+  const cacheKey = [len, raise, from].join("|");
+  runCache[cacheKey] ??= Object.fromEntries(
+    SERIES.map((series) => {
+      const starts = range(Math.max(series.first, from), lastStart);
+      return [series.key, starts.map((start) => save(series, start, len, raise))];
+    }),
+  );
+  return runCache[cacheKey];
+}
+
+// ---------- goals: three for each view, highest first (the full figure, half of it, a sixth)
+// name: in sentences; label: beside its line on the chart; short: in the tiles
+const GOALS_40 = [
+  { value: BOOK_SUM, label: "$7.59M, the book", name: "the book’s $7.59 million" },
+  { value: 4e6, label: "$4M, “half wrong”", name: "“half wrong”, $4 million", short: "$4 million" },
+  {
+    value: BOOK_SUM / 6,
+    label: "$1.26M, “six times wrong”",
+    name: "“six times wrong”, $1.26 million",
+  },
+];
+
+// The book’s own rate is the monthly growth that turns $625 at the start of each month for 40 years into $7,588,545
+// (about 1.0057% a month). A 30-year saver is measured against what that same rate gives over 30 years.
+const BOOK_MONTHLY_RATE = findRate((rate) => steadyBalance(rate, 480) < BOOK_SUM, 0.005, 0.02, 80);
+const BOOK_SUM_30 = steadyBalance(BOOK_MONTHLY_RATE, 360);
+const GOALS_30 = [
+  {
+    value: BOOK_SUM_30,
+    label: `${millions(BOOK_SUM_30)}, the book’s math`,
+    name: `the book’s math for 30 years, ${millions(BOOK_SUM_30)}`,
+  },
+  halfGoal(BOOK_SUM_30, `half the book’s math, ${millions(BOOK_SUM_30 / 2)}`),
+  sixthGoal(BOOK_SUM_30),
+];
+
+function halfGoal(total, short) {
+  const half = millions(total / 2);
+  return { value: total / 2, label: `${half}, half`, name: `half of that, ${half}`, short };
+}
+
+function sixthGoal(total) {
+  const sixth = millions(total / 6);
+  return { value: total / 6, label: `${sixth}, a sixth`, name: `a sixth of it, ${sixth}` };
+}
+
+/** For a rate the reader picks: what the calculator promises, half of it, and a sixth. */
 function customGoals() {
-  const t = calc(schedule(), state.rate), p = pct(state.rate);
+  const total = calculatorBalance(depositSchedule(state.len, state.raise), state.rate);
+  const rate = shortPct(state.rate);
   return [
-    { v: t, label: `${mill(t)}, ${p} a year`, name: `${mill(t)}, what ${p} a year promises`, short: `${p} a year, ${mill(t)}` },
-    { v: t / 2, label: `${mill(t / 2)}, half`, name: `half of that, ${mill(t / 2)}`, short: `half of ${p}, ${mill(t / 2)}` },
-    { v: t / 6, label: `${mill(t / 6)}, a sixth`, name: `a sixth of it, ${mill(t / 6)}` },
+    {
+      value: total,
+      label: `${millions(total)}, ${rate} a year`,
+      name: `${millions(total)}, what ${rate} a year promises`,
+      short: `${rate} a year, ${millions(total)}`,
+    },
+    halfGoal(total, `half of ${rate}, ${millions(total / 2)}`),
+    sixthGoal(total),
   ];
 }
 
-// one saver: $625 at the start of every month, each year’s return spread evenly over its months
-function save(s, st) {
-  let B = 0, P = 1, D = MONTHLY, put = 0;
-  const deposits = [];
-  for (let y = st; y < st + YEARS; y++) {
-    const m = Math.pow(1 + s.r(y), 1 / 12) - 1;
-    for (let j = 0; j < 12; j++) { B = (B + D) * (1 + m); put += D; }
-    deposits.push(D);
-    P *= 1 + H.infl[y - H.first];
-    if (state.raise) D *= 1.04;
-  }
-  // the steady yearly rate that would have turned the same deposits into the same balance
-  let lo = -0.2, hi = 0.4;
-  for (let k = 0; k < 60; k++) { const x = (lo + hi) / 2, mm = Math.pow(1 + x, 1 / 12) - 1; let v = 0; for (let i = 0; i < YEARS * 12; i++) v = (v + deposits[Math.floor(i / 12)]) * (1 + mm); v > B ? (hi = x) : (lo = x); }
-  return { s, st, end: st + YEARS - 1, B, real: B / P, rate: (lo + hi) / 2, apr: calcRate(deposits, B), put, lastD: deposits[YEARS - 1] };
+const countReached = (runs, goal) => runs.filter((run) => run.balance >= goal.value).length;
+
+/** The highest goal a stretch reached, in words. */
+function status(run, [full, half, sixth]) {
+  if (run.balance >= full.value) return `reached ${full.name}`;
+  if (run.balance >= half.value) return `reached ${half.name}`;
+  if (run.balance >= sixth.value) return `reached only ${sixth.name}`;
+  return `short of even ${sixth.name}`;
 }
-const reached = (o) => GOALS.filter((g) => o.B >= g.v).length; // 3 = the book’s figure, 2 = half, 1 = a sixth
 
-const COLORS = categorical(SERIES.map((s) => s.name));
-const colorOf = (s) => COLORS.range[COLORS.domain.indexOf(s.name)];
-const status = (o) => { const n = reached(o); return n === 3 ? `reached ${GOALS[0].name}` : n === 2 ? `reached ${GOALS[1].name}` : n === 1 ? `reached only ${GOALS[2].name}` : `short of even ${GOALS[2].name}`; };
-const and = (l) => l.join(", ").replace(/, ([^,]*)$/, ", and $1");
-
-const runCache = {}; // the stretches for one length, deposit and first year; the goal rate doesn’t change them
-const segs = {};
-function draw() {
-  YEARS = state.len;
+// ---------- drawing
+/** Everything the parts of the page draw from, worked out from the state. */
+function currentView() {
   const custom = state.goal === "custom";
-  GOALS = custom ? customGoals() : GOALSETS[YEARS];
-  segs.len.set(String(YEARS)); segs.deposit.set(state.raise ? "raise" : "flat"); segs.goal.set(state.goal);
-  $("#sv-rate-wrap").hidden = !custom;
-  $("#sv-rate-out").textContent = pct(state.rate);
-  const from = state.early ? Y0 : FROM, lastStart = LAST - YEARS + 1;
-  const forty = YEARS === 40;
-  const book = !custom;
-  $("#sv-note-flat").hidden = $("#sv-verdict-flat").hidden = !book || !forty || state.raise;
-  $("#sv-note-raise").hidden = $("#sv-verdict-raise").hidden = !book || !forty || !state.raise;
-  $("#sv-note-30-flat").hidden = !book || forty || state.raise;
-  $("#sv-note-30-raise").hidden = !book || forty || !state.raise;
-  $("#sv-note-custom").hidden = book;
-  const key = [YEARS, state.raise, from].join("|");
-  if (!runCache[key]) {
-    const r = {};
-    SERIES.forEach((s) => { r[s.key] = []; for (let st = Math.max(s.first, from); st <= lastStart; st++) r[s.key].push(save(s, st)); });
-    runCache[key] = r;
-  }
-  const runs = runCache[key];
+  const bookGoals = state.len === 40 ? GOALS_40 : GOALS_30;
+  const from = state.early ? STOCKS_FROM : FUNDS_FROM;
+  const lastStart = LAST_YEAR - state.len + 1;
+  return {
+    custom,
+    goals: custom ? customGoals() : bookGoals,
+    startYears: range(from, lastStart),
+    runs: allRuns(from, lastStart),
+  };
+}
 
-  // ---------- tiles: one per series, how many stretches reached the goal that matters most
-  const count = (l, i) => l.filter((o) => o.B >= GOALS[i].v).length;
-  const floor1 = (r) => Math.floor(r * 1000) / 10; // a rate, in percent, rounded down to a tenth
-  stats($("#sv-tiles"), SERIES.map((s) => {
-    const l = runs[s.key], from_to = `Saving from ${l[0].st}–${l[l.length - 1].st}.`;
-    if (custom) {
-      const lo = Math.min(...l.map((o) => o.apr)), hi = Math.max(...l.map((o) => o.apr));
-      return { label: `${s.name}: reached ${GOALS[0].short}`, value: `${count(l, 0)} of ${l.length}`,
-        compare: `<b>${count(l, 1)}</b> reached half. As a calculator rate, every stretch grew at least ${floor1(lo)}% a year, the best ${floor1(hi)}%. ${from_to}` };
-    }
-    return { label: `${s.name}: reached ${GOALS[1].short}`, value: `${count(l, 1)} of ${l.length}`,
-      compare: `<b>${count(l, 0)}</b> reached ${GOALS[0].name}; <b>${count(l, 2)}</b> beat ${mill(GOALS[2].v).replace("M", " million")}. ${from_to}` };
-  }));
-  if (custom) {
-    const depo = state.raise ? `${money(MONTHLY)} a month, raised 4% a year,` : `${money(MONTHLY)} a month`;
-    const nm = (s) => s.name.replace("S&P 500 index", "the S&P 500").replace("Four funds", "the four funds");
-    const reach = and(SERIES.map((s) => `${nm(s)} ${count(runs[s.key], 0)} of ${runs[s.key].length}`));
-    const every = and(SERIES.map((s) => `${nm(s)} ${floor1(Math.min(...runs[s.key].map((o) => o.apr)))}%`));
-    $("#sv-note-custom").innerHTML = esc(`Figured the way Ramsey’s investment calculator does it, with the yearly rate split into twelve equal months and each deposit added at the end of its month, ${depo} for ${YEARS} years at ${pct(state.rate)} a year comes to ${money(GOALS[0].v)}. Stretches that reached it: ${reach}. The highest rate every stretch reached: ${every}.`);
-  }
-
-  // ---------- the figure’s title states what the chart shows: how many stretches reached the top two goals
-  const all = Object.values(runs).flat(), n = all.length;
-  const c0 = all.filter((o) => o.B >= GOALS[0].v).length, c1 = all.filter((o) => o.B >= GOALS[1].v).length;
-  const top = custom ? `what ${pct(state.rate)} a year promises` : GOALS[0].name.replace(/^the book’s math for 30 years, /, "the book’s math, ");
-  $("#sv-title").textContent = (c0 ? `${c0} of ${n} stretches reached ${top}` : `No stretch reached ${top}`) +
-    (c1 > c0 ? `; ${c1} of ${n} reached ${custom ? "half of it" : GOALS[1].short}` : "");
-  $("#sv-sub").textContent = `Balance after ${YEARS} years of ${state.raise ? `${money(MONTHLY)} a month, raised 4% a year` : `${money(MONTHLY)} a month`}, by first year of saving, ` +
-    `in dollars of the year it ended. Dashed lines are ${custom ? "what that rate promises, half and a sixth" : "the book’s goals"}.`;
+function draw() {
+  const view = currentView();
+  drawControls(view);
+  showNotes(view);
+  drawTiles(view);
+  if (view.custom) drawCustomNote(view);
+  drawTitles(view);
   legend($("#sv-legend"), COLORS);
+  drawChart(view);
+  drawData(view);
+}
 
-  // ---------- chart: one group of bars per start year, against the goals
-  const years = Array.from({ length: lastStart - from + 1 }, (_, i) => String(from + i));
-  const rows = SERIES.flatMap((s) => runs[s.key].map((o) => ({ year: String(o.st), series: s.name, B: o.B, o })));
-  const hi = Math.ceil(Math.max(GOALS[0].v, ...all.map((o) => o.B)) / 1e6) * 1e6, step = hi > 8e6 ? 2e6 : 1e6;
-  const every = years.length > 20 ? 10 : years.length > 10 ? 5 : 1; // 30-year saving has 20 stretches: label every fifth
-  const M = { left: 56, right: 176 };
-  const last = years[years.length - 1];
-  // goal labels sit in the right margin, past the last group of bars: the band step is the plot width over n + padding
-  const goal = (v, label, opts = {}) => (size) => refLine(v, { label, at: last, dx: (size.width - M.left - M.right) / (years.length + 0.25) + 8, dy: 4, ...opts });
-  const goals = GOALS.map((g, i) => goal(g.v, g.label, { strong: i === 0, dy: i === 1 && forty && !custom ? -2 : 4 }));
+function drawControls({ custom }) {
+  switches.len.set(String(state.len));
+  switches.deposit.set(state.raise ? "raise" : "flat");
+  switches.goal.set(state.goal);
+  $("#sv-rate-wrap").hidden = !custom;
+  $("#sv-rate-out").textContent = shortPct(state.rate);
+}
+
+/** Shows the note and verdict written for this length, deposit and goal. */
+function showNotes({ custom }) {
+  const forty = state.len === 40;
+  const show = (selector, visible) => {
+    $(selector).hidden = !visible;
+  };
+  show("#sv-note-flat", !custom && forty && !state.raise);
+  show("#sv-verdict-flat", !custom && forty && !state.raise);
+  show("#sv-note-raise", !custom && forty && state.raise);
+  show("#sv-verdict-raise", !custom && forty && state.raise);
+  show("#sv-note-30-flat", !custom && !forty && !state.raise);
+  show("#sv-note-30-raise", !custom && !forty && state.raise);
+  show("#sv-note-custom", custom);
+}
+
+/** A tile for each series: how many stretches reached the goal that matters most. */
+function drawTiles({ custom, goals, runs }) {
+  const bookTile = (series, stretches) => {
+    const [full, half, sixth] = goals.map((goal) => countReached(stretches, goal));
+    return {
+      label: `${series.name}: reached ${goals[1].short}`,
+      value: `${half} of ${stretches.length}`,
+      compare: `<b>${full}</b> reached ${goals[0].name}; <b>${sixth}</b> beat ${millions(goals[2].value).replace("M", " million")}.`,
+    };
+  };
+  const customTile = (series, stretches) => {
+    const [full, half] = goals.map((goal) => countReached(stretches, goal));
+    const rates = stretches.map((run) => run.calculatorRate);
+    const lowest = floorTenth(Math.min(...rates));
+    const highest = floorTenth(Math.max(...rates));
+    return {
+      label: `${series.name}: reached ${goals[0].short}`,
+      value: `${full} of ${stretches.length}`,
+      compare: `<b>${half}</b> reached half. As a calculator rate, every stretch grew at least ${lowest}% a year, the best ${highest}%.`,
+    };
+  };
+  const tiles = SERIES.map((series) => {
+    const stretches = runs[series.key];
+    const tile = custom ? customTile(series, stretches) : bookTile(series, stretches);
+    const saving = `Saving from ${stretches[0].start}–${stretches.at(-1).start}.`;
+    return { ...tile, compare: `${tile.compare} ${saving}` };
+  });
+  stats($("#sv-tiles"), tiles);
+}
+
+function drawCustomNote({ goals, runs }) {
+  const reached = SERIES.map(({ key, inText }) => {
+    return `${inText} ${countReached(runs[key], goals[0])} of ${runs[key].length}`;
+  });
+  const lowest = SERIES.map(({ key, inText }) => {
+    return `${inText} ${floorTenth(Math.min(...runs[key].map((run) => run.calculatorRate)))}%`;
+  });
+  const deposits = depositText() + (state.raise ? "," : "");
+  $("#sv-note-custom").innerHTML = esc(
+    `Figured the way Ramsey’s investment calculator does it, with the yearly rate split into twelve equal months and each deposit added at the end of its month, ${deposits} for ${state.len} years at ${shortPct(state.rate)} a year comes to ${money(goals[0].value)}. Stretches that reached it: ${listOf(reached)}. The highest rate every stretch reached: ${listOf(lowest)}.`,
+  );
+}
+
+/** The figure’s title says what the chart shows: how many stretches reached the top two goals. */
+function drawTitles({ custom, goals, runs }) {
+  const all = Object.values(runs).flat();
+  const reachedFull = countReached(all, goals[0]);
+  const reachedHalf = countReached(all, goals[1]);
+  const full = custom
+    ? `what ${shortPct(state.rate)} a year promises`
+    : goals[0].name.replace(/^the book’s math for 30 years, /, "the book’s math, ");
+  const half = custom ? "half of it" : goals[1].short;
+
+  let title = `No stretch reached ${full}`;
+  if (reachedFull) title = `${reachedFull} of ${all.length} stretches reached ${full}`;
+  if (reachedHalf > reachedFull) title += `; ${reachedHalf} of ${all.length} reached ${half}`;
+  $("#sv-title").textContent = title;
+
+  const lines = custom ? "what that rate promises, half and a sixth" : "the book’s goals";
+  $("#sv-sub").textContent =
+    `Balance after ${state.len} years of ${depositText()}, by first year of saving, ` +
+    `in dollars of the year it ended. Dashed lines are ${lines}.`;
+}
+
+// ---------- chart: one group of bars per start year, against the goals
+const MARGIN = { left: 56, right: 176 };
+
+/** The goal lines, labeled in the right margin, past the last group of bars. */
+function goalLines({ custom, goals }, years) {
+  // the band step is the plot width over n + padding
+  const goalLine = (value, label, opts) => (size) =>
+    refLine(value, {
+      label,
+      at: years.at(-1),
+      dx: (size.width - MARGIN.left - MARGIN.right) / (years.length + 0.25) + 8,
+      ...opts,
+    });
+  const bookForty = state.len === 40 && !custom;
+  const lines = goals.map(({ value, label }, i) =>
+    goalLine(value, label, { strong: i === 0, dy: i === 1 && bookForty ? -2 : 4 }),
+  );
   // the book calls $4 million "half wrong", but half of its figure is $3.79 million
-  if (forty && !custom) goals.push(goal(HALF, "$3.79M, actually half", { dy: 12 }));
-  chart($("#sv"), barChart(rows, {
-    x: "year", y: "B", z: "series", group: true, domain: years, color: COLORS, margin: M,
-    valueAxis: valueAxis({ domain: [0, hi], nice: false, values: Array.from({ length: hi / step + 1 }, (_, i) => i * step), format: (v) => (v ? "$" + v / 1e6 + "M" : "$0") }),
-    bandAxis: slots(years, { axis: { label: every === 1 ? "Years saving" : "First year saving", ticks: { values: years.filter((y) => every === 1 || +y % every === 0), format: (y) => (every === 1 ? `${y}–${+y + YEARS - 1}` : y) } } }),
-    after: goals,
-    tip: tipRows((d, points) => {
-      const o0 = d.o;
-      return {
-        title: `Saving ${o0.st}–${o0.end}`,
-        rows: [
-          state.raise ? `${money(MONTHLY)} a month, raised 4% a year to ${money(o0.lastD)}; ${money(o0.put)} in all` : `${money(MONTHLY)} a month for ${YEARS} years, ${money(o0.put)} in all`,
-          ...points.map((p) => [`${p.datum.series}: ${status(p.datum.o)}`, money(p.datum.B), colorOf(p.datum.o.s)]),
-        ],
-      };
-    }),
-  }), { height: 340, label: `What $625 a month for ${YEARS} years became, for every ${YEARS}-year stretch shown, against ${GOALS.map((g) => g.name).join(", ")}` });
+  if (bookForty) lines.push(goalLine(BOOK_SUM / 2, "$3.79M, actually half", { dy: 12 }));
+  return lines;
+}
 
-  figureData($("#sv-fig"), rows.map((r) => r.o), [
-    { key: (o) => o.s.name, label: "Series" }, { key: (o) => `${o.st}–${o.end}`, label: "Saving" },
-    { key: "B", label: "Balance at the end", numeric: true, format: money },
-    { key: "real", label: "In first-year dollars", numeric: true, format: money },
-    { key: "rate", label: "Grew at, a year", numeric: true, format: (v) => (100 * v).toFixed(1) + "%" },
-    ...(custom ? [{ key: "apr", label: "As a calculator rate", numeric: true, format: (v) => (100 * v).toFixed(1) + "%" }] : []),
-    { key: (o) => status(o), label: "Goal" },
-  ], {
-    caption: `$625 a month for ${YEARS} years${state.raise ? ", raised 4% a year" : ""}, every stretch shown`, name: `saving-625-${YEARS}y${state.raise ? "-raised" : ""}`,
-    csv: rows.map(({ o }) => ({ series: o.s.name, first_year: o.st, last_year: o.end, deposited: Math.round(o.put), balance: Math.round(o.B), balance_first_year_dollars: Math.round(o.real), yearly_rate: +o.rate.toFixed(5), calculator_rate: +o.apr.toFixed(5) })),
+/** Labels every start year when there are few, else every fifth or tenth (30 years of saving has 20 stretches). */
+function yearSlots(years) {
+  let every = 1;
+  if (years.length > 10) every = 5;
+  if (years.length > 20) every = 10;
+  return slots(years, {
+    axis: {
+      label: every === 1 ? "Years saving" : "First year saving",
+      ticks: {
+        values: years.filter((year) => +year % every === 0),
+        format: (year) => (every === 1 ? `${year}–${+year + state.len - 1}` : year),
+      },
+    },
   });
 }
 
-segs.len = segmented($("#sv-len"), { onChange: (v) => { state.len = +v; draw(); } });
-segs.deposit = segmented($("#sv-deposit"), { onChange: (v) => { state.raise = v === "raise"; draw(); } });
-segs.goal = segmented($("#sv-goal"), { onChange: (v) => { state.goal = v; draw(); } });
-$("#sv-early").addEventListener("change", (e) => { state.early = e.target.checked; draw(); });
-$("#sv-rate").addEventListener("input", (e) => { state.rate = +e.target.value / 100; draw(); });
-// links in the text set the chart to what they describe, e.g. data-sv='{"goal":"custom","rate":9.1,"early":true}'
-document.querySelectorAll("[data-sv]").forEach((a) => a.addEventListener("click", (e) => {
-  e.preventDefault();
-  const v = JSON.parse(a.dataset.sv);
-  if (v.rate != null) { state.rate = v.rate / 100; $("#sv-rate").value = v.rate; }
-  for (const k of ["goal", "early", "len", "raise"]) if (k in v) state[k] = v[k];
-  $("#sv-early").checked = state.early;
+function balanceAxis(goals, rows) {
+  const top = Math.ceil(Math.max(goals[0].value, ...rows.map((row) => row.balance)) / 1e6) * 1e6;
+  const step = top > 8e6 ? 2e6 : 1e6;
+  return valueAxis({
+    domain: [0, top],
+    nice: false,
+    values: Array.from({ length: top / step + 1 }, (_, i) => i * step),
+    format: (v) => (v ? "$" + v / 1e6 + "M" : "$0"),
+  });
+}
+
+function stretchTip(run, points, goals) {
+  const deposited = `${money(run.deposited)} in all`;
+  return {
+    title: `Saving ${run.start}–${run.end}`,
+    rows: [
+      state.raise
+        ? `${depositText()} to ${money(run.lastDeposit)}; ${deposited}`
+        : `${depositText()} for ${state.len} years, ${deposited}`,
+      ...points.map(({ datum }) => [
+        `${datum.series}: ${status(datum.run, goals)}`,
+        money(datum.balance),
+        colorOf(datum.run.series),
+      ]),
+    ],
+  };
+}
+
+function drawChart(view) {
+  const { goals, runs } = view;
+  const years = view.startYears.map(String);
+  const rows = SERIES.flatMap((series) =>
+    runs[series.key].map((run) => ({
+      year: String(run.start),
+      series: series.name,
+      balance: run.balance,
+      run,
+    })),
+  );
+  const bars = barChart(rows, {
+    x: "year",
+    y: "balance",
+    z: "series",
+    group: true,
+    domain: years,
+    color: COLORS,
+    margin: MARGIN,
+    valueAxis: balanceAxis(goals, rows),
+    bandAxis: yearSlots(years),
+    after: goalLines(view, years),
+    tip: tipRows((d, points) => stretchTip(d.run, points, goals)),
+  });
+  const goalNames = goals.map((goal) => goal.name).join(", ");
+  chart($("#sv"), bars, {
+    height: 340,
+    label: `What $625 a month for ${state.len} years became, for every ${state.len}-year stretch shown, against ${goalNames}`,
+  });
+}
+
+// ---------- the folded data table, and the PNG and CSV buttons
+function drawData({ custom, goals, runs }) {
+  const rows = SERIES.flatMap((series) => runs[series.key]);
+  const yearlyRate = (v) => pct(v); // a column’s format also gets the row, which pct() would take for digits
+  const columns = [
+    { key: (run) => run.series.name, label: "Series" },
+    { key: (run) => `${run.start}–${run.end}`, label: "Saving" },
+    { key: "balance", label: "Balance at the end", numeric: true, format: money },
+    { key: "real", label: "In first-year dollars", numeric: true, format: money },
+    { key: "rate", label: "Grew at, a year", numeric: true, format: yearlyRate },
+  ];
+  if (custom) {
+    const label = "As a calculator rate";
+    columns.push({ key: "calculatorRate", label, numeric: true, format: yearlyRate });
+  }
+  columns.push({ key: (run) => status(run, goals), label: "Goal" });
+
+  figureData($("#sv-fig"), rows, columns, {
+    caption: `$625 a month for ${state.len} years${state.raise ? ", raised 4% a year" : ""}, every stretch shown`,
+    name: `saving-625-${state.len}y${state.raise ? "-raised" : ""}`,
+    csv: rows.map((run) => ({
+      series: run.series.name,
+      first_year: run.start,
+      last_year: run.end,
+      deposited: Math.round(run.deposited),
+      balance: Math.round(run.balance),
+      balance_first_year_dollars: Math.round(run.real),
+      yearly_rate: +run.rate.toFixed(5),
+      calculator_rate: +run.calculatorRate.toFixed(5),
+    })),
+  });
+}
+
+// ---------- controls
+/** Changes some of the state and redraws. */
+function update(changes) {
+  Object.assign(state, changes);
   draw();
+}
+
+const switches = {
+  len: segmented($("#sv-len"), { onChange: (value) => update({ len: +value }) }),
+  deposit: segmented($("#sv-deposit"), {
+    onChange: (value) => update({ raise: value === "raise" }),
+  }),
+  goal: segmented($("#sv-goal"), { onChange: (value) => update({ goal: value }) }),
+};
+$("#sv-early").addEventListener("change", (e) => update({ early: e.target.checked }));
+$("#sv-rate").addEventListener("input", (e) => update({ rate: +e.target.value / 100 }));
+
+// Links in the text set the chart to what they describe, e.g. data-sv='{"goal":"custom","rate":9.1,"early":true}'.
+// Their keys are the state’s, with the rate in percent.
+function followLink(link) {
+  const { rate, ...changes } = JSON.parse(link.dataset.sv);
+  if (rate != null) {
+    changes.rate = rate / 100;
+    $("#sv-rate").value = rate;
+  }
+  update(changes);
+  $("#sv-early").checked = state.early;
   $("#h-results").scrollIntoView({ behavior: "smooth", block: "start" });
-}));
+}
+document.querySelectorAll("[data-sv]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    followLink(link);
+  });
+});
+
 draw();

@@ -1,18 +1,72 @@
 // Prints every figure the cards use: node social/check.js
-const vm = require("vm"), fs = require("fs"), path = require("path");
-const dir = path.join(__dirname, "..");
-globalThis.window = globalThis;
-for (const f of ["data.js"]) vm.runInThisContext(fs.readFileSync(path.join(dir, f), "utf8"));
-delete globalThis.window;
-const M = require("./models.js");
-const p = (v, d = 1) => (100 * v).toFixed(d) + "%", $ = (v) => "$" + Math.round(v).toLocaleString("en-US");
-const { inflation: I, returns: R, timing: Tm } = M;
-console.log("INFLATION 1926-" + M.LAST, p(I.century), "| before", p(I.before), "| 1973-2002", p(I.seventies), "| since", p(I.since));
-console.log("  years above 4%:", I.above.length, "of", I.years.length, "| since book:", I.aboveSince.join(","));
-for (const n of [5, 10, 30, 40]) { const w = I.roll[n], up = w.filter((o) => o.v > 0.04), l = w[w.length - 1]; console.log("  " + n + "y stretches above 4%:", up.length, "of", w.length, "| last above ends", up.length ? up[up.length - 1].end : "-", "| latest", l.start + "-" + l.end, p(l.v)); }
-console.log("RETURNS S&P 1926-2002 avg", p(R.spBefore.avg), "cagr", p(R.spBefore.cagr), "| since avg", p(R.spSince.avg), "cagr", p(R.spSince.cagr));
-console.log("  $10k 1926-2002 actual", $(R.tenK.actual), "at avg", $(R.tenK.atAvg));
-console.log("TIMING safe", p(Tm.safeRate, 2), $(Tm.safe.first), "| monthly 8% gone yr", Tm.monthly.gone, "| jan1 gone yr", Tm.jan1.gone, "| safe gone", Tm.safe.gone, "| need for 40k", $(Tm.needFor40k), "| yr1 growth", p(Tm.firstYearGrowth, 2));
-console.log("BREAKOUTS need", $(Tm.need));
-Tm.TIMINGS.forEach((t) => console.log(" ", t.name.padEnd(20), "factor", t.factor.toFixed(4), "safe", p(t.safeRate, 2), $(t.safeRate * 5e5), "| year-one end", $(t.end1), "short", $(Tm.need - t.end1), "| start needed", $(t.startNeeded), "| 8% lasts to year", t.gone, "| path end", $(t.path[t.path.length - 1][1])));
-console.log("  months", Tm.months.map((v) => p(v, 2)).join(" "), "avg", p(Tm.months.reduce((a, b) => a + b) / 12, 2));
+globalThis.window = globalThis; // data.js sets window.HIST
+require("../data.js");
+const { BOOK, LAST, inflation, returns, perfectWorld } = require("./models.js");
+
+const pct = (v, digits = 1) => (100 * v).toFixed(digits) + "%";
+const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+/** Prints its parts on one line, with a bar between them. */
+const print = (...parts) => console.log(parts.join(" | "));
+
+function printInflation() {
+  const { century, before, seventies, since, years, above, aboveSince, stretches } = inflation;
+  print(
+    `INFLATION 1926-${LAST} ${pct(century)}`,
+    `before ${pct(before)}`,
+    `1973-2002 ${pct(seventies)}`,
+    `since ${pct(since)}`,
+  );
+  print(
+    `  years above 4%: ${above.length} of ${years.length}`,
+    `since book: ${aboveSince.join(",")}`,
+  );
+  for (const [n, all] of Object.entries(stretches)) {
+    const hot = all.filter((s) => s.rate > BOOK.inflation);
+    const latest = all.at(-1);
+    print(
+      `  ${n}y stretches above 4%: ${hot.length} of ${all.length}`,
+      `last above ends ${hot.length ? hot.at(-1).end : "-"}`,
+      `latest ${latest.start}-${latest.end} ${pct(latest.rate)}`,
+    );
+  }
+}
+
+function printReturns() {
+  const { before, since, tenThousand } = returns;
+  print(
+    `RETURNS S&P 1926-2002 avg ${pct(before.average)} cagr ${pct(before.compounded)}`,
+    `since avg ${pct(since.average)} cagr ${pct(since.compounded)}`,
+  );
+  print(
+    `  $10k 1926-2002 actual ${money(tenThousand.actual)} at avg ${money(tenThousand.atAverage)}`,
+  );
+}
+
+function printPerfectWorld() {
+  const { safeRate, safe, monthly, january, yearOneTarget } = perfectWorld;
+  print(
+    `TIMING safe ${pct(safeRate, 2)} ${money(safe.firstYearPay)}`,
+    `monthly 8% gone yr ${monthly.gone}`,
+    `jan1 gone yr ${january.gone}`,
+    `safe gone ${safe.gone}`,
+    `need for 40k ${money(perfectWorld.nestEggNeeded)}`,
+    `yr1 growth ${pct(perfectWorld.firstYearGrowth, 2)}`,
+  );
+  print(`BREAKOUTS need ${money(yearOneTarget)}`);
+  for (const t of perfectWorld.timings) {
+    const short = yearOneTarget - t.yearOneEnd;
+    print(
+      `  ${t.name.padEnd(20)} factor ${t.factor.toFixed(4)} safe ${pct(t.safeRate, 2)} ${money(t.safeRate * BOOK.nestEgg)}`,
+      `year-one end ${money(t.yearOneEnd)} short ${money(short)}`,
+      `start needed ${money(t.nestEggNeeded)}`,
+      `8% lasts to year ${t.gone}`,
+      `path end ${money(t.yearOnePath.at(-1)[1])}`,
+    );
+  }
+  const months = perfectWorld.missedGrowth.map((v) => pct(v, 2)).join(" ");
+  print(`  months ${months} avg ${pct(perfectWorld.averageMissed, 2)}`);
+}
+
+printInflation();
+printReturns();
+printPerfectWorld();

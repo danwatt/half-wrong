@@ -6,6 +6,10 @@
 import { themeToggle, footnotes } from "./vendor/bluebonnet-1.2/bluebonnet-report.js";
 
 const toggle = document.getElementById("theme");
-if (toggle) themeToggle(toggle, { key: "retire-theme", onChange: () => dispatchEvent(new Event("themechange")) });
+if (toggle)
+  themeToggle(toggle, {
+    key: "retire-theme",
+    onChange: () => dispatchEvent(new Event("themechange")),
+  });
 
 if (document.querySelector(".bb-fn")) footnotes();

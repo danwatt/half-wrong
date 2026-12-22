@@ -1,93 +1,170 @@
 // Every number on the social cards, computed from the same data and the same rules as ../inflation/, ../averages/
-// and ../year-one/. Reads HIST (../data.js). Nothing here is typed in by hand except the book's own figures
+// and ../year-one/. Reads HIST (../data.js). Nothing here is typed in by hand except the book’s own figures
 // (12%, 4%, 8%, $500,000, $40,000).
-// Runs in the browser (window.MODELS) and in Node (module.exports) so check.js can print every figure.
+// Runs in the browser (window.MODELS) and in Node (module.exports) so check.js can print every figure. That makes it
+// a classic script with its own copies of the helpers in common.js.
 (function (root) {
   "use strict";
-  const H = root.HIST;
-  const LAST = H.last, Y0 = 1926;
-  const BOOK = { ret: 0.12, infl: 0.04, draw: 0.08, start: 5e5, first: 4e4, year: 2003 };
+  const { HIST } = root;
+  const FIRST = 1926; // the S&P 500’s record starts here
+  const LAST = HIST.last;
+  const BOOK = { year: 2003, inflation: 0.04, draw: 0.08, nestEgg: 5e5, firstYearPay: 4e4 };
+  const YEARLY_GROWTH = 1.12; // the book’s 12%; written whole because 1 + 0.12 isn’t quite 1.12 in floating point
 
-  const infl = (y) => H.infl[y - H.first];
-  const SERIES = {
-    sp: { key: "sp", name: "S&P 500", long: "S&P 500 index, dividends reinvested, no costs", first: Y0, r: (y) => H.stocks[y - H.first] },
-  };
-  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const stockReturn = (year) => HIST.stocks[year - HIST.first];
+  const inflationIn = (year) => HIST.infl[year - HIST.first];
+
+  // ---------- arithmetic
+  const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  const sum = (values) => values.reduce((total, v) => total + v, 0);
+  /** What $1 becomes after a run of yearly returns. */
+  const growth = (rates) => rates.reduce((product, r) => product * (1 + r), 1);
+  /** The steady yearly rate that ends in the same place as these returns. */
+  const compoundRate = (rates) => Math.pow(growth(rates), 1 / rates.length) - 1;
 
   // ---------- inflation
-  const inflRate = (a, b) => Math.pow(range(a, b).reduce((p, y) => p * (1 + infl(y)), 1), 1 / (b - a + 1)) - 1;
+  const inflationRate = (from, to) => compoundRate(range(from, to).map(inflationIn));
+  const aboveBook = (year) => inflationIn(year) > BOOK.inflation;
+  /** Every stretch of n years since 1926, placed at the year it ends. */
+  const inflationStretches = (n) =>
+    range(FIRST + n - 1, LAST).map((end) => {
+      const start = end - n + 1;
+      return { start, end, rate: inflationRate(start, end) };
+    });
+
   const inflation = {
-    years: range(Y0, LAST).map((y) => ({ y, v: infl(y), roll: y - 9 >= Y0 ? inflRate(y - 9, y) : null })),
-    century: inflRate(Y0, LAST), before: inflRate(Y0, BOOK.year - 1), since: inflRate(BOOK.year, LAST), seventies: inflRate(1973, BOOK.year - 1),
-    above: range(Y0, LAST).filter((y) => infl(y) > BOOK.infl),
-    aboveSince: range(BOOK.year, LAST).filter((y) => infl(y) > BOOK.infl),
-    // every 5, 10, 30 and 40-year stretch since 1926, placed at the year it ends
-    roll: Object.fromEntries([5, 10, 30, 40].map((n) => [n, range(Y0 + n - 1, LAST).map((end) => ({ start: end - n + 1, end, v: inflRate(end - n + 1, end) }))])),
+    years: range(FIRST, LAST).map((year) => ({ year, rate: inflationIn(year) })),
+    century: inflationRate(FIRST, LAST),
+    before: inflationRate(FIRST, BOOK.year - 1),
+    since: inflationRate(BOOK.year, LAST),
+    seventies: inflationRate(1973, BOOK.year - 1),
+    above: range(FIRST, LAST).filter(aboveBook),
+    aboveSince: range(BOOK.year, LAST).filter(aboveBook),
+    stretches: Object.fromEntries([5, 10, 30, 40].map((n) => [n, inflationStretches(n)])),
   };
 
   // ---------- returns: simple average against compounded
-  function stretch(s, a, b) {
-    const r = range(a, b).map(s.r), g = r.reduce((p, v) => p * (1 + v), 1);
-    return { a, b, n: r.length, avg: r.reduce((t, v) => t + v, 0) / r.length, cagr: Math.pow(g, 1 / r.length) - 1, grow: g };
+  function stockStretch(from, to) {
+    const yearly = range(from, to).map(stockReturn);
+    return {
+      years: yearly.length,
+      average: sum(yearly) / yearly.length,
+      compounded: compoundRate(yearly),
+      growth: growth(yearly),
+    };
   }
-  const returns = { spBefore: stretch(SERIES.sp, Y0, BOOK.year - 1), spSince: stretch(SERIES.sp, BOOK.year, LAST) };
-  // $10,000 from 1926 through 2002: at what it compounded, and at a steady simple average
-  returns.tenK = { actual: 1e4 * returns.spBefore.grow, atAvg: 1e4 * Math.pow(1 + returns.spBefore.avg, returns.spBefore.n) };
+  const before = stockStretch(FIRST, BOOK.year - 1);
+  const returns = {
+    before,
+    since: stockStretch(BOOK.year, LAST),
+    // $10,000 from 1926 through 2002: at what it compounded, and at a steady simple average
+    tenThousand: {
+      actual: 1e4 * before.growth,
+      atAverage: 1e4 * Math.pow(1 + before.average, before.years),
+    },
+  };
 
   // ---------- the perfect world: 12% and 4% every year, $40,000 from $500,000 raised 4% each January
-  const m12 = Math.pow(1.12, 1 / 12) - 1;
-  const FAC = ((1 + m12) * (Math.pow(1 + m12, 12) - 1)) / (12 * m12); // a dollar paid monthly misses this much growth
-  const monthlyStep = (B, W) => { for (let k = 0; k < 12; k++) B = (B - W / 12) * (1 + m12); return B; };
-  function perfect(first, step, limit = 150) {
-    let B = BOOK.start, W = first, gone = null; const bal = [B], real = [B];
-    for (let y = 1; y <= limit && gone == null; y++) {
-      B = step(B, W); if (B <= 0) { gone = y; B = 0; }
-      bal.push(B); real.push(B / Math.pow(1 + BOOK.infl, y)); W *= 1 + BOOK.infl;
-    }
-    return { first, bal, real, gone };
+  const monthlyRate = Math.pow(YEARLY_GROWTH, 1 / 12) - 1;
+  // a dollar a year paid monthly, at the start of each month, costs the balance this much by December 31
+  const monthlyFactor =
+    ((1 + monthlyRate) * (Math.pow(1 + monthlyRate, 12) - 1)) / (12 * monthlyRate);
+  const safeRate = BOOK.draw / monthlyFactor;
+
+  /** A year of twelve checks, each paid at the start of its month. */
+  function spendMonthly(balance, pay) {
+    for (let month = 0; month < 12; month++) balance = (balance - pay / 12) * (1 + monthlyRate);
+    return balance;
   }
-  const timing = {
-    safeRate: BOOK.draw / FAC,
-    monthly: perfect(BOOK.first, monthlyStep),
-    jan1: perfect(BOOK.first, (B, W) => (B - W) * 1.12),
-    safe: perfect((BOOK.draw / FAC) * BOOK.start, monthlyStep),
-    needFor40k: BOOK.first / (BOOK.draw / FAC),
-    firstYearGrowth: null,
-  };
-  timing.firstYearGrowth = monthlyStep(BOOK.start, BOOK.first) / BOOK.start - 1; // about 3.5%, not 4%
+  const spendInJanuary = (balance, pay) => (balance - pay) * YEARLY_GROWTH;
 
-  // ---------- breakouts of the perfect world
-  // Everything in it scales by 1.04 a year, so a plan keeps up forever exactly when year one ends at $520,000.
-  // A payment made `t` of a year before December 31 would have grown 1.12^t by then; the "factor" is the average over
-  // the year's payments, and the most you can spend is 8% ÷ factor. (12% − 4% = 8% is exact for a December 31 draw.)
-  const TIMINGS = [
-    { key: "dec", name: "All on December 31", short: "Dec 31", times: [0] },
-    { key: "month", name: "Monthly", short: "Monthly", times: range(1, 12).map((k) => (13 - k) / 12) },
-    { key: "jan", name: "All on January 1", short: "Jan 1", times: [1] },
-  ];
-  const need = BOOK.start * (1 + BOOK.infl);
-  TIMINGS.forEach((t) => {
-    t.factor = t.times.reduce((a, s) => a + Math.pow(1.12, s), 0) / t.times.length;
-    t.safeRate = BOOK.draw / t.factor;
-    t.end1 = BOOK.start * 1.12 - BOOK.first * t.factor; // after year one with the book's $40,000
-    t.startNeeded = BOOK.start * t.factor; // to take $40,000 this way and still end the year up 4%
-    // the path through year one at month ends, with drops where payments leave
-    const pts = [[0, BOOK.start]]; let B = BOOK.start;
-    for (let k = 0; k < 12; k++) {
-      const pay = t.times.filter((s) => Math.abs(s - (12 - k) / 12) < 1e-9).length * BOOK.first / t.times.length;
-      if (pay) { B -= pay; pts.push([k, B]); }
-      B *= 1 + m12; pts.push([k + 1, B]);
+  /**
+   * A retirement in the perfect world. spendYear(balance, pay) returns the balance a year later. real: the balance
+   * after inflation, at the start and at the end of each year. gone: the year the money runs out, or null
+   * if it lasts 150.
+   */
+  function retire(firstYearPay, spendYear) {
+    let balance = BOOK.nestEgg;
+    let pay = firstYearPay;
+    let gone = null;
+    const real = [balance];
+    for (let year = 1; year <= 150 && gone == null; year++) {
+      balance = spendYear(balance, pay);
+      if (balance <= 0) {
+        gone = year;
+        balance = 0;
+      }
+      real.push(balance / Math.pow(1 + BOOK.inflation, year));
+      pay *= 1 + BOOK.inflation;
     }
-    if (t.key === "dec") { t.before = B; B -= BOOK.first; pts.push([12, B]); }
-    t.path = pts;
-    // how long the book's 8% lasts this way, raised 4% a year
-    const step = (Bal, W) => { let b = Bal; for (let k = 0; k < 12; k++) { b -= t.times.filter((s) => Math.abs(s - (12 - k) / 12) < 1e-9).length * W / t.times.length; b *= 1 + m12; } return t.key === "dec" ? b - W : b; };
-    t.gone = perfect(BOOK.first, step).gone;
-  });
-  // months' payments: what each would have grown to by December (the bars behind the 1.0639)
-  const months = range(1, 12).map((k) => Math.pow(1 + m12, 13 - k) - 1);
-  Object.assign(timing, { TIMINGS, need, months, FAC, m12 });
+    return { firstYearPay, real, gone };
+  }
 
-  const MODELS = { BOOK, LAST, Y0, SERIES, inflation, returns, timing, stretch };
-  if (typeof module !== "undefined") module.exports = MODELS; else root.MODELS = MODELS;
+  // ---------- when in the year the money leaves
+  // Everything in the perfect world scales by 1.04 a year, so a plan keeps up forever exactly when year one ends at
+  // $520,000. A payment made `t` of a year before December 31 would have grown 1.12^t by then; the factor is the
+  // average over the year’s payments, and the most you can spend is 8% ÷ factor. (12% − 4% = 8% is exact for a
+  // December 31 draw.)
+
+  /** One year of month ends as [month, balance], with drops where payments leave. times: years before December 31. */
+  function yearPath(times, balance, pay) {
+    const path = [[0, balance]];
+    for (let month = 0; month <= 12; month++) {
+      const due = times.filter((t) => Math.abs(t - (12 - month) / 12) < 1e-9).length;
+      if (due) {
+        balance -= (due * pay) / times.length;
+        path.push([month, balance]);
+      }
+      if (month < 12) {
+        balance *= 1 + monthlyRate;
+        path.push([month + 1, balance]);
+      }
+    }
+    return path;
+  }
+
+  function describeTiming({ key, name, times }) {
+    const factor = sum(times.map((t) => Math.pow(YEARLY_GROWTH, t))) / times.length;
+    const spendYear = (balance, pay) => yearPath(times, balance, pay).at(-1)[1];
+    return {
+      key,
+      name,
+      times,
+      factor,
+      safeRate: BOOK.draw / factor,
+      // after year one with the book’s $40,000
+      yearOneEnd: BOOK.nestEgg * YEARLY_GROWTH - BOOK.firstYearPay * factor,
+      yearOnePath: yearPath(times, BOOK.nestEgg, BOOK.firstYearPay),
+      // to take $40,000 this way and still end the year up 4%
+      nestEggNeeded: BOOK.nestEgg * factor,
+      // how long the book’s 8% lasts this way, raised 4% a year
+      gone: retire(BOOK.firstYearPay, spendYear).gone,
+    };
+  }
+
+  // what each month’s check would have grown by December 31 (the bars behind the 1.0639)
+  const missedGrowth = range(1, 12).map((month) => Math.pow(1 + monthlyRate, 13 - month) - 1);
+
+  const perfectWorld = {
+    monthlyRate,
+    monthlyFactor,
+    safeRate,
+    monthly: retire(BOOK.firstYearPay, spendMonthly),
+    january: retire(BOOK.firstYearPay, spendInJanuary),
+    safe: retire(safeRate * BOOK.nestEgg, spendMonthly),
+    nestEggNeeded: BOOK.firstYearPay / safeRate,
+    firstYearGrowth: spendMonthly(BOOK.nestEgg, BOOK.firstYearPay) / BOOK.nestEgg - 1, // about 3.5%, not 4%
+    yearOneTarget: BOOK.nestEgg * (1 + BOOK.inflation),
+    timings: [
+      { key: "december", name: "All on December 31", times: [0] },
+      { key: "monthly", name: "Monthly", times: range(1, 12).map((month) => (13 - month) / 12) },
+      { key: "january", name: "All on January 1", times: [1] },
+    ].map(describeTiming),
+    missedGrowth,
+    averageMissed: sum(missedGrowth) / 12,
+  };
+
+  const MODELS = { BOOK, FIRST, LAST, inflation, returns, perfectWorld };
+  if (typeof module !== "undefined") module.exports = MODELS;
+  else root.MODELS = MODELS;
 })(typeof window !== "undefined" ? window : globalThis);

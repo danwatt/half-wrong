@@ -14,12 +14,12 @@ import {
 const BOOK = 2003;
 
 // ---------- colors
-// Gains on the Big Sky diverging blues (div-5..7), losses in the site’s loss red (chart-5), deeper for bigger losses,
+// Gains on the Big Sky diverging blues (div-5..7), losses in the site’s loss red (chart-3), deeper for bigger losses,
 // so "blue years gained, red years lost" holds.
 const lossRed = (percent) =>
-  `color-mix(in srgb, var(--chart-5) ${percent}%, var(--surface-raised))`;
+  `color-mix(in srgb, var(--chart-3) ${percent}%, var(--surface-raised))`;
 const BUCKETS = [
-  { below: -0.2, color: "var(--chart-5)", label: "−20% or worse" },
+  { below: -0.2, color: "var(--chart-3)", label: "−20% or worse" },
   { below: -0.1, color: lossRed(65), label: "−20 to −10%" },
   { below: 0, color: lossRed(35), label: "−10 to 0%" },
   { below: 0.1, color: "var(--chart-div-5)", label: "0 to 10%" },

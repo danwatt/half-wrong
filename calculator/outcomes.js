@@ -23,12 +23,12 @@ export function readColors() {
     return getComputedStyle(probe).color;
   };
   COLORS.kept = resolve(cssVar("chart-1")); // azure
-  COLORS.out = resolve(cssVar("chart-5")); // red
+  COLORS.out = resolve(cssVar("chart-3")); // red
   // a pale red
   COLORS.shrank = resolve(
-    `color-mix(in srgb, ${cssVar("chart-5")} 35%, ${cssVar("surface-raised")})`,
+    `color-mix(in srgb, ${cssVar("chart-3")} 35%, ${cssVar("surface-raised")})`,
   );
-  COLORS.saving = resolve(cssVar("chart-3")); // teal: saving bars in the mix, which have no one outcome
+  COLORS.saving = resolve(cssVar("chart-5")); // teal: saving bars in the mix, which have no one outcome
   probe.remove();
 }
 

@@ -27,7 +27,7 @@ const SERIES = [...FUNDS, MIX];
 // teal
 const COLORS = {
   domain: SERIES.map((s) => s.label),
-  range: [1, 5, 6, 8, 3].map((n) => `var(--chart-${n})`),
+  range: [1, 3, 15, 7, 5].map((n) => `var(--chart-${n})`),
 };
 const colorOf = (name) => COLORS.range[COLORS.domain.indexOf(name)];
 

@@ -202,9 +202,9 @@ const promiseName = () => (yearly() ? "12% a year" : "1% a month");
 /** "$50 a month for 50 years" */
 const planName = () => `${money(state.amt)} ${perPeriod()} for ${years(state.pay)}`;
 
-// ---------- color: at or above the promise toward chart-1 (azure), below toward chart-5 (red)
+// ---------- color: at or above the promise toward chart-1 (azure), below toward chart-3 (red)
 const HIT = "var(--chart-1)";
-const MISS = "var(--chart-5)";
+const MISS = "var(--chart-3)";
 const INK = "var(--ink)";
 const FAINT = "var(--ink-muted)";
 
@@ -226,7 +226,7 @@ function readPalette() {
   palette = {
     surface: tokenRGB("surface-raised"),
     hit: tokenRGB("chart-1"),
-    miss: tokenRGB("chart-5"),
+    miss: tokenRGB("chart-3"),
   };
 }
 const mix = (from, to, amount) =>

@@ -51,7 +51,11 @@ const SERIES = [
   },
   { key: "vf", name: "VFINX", inText: "VFINX", first: FUNDS_FROM, returnIn: vfinxReturn },
 ];
-const COLORS = categorical(SERIES.map((series) => series.name));
+// the same colors as the retirement chart in eight/: VFINX is teal, since red reads as a loss
+const COLORS = {
+  domain: SERIES.map((series) => series.name),
+  range: ["var(--chart-1)", "var(--chart-2)", "var(--chart-5)"],
+};
 const colorOf = (series) => COLORS.range[COLORS.domain.indexOf(series.name)];
 
 // ---------- state

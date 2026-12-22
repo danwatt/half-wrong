@@ -208,7 +208,7 @@ const filingLink = (fund, year, life, filing) => ({
 
 // ---------- tips
 const statusHTML = (reached, text) =>
-  `<span style="color:var(--${reached ? "chart-1" : "chart-5"});font-weight:600">${text}</span>`;
+  `<span style="color:var(--${reached ? "chart-1" : "chart-3"});font-weight:600">${text}</span>`;
 
 function windowTip(series, win) {
   // a single year has one return: average, compound, best and worst are all the same number

@@ -6,7 +6,7 @@
 <title>Funds’ rate vs saver’s rate · What if I am Half-Wrong?</title>
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/bluebonnet.css">
 <link rel="stylesheet" href="../vendor/bluebonnet-1.2/palettes/big-sky.css">
-<link rel="stylesheet" href="../style.css?v=27">
+<link rel="stylesheet" href="../style.css?v=28">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Math&display=swap">
 <!-- TanStack Charts for bluebonnet-marks.js, pinned to the version Bluebonnet 1.2 is built against -->
 <script type="importmap">
@@ -30,14 +30,14 @@
      chart() with refLine() rates and figureData(), table() for every run. */
   .sr-rate { text-align: right; font: 600 1.75rem/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
   .sr-rate small { display: block; margin-top: var(--space-1); font: var(--text-caption); color: var(--ink-muted); }
-  .sr-rate--saver { color: var(--chart-3); }
+  .sr-rate--saver { color: var(--chart-5); }
   @media (max-width: 640px) { .sr-rate { text-align: left; } }
   .sr-readout { min-height: 2.9em; }
   .sr-all { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-6); align-items: start; margin-top: var(--space-4); }
   .sr-all h3 { margin: 0; font: var(--text-h3); }
   .sr-all h3 small { margin-left: var(--space-2); font: var(--text-caption); color: var(--ink-muted); }
   .sr-all > div > p { margin: var(--space-1) 0 var(--space-2); font: var(--text-small); color: var(--ink-muted); }
-  .sr-all .bb-table td.hit { background: color-mix(in srgb, var(--chart-6) 28%, transparent); font-weight: 700; }
+  .sr-all .bb-table td.hit { background: color-mix(in srgb, var(--chart-15) 28%, transparent); font-weight: 700; }
   math { font-family: "Noto Sans Math", "STIX Two Math", "Cambria Math", "Latin Modern Math", math; color: var(--ink); }
   .eq { overflow-x: auto; overflow-y: hidden; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md, 8px); background: var(--surface-sunken); display: grid; gap: var(--space-2); scrollbar-width: thin; }
   .eq math[display="block"] { font-size: 1.1rem; margin: 0; padding-block: .3em; line-height: normal; }
@@ -179,7 +179,7 @@
 </article>
 
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="saver-rate.js?v=5"></script>
+<script type="module" src="saver-rate.js?v=6"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

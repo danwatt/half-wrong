@@ -440,7 +440,7 @@ export function lineChart(rows, {
 } = {}) {
   const series = z ? { z, color: z } : {};
   const colors = color ?? (focusKeys != null && z ? focusColors(uniq(rows, z), focusKeys) : undefined);
-  const draw = (rs, k, w) => (gaps ? gapLine(rs, tidy({ id: k, x, y, ...series, stroke, strokeWidth: w })) : [lineY(rs, tidy({ id: k, x, y, ...series, stroke, strokeWidth: w, points }))]);
+  const draw = (rs, k, w) => (gaps ? gapLine(rs, tidy({ id: k, x, y, ...series, stroke, strokeWidth: w, points })) : [lineY(rs, tidy({ id: k, x, y, ...series, stroke, strokeWidth: w, points }))]);
   // emphasis: one z value (the newest year, say) drawn last and a pixel heavier
   const heavy = emphasis != null && z ? (r) => String(r[z]) === String(emphasis) : null;
   const line = heavy
@@ -578,7 +578,7 @@ const niceTop = (v, count) => scaleLinear().domain([0, v || 1]).nice(count).doma
  * stack: false draws one series as plain columns. Other options go to barChart.
  */
 export function stackedColumns(xs, series, {
-  selected, xFormat = String, title = xFormat, format = (v) => String(v), axisFormat = format, total = true,
+  selected, xFormat = String, title = xFormat, format = (v) => String(v), axisFormat = format, axisLabel, total = true,
   count = 4, every = 34, padding = 0.25, radius = 3, tip, ...rest
 } = {}) {
   const { rows, color } = seriesRows(xs, series);
@@ -592,7 +592,7 @@ export function stackedColumns(xs, series, {
   return barChart(data, {
     x: "x", y: "value", z: "label", stack: color.domain, color, domain: xs, radius, padding,
     bandAxis: ({ width }) => slots(xs, { padding, axis: { ticks: { values: thin(xs, width, every), format: asText(xFormat) } } }),
-    valueAxis: valueAxis({ domain: [0, top], nice: false, count, format: axisFormat }),
+    valueAxis: valueAxis({ domain: [0, top], nice: false, count, format: axisFormat, label: axisLabel }),
     before: band,
     tip: tip ?? tipRows((d) => {
       const at = rows.filter((r) => r.x === d.x && r.value != null).reverse();
@@ -617,8 +617,8 @@ export function stackedColumns(xs, series, {
  * selected: an x drawn on a sunken band. gap: the end labels' spacing in value units (default 6% of the axis).
  */
 export function seriesLines(xs, series, {
-  focus: focusKey, ref, selected, xFormat = String, title = xFormat, format = (v) => String(v), axisFormat = format,
-  domain, min, max, clip, count = 4, every = 40, points, labels = focusKey != null, gap, nameOf = (s) => s.label, tip, margin, ...rest
+  focus: focusKey, ref, selected, xFormat = String, title = xFormat, format = (v) => String(v), axisFormat = format, axisLabel,
+  domain, min, max, clip, count = 4, every = 40, points, labels = focusKey != null, gap, nameOf = (s) => String(s.label ?? s.key ?? s.id), tip, margin, ...rest
 } = {}) {
   const refs = [].concat(ref ?? []).map((r, k) => ({ dash: k ? "2 3" : true, ...r }));
   const keyOf = (s) => s.key ?? s.id ?? s.label;
@@ -678,7 +678,7 @@ export function seriesLines(xs, series, {
   return define({
     marks: [...under, ...(hair ? [crosshair({ x: true, y: false })] : []), ...marks, ...lab],
     x: ({ width }) => ({ scale: scaleLinear().domain([-0.25, xs.length - 0.75]), axis: { ticks: { values: thin(xs, width - 60, every).map((x) => idx.get(x)), format: (i) => String(xFormat(xs[Math.round(i)])) } } }),
-    y: valueAxis({ domain: yDomain, nice: false, count, format: axisFormat }),
+    y: valueAxis({ domain: yDomain, nice: false, count, format: axisFormat, label: axisLabel }),
     margin: labels ? { right: 96, ...margin } : margin, th: theme, focus: chartFocus, tip: tip ?? defaultTip,
     rest,
   });
@@ -748,8 +748,9 @@ export function scatterChart(rows, {
     ? [dot(off, tidy({ id: nid("dots"), x, y, r, color: z, fillOpacity, key, ...ring }))]
     : [...byFill].map(([f, data]) => dot(data, tidy({ id: nid("dots"), x, y, r, fill: f, fillOpacity, key, ...ring })));
   if (on.length) {
-    marks.push(dot(on, { id: nid("focus"), x, y, r: typeof r === "function" ? (d) => r(d) + 3 : r * 2, fill: focusFill, stroke: "var(--surface-raised)", strokeWidth: 2, key }));
-    if (label) marks.push(decorative(text(on.map((d) => ({ ...d, _label: String(label(d)) })), { id: nid("focus-label"), x, y, text: "_label", key: () => "focus", anchor: "start", dx: 9, dy: -6, fontSize: 12, fontWeight: 700, fill: story.ink })));
+    const bigR = (d) => (typeof r === "function" ? r(d) + 3 : r * 2), clear = Math.max(9, ...on.map(bigR).filter(Number.isFinite).map((v) => v + 4));
+    marks.push(dot(on, { id: nid("focus"), x, y, r: typeof r === "function" ? bigR : r * 2, fill: focusFill, stroke: "var(--surface-raised)", strokeWidth: 2, key }));
+    if (label) marks.push(decorative(text(on.map((d) => ({ ...d, _label: String(label(d)) })), { id: `bb-label-${++n}-focus`, x, y, text: "_label", key: () => "focus", anchor: "start", dx: clear, dy: -6, fontSize: 12, fontWeight: 700, fill: story.ink })));
   }
   return define({ marks: [...[].concat(before), ...marks, ...[].concat(after)], x: xAxis, y: yAxis, color, margin, th: theme, focus: chartFocus, tip, rest });
 }
@@ -766,12 +767,15 @@ export function slopeChart(rows, { label = "label", before = "before", after = "
   const colorOf = (k) => (!on.size ? "var(--chart-1)" : on.has(k) ? story.focus : story.context);
   const domain = rows.map(L);
   const ordered = [...domain].sort((a, b) => (on.has(a) ? 1 : 0) - (on.has(b) ? 1 : 0)); // focus drawn last, on top
+  // labels are spaced by the whole axis, not by the values at their own end
+  const vals = long.map((d) => d.v).filter(Number.isFinite);
+  const axis = vals.length ? scaleLinear().domain([Math.min(...vals), Math.max(...vals)]).nice().domain() : undefined;
   return defineChart({
     marks: [
       lineY(long, { x: "t", y: "v", z: "k", strokeWidth: 2 }),
       dot(long, { x: "t", y: "v", z: "k", r: 3.5 }),
-      ...endLabels(long.filter((d) => d.t === names[0]), { x: "t", y: "v", z: "k", focus: focusKeys, anchor: "end", dx: -10, format: (d) => `${d.k}  ${format(d.v)}` }),
-      ...endLabels(long.filter((d) => d.t === names[1]), { x: "t", y: "v", z: "k", focus: focusKeys, dx: 10, format: (d) => `${format(d.v)}  ${d.k}` }),
+      ...endLabels(long.filter((d) => d.t === names[0]), { x: "t", y: "v", z: "k", focus: focusKeys, domain: axis, anchor: "end", dx: -10, format: (d) => `${d.k}  ${format(d.v)}` }),
+      ...endLabels(long.filter((d) => d.t === names[1]), { x: "t", y: "v", z: "k", focus: focusKeys, domain: axis, dx: 10, format: (d) => `${format(d.v)}  ${d.k}` }),
     ],
     scales: {
       x: { scale: () => scalePoint().domain(names).padding(0), axis: { label: null } },

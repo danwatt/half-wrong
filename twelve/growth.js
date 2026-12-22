@@ -293,8 +293,8 @@ function levelMarks(comparison, { wide, pixelsPerDollar }) {
   if (showHalf) {
     const detail = `${money(half)} · ${belowHalf} of ${count} fell below`;
     marks.push(
-      line(half, "half", { stroke: "var(--chart-5)" }),
-      ...label(half, "Half wrong", detail, "var(--chart-5)"),
+      line(half, "half", { stroke: "var(--chart-3)" }),
+      ...label(half, "Half wrong", detail, "var(--chart-3)"),
     );
   }
   // what went in, when it’s far enough off the floor to read

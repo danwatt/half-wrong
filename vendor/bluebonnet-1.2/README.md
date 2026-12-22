@@ -1,10 +1,8 @@
 # Bluebonnet 1.2, vendored
 
-Copied from `ai-experiments/design/bluebonnet-design-system/dist/1.2/` at commit `e59ad71`, plus the
-"merged header rows" change (`table({ sections })`, column `className` and `attrs`) and the section links from
-1.2.39 (`anchors()`, `.bb-anchor`, and `urlState` dropping a section from the hash); see that repo's CHANGELOG
-(deployed at https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/). Don't edit these files here;
-copy them again from a newer build.
+Copied from `ai-experiments/design/bluebonnet-design-system/dist/1.2/` at commit `2ca2dcc` (1.2.40); see that repo's
+CHANGELOG (deployed at https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/). Only the files the
+site uses are here. Don't edit them; copy them again from a newer build.
 
 - `bluebonnet.css`: tokens, base layer and `bb-` components. Every page links it, then `palettes/big-sky.css`, and sets
   `data-palette="big-sky"` on `<html>`.

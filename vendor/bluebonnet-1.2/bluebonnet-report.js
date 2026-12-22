@@ -1,6 +1,6 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
-//   import { fmt, esc, sparkline, bars, stackedBars, windowRows, niceTicks, tableHTML, dataTable, table, downloadCSV, urlState, segmented, yearRange,
+//   import { fmt, esc, sparkline, bars, timeAxis, stackedBars, windowRows, niceTicks, tableHTML, dataTable, table, downloadCSV, urlState, segmented, yearRange,
 //            copyLink, anchors, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes,
 //            clickableRows, sourceCells, themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
 //
@@ -93,7 +93,7 @@ export const fmt = Object.freeze({
     return `${hh % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${hh < 12 ? "am" : "pm"}`;
   },
   /** A two-party margin as a ratio (Dem minus Rep share): 0.042 → D +4.2, −0.1 → R +10.0. */
-  margin(v, { digits = 1, parties = ["D", "R"] } = {}) { return isNum(v) ? (v >= 0 ? parties[0] : parties[1]) + " +" + fixed(v * 100, digits) : dash; },
+  margin(v, { digits = 1, parties = ["D", "R"] } = {}) { return isNum(v) ? v === 0 ? "Even" : (v > 0 ? parties[0] : parties[1]) + " +" + fixed(v * 100, digits) : dash; },
   /** Capitalize the first letter: "federal share" → "Federal share". */
   cap(t) { t = String(t ?? ""); return t && t[0].toUpperCase() + t.slice(1); },
   /** Ordinals for ranks: 1st, 2nd, 23rd. */
@@ -138,24 +138,99 @@ export function sparkline(values, { label = "", min, max, dot = true, band, widt
   return `<svg class="bb-spark" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" ${a11y}>${bandRect}<path d="${d}"/>${end}</svg>`;
 }
 
+const barPicks = new WeakMap();
 /**
- * Labeled horizontal bars in plain HTML (.bb-bars). rows are objects; label and value are keys or functions.
+ * Labeled horizontal bars in plain HTML (.bb-bars). rows are objects; label, sub and value are keys or functions.
  * focus: a label (or array, or predicate) drawn in the story color with everything else in context gray.
- * est: predicate for estimated rows (hatched). max: shared maximum for small multiples.
+ * est: predicate for estimated rows (hatched). max: shared maximum for small multiples. sub: a muted second line.
+ * onPick(row) makes each row a button.
+ * diverging: bars run left from a center line for values below zero and right for values above, on a scale of
+ * ±max (default the largest value either way). mark: "dot" draws a dot in place of the bar. ends: what each side
+ * means, [left, right] or [left, center, right]. colors: [below zero, above zero]. na: the text for a missing value.
+ *   bars(el, races, { label: "race", value: "margin", format: (v) => fmt.margin(v), diverging: true,
+ *     ends: ["More Republican", "More Democratic"], colors: ["var(--party-rep)", "var(--party-dem)"] })
  */
-export function bars(el, rows, { label = "label", value = "value", format = (v) => fmt.num(v), focus, est, max, ariaLabel } = {}) {
+export function bars(el, rows, { label = "label", value = "value", diverging = false, format = diverging ? (v) => fmt.change(v) : (v) => fmt.num(v),
+  focus, est, max, ariaLabel, sub, onPick, mark = "bar", ends, colors, na = "No data" } = {}) {
   const get = (k) => (typeof k === "function" ? k : (r) => r[k]);
-  const L = get(label), V = get(value);
-  const top = max ?? Math.max(...rows.map(V).filter(isNum));
+  const L = get(label), V = get(value), S = sub == null ? () => null : get(sub);
+  const top = max ?? Math.max(...rows.map(V).filter(isNum).map((v) => (diverging ? Math.abs(v) : v)));
   const isFocus = typeof focus === "function" ? focus : (r) => [].concat(focus ?? []).includes(L(r));
   el.classList.add("bb-bars");
   el.classList.toggle("bb-bars--focus", focus != null);
+  el.classList.toggle("bb-bars--diverging", !!diverging);
+  el.classList.toggle("bb-bars--dots", !!diverging && mark === "dot");
+  if (colors) { el.style.setProperty("--bb-bars-neg", colors[0]); el.style.setProperty("--bb-bars-pos", colors[1]); }
   if (ariaLabel) el.setAttribute("aria-label", ariaLabel);
-  el.innerHTML = rows.map((r) => {
-    const v = V(r), cls = [focus != null && isFocus(r) ? "is-focus" : "", est && est(r) ? "is-est" : ""].filter(Boolean).join(" ");
-    return `<li${cls ? ` class="${cls}"` : ""} style="--v:${isNum(v) && top ? Math.max(0, v / top) : 0}"><span class="bb-bars__label">${esc(L(r))}</span><span class="bb-bars__bar" aria-hidden="true"></span><span class="bb-bars__value">${esc(format(v, r))}</span></li>`;
+  // a pick usually redraws the list: put the keyboard focus back on the same row
+  const held = onPick && el.contains(document.activeElement) ? document.activeElement.textContent : null;
+  el.innerHTML = (diverging && ends ? `<li class="bb-bars__ends">${ends.map((t) => `<span>${esc(t)}</span>`).join("")}</li>` : "") + rows.map((r, i) => {
+    const v = V(r), on = focus != null && isFocus(r), share = isNum(v) && top ? v / top : 0;
+    const cls = [on ? "is-focus" : "", est && est(r) ? "is-est" : "", diverging && Math.abs(share) > 1 ? "is-over" : ""].filter(Boolean).join(" ");
+    const s = S(r), name = esc(L(r)) + (s != null && s !== "" ? `<span class="bb-subline">${esc(s)}</span>` : "");
+    return `<li${cls ? ` class="${cls}"` : ""} style="--v:${diverging ? Math.max(-1, Math.min(1, share)) : Math.max(0, share)}"${onPick ? ` data-i="${i}"` : ""}>` +
+      (onPick ? `<button type="button" class="bb-bars__label"${on ? ' aria-current="true"' : ""}>${name}</button>` : `<span class="bb-bars__label">${name}</span>`) +
+      (diverging && !isNum(v) ? `<span class="bb-bars__na">${esc(na)}</span>` : '<span class="bb-bars__bar" aria-hidden="true"></span>') +
+      `<span class="bb-bars__value">${esc(format(v, r))}</span></li>`;
   }).join("");
+  if (held != null) [...el.querySelectorAll("button.bb-bars__label")].find((b) => b.textContent === held)?.focus({ preventScroll: true });
+  if (onPick && !barPicks.has(el)) el.addEventListener("click", (e) => {
+    const li = e.target.closest("button.bb-bars__label")?.closest("li[data-i]"), st = barPicks.get(el);
+    if (li && st.onPick) st.onPick(st.rows[+li.dataset.i]);
+  });
+  if (onPick || barPicks.has(el)) barPicks.set(el, { rows, onPick });
   return el;
+}
+
+/**
+ * A time axis for .bb-timerows: turns dates into the numbers its custom properties take, and picks the ticks.
+ *   const ax = timeAxis("2019", "2026", { today: true });
+ *   el.innerHTML = `<ul class="bb-timerows" role="list" style="${ax.style}">${ax.html}` + rows.map((r) => `<li class="bb-timerows__row">
+ *     <span class="bb-timerows__label">${esc(r.name)}</span><span class="bb-timerows__track">
+ *     <span class="bb-timerows__bar" style="${ax.span(r.from, r.to)}">${r.from} to ${r.to}</span></span></li>`).join("") + "</ul>";
+ * Dates are a year (1998 or "1998"), "2026-03", "2026-03-14" or a Date. An end that is a whole year, month or day runs
+ * to its last moment, so span(1941, 1998) covers all of 1998. The numbers are years, so 2026.5 is the start of July.
+ */
+export function timeAxis(from, to, { count = 6, today = false, lines = [] } = {}) {
+  const DAY = 864e5, utc = (y, m = 0, d = 1) => { const t = new Date(0); t.setUTCFullYear(y, m, d); return +t; };
+  const year = (t) => { const y = new Date(t).getUTCFullYear(), a = utc(y); return +(y + (t - a) / (utc(y + 1) - a)).toFixed(6); };
+  // [first moment, last moment], as UTC times made from the local calendar date
+  const ends = (d) => {
+    if (typeof d === "number" && !Number.isInteger(d)) { const y = Math.floor(d), t = utc(y) + (d - y) * (utc(y + 1) - utc(y)); return [t, t]; }
+    if (/^\d{4}$/.test(d)) return [utc(+d), utc(+d + 1)];
+    if (/^\d{4}-\d{2}$/.test(d)) { const [y, m] = d.split("-").map(Number); return [utc(y, m - 1), utc(y, m)]; }
+    const x = toDate(d), t = utc(x.getFullYear(), x.getMonth(), x.getDate());
+    return [t, t + DAY];
+  };
+  const t0 = ends(from)[0], t1 = ends(to)[1], start = year(t0), end = year(t1);
+  const at = (d) => year(ends(d)[0]), span = (a, b) => `--bb-from:${at(a)};--bb-to:${year(ends(b)[1])}`;
+  // the smallest step that gives no more than count ticks: days, then months, then years
+  const days = (t1 - t0) / DAY, months = days / 30.44, a = new Date(t0), A = [a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()];
+  const ticks = [], add = (t, label) => { if (t >= t0 && t < t1 + 1) ticks.push({ at: year(t), label }); };
+  const pick = (steps, n) => steps.find((s) => n / s <= count + .5);
+  let step, periods = false;
+  if ((step = pick([1, 2, 7, 14], days))) {
+    periods = step === 1;
+    for (let i = 0; i <= days; i += step) { const x = new Date(utc(A[0], A[1], A[2] + i)); add(+x, `${MONTHS[x.getUTCMonth()]} ${x.getUTCDate()}`); }
+  } else if ((step = pick([1, 2, 3, 6], months))) {
+    periods = step === 1;
+    for (let m = Math.ceil(A[1] / step) * step; m <= A[1] + months + 1; m += step) {
+      const x = new Date(utc(A[0], m)), y = x.getUTCFullYear();
+      add(+x, !ticks.length ? MONTHS[x.getUTCMonth()] + " " + y : x.getUTCMonth() ? MONTHS[x.getUTCMonth()] : String(y));
+    }
+  } else {
+    const n = days / 365.25;
+    step = pick([1, 2, 5, 10, 20, 25, 50, 100, 200, 500], n) ?? 1000;
+    periods = step === 1;
+    for (let y = Math.ceil(start / step - 1e-9) * step; y <= end; y += step) add(utc(y), String(y));
+  }
+  if (periods && ticks.at(-1)?.at >= end) ticks.pop(); // nothing after the last line to name
+  const line = (d, label = "Today", color) => { const v = at(d); return v < start || v > end ? "" : `<li class="bb-timerows__line" style="--bb-at:${v}${color ? `;--bb-swatch:${esc(color)}` : ""}">${esc(label)}</li>`; };
+  return {
+    start, end, ticks, at, span, line, style: `--bb-start:${start};--bb-end:${end}`,
+    html: `<li class="bb-timerows__axis${periods ? " bb-timerows__axis--periods" : ""}" aria-hidden="true">${ticks.map((t) => `<span style="--bb-at:${t.at}">${t.label}</span>`).join("")}</li>` +
+      (today ? line(new Date(), today === true ? "Today" : today) : "") + lines.map((l) => line(l.at, l.label, l.color)).join(""),
+  };
 }
 
 /**
@@ -363,7 +438,7 @@ export function stackedBars(el, rows, {
     const cls = [isTotal && "is-total", r.id != null && r.id === focus && "is-focus", over && "is-over"].filter(Boolean).join(" ");
     const name = `${showRank && r.rank && !isTotal ? `<span class="bb-bars__rank">${r.rank}</span>` : ""}${r.label ?? esc(r.id)}`;
     const btn = onPick && !isTotal && r.pick !== false;
-    const lab = btn ? `<button type="button" class="bb-bars__label">${name}</button>` : `<span class="bb-bars__label">${name}</span>`;
+    const lab = btn ? `<button type="button" class="bb-bars__label"${r.id != null && r.id === focus ? ' aria-current="true"' : ""}>${name}</button>` : `<span class="bb-bars__label">${name}</span>`;
     let track;
     if (r.na || (bell && (!isNum(r.from) || !isNum(r.to)))) track = `<span class="bb-bars__track"><span class="bb-bars__na">${r.na ?? "–"}</span></span>`;
     else if (bell) track = `<span class="bb-bars__track" style="--from:${at(r.from)}; --to:${at(r.to)}">${grid}<i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span>`;
@@ -381,6 +456,8 @@ export function stackedBars(el, rows, {
   const style = [["label", c.label], ["value", c.value], ["label-sm", c.labelSm], ["value-sm", c.valueSm]]
     .filter(([, px]) => px != null).map(([k, px]) => `--bb-bars-${k}: ${typeof px === "number" ? px + "px" : px}`)
     .concat(color ? [`--bb-swatch: ${esc(color)}`] : []).join("; ");
+  // a pick usually redraws the list: put the keyboard focus back on the same row
+  const held = document.activeElement?.closest?.("li[data-i]"), heldId = held && box.contains(held) ? barState.get(box)?.real[+held.dataset.i]?.id : null;
   box.innerHTML = `<ol class="bb-bars bb-bars--stacked"${label ? ` aria-label="${esc(label)}"` : ""}${style ? ` style="${style}"` : ""}>${axis}${all.map(rowHTML).join("")}</ol>`;
 
   const tipFor = (r) => {
@@ -393,6 +470,7 @@ export function stackedBars(el, rows, {
   };
   const first = !barState.has(box);
   barState.set(box, { real, tipFor, onPick, tip });
+  if (heldId != null) box.querySelector(`li[data-i="${real.findIndex((r) => r.id === heldId)}"] > button`)?.focus({ preventScroll: true });
   if (first) {
     const rowOf = (e) => { const li = e.target.closest?.("li[data-i]"); return li && box.contains(li) ? barState.get(box).real[+li.dataset.i] : null; };
     box.addEventListener("mousemove", (e) => {
@@ -402,6 +480,13 @@ export function stackedBars(el, rows, {
       barTip.show(st.tipFor(r), e.clientX, e.clientY);
     });
     box.addEventListener("mouseleave", () => barTip?.hide());
+    box.addEventListener("focusin", (e) => {
+      const st = barState.get(box), r = rowOf(e);
+      if (!st.tip || !r || !e.target.matches(":focus-visible")) return;
+      barTip ??= floatingTip();
+      barTip.showFor(e.target.closest("li"), st.tipFor(r));
+    });
+    box.addEventListener("focusout", () => barTip?.hide());
     box.addEventListener("click", (e) => {
       const st = barState.get(box);
       if (!st.onPick || !e.target.closest("button.bb-bars__label")) return;
@@ -455,7 +540,6 @@ export function toCSV(rows, cols) {
   return [list.map((c) => cell(c.label ?? c.key)).join(","), ...rows.map((r) => list.map((c) => cell(typeof c.key === "function" ? c.key(r) : r[c.key])).join(","))].join("\n") + "\n";
 }
 
-/** Download rows as a CSV file. */
 const jsonLoads = new Map();
 /**
  * Fetch and parse a JSON file, once: later calls for the same URL share the first promise (a failed load is
@@ -469,6 +553,7 @@ export function loadJSON(url, { cache = true } = {}) {
   return p;
 }
 
+/** Download rows as a CSV file. */
 export function downloadCSV(rows, filename = "data.csv", cols) {
   const url = URL.createObjectURL(new Blob([toCSV(rows, cols)], { type: "text/csv;charset=utf-8" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: filename });
@@ -551,7 +636,11 @@ export function table(el, opts = {}) {
   let o = { nullText: "–", labels: true, ...opts };
   let data = [], state = o.sort ? { ...o.sort } : null, showAll = false;
   const own = el.tagName !== "TABLE";
-  const isText = (c) => c.text ?? (typeof val(c, data.find((r) => val(c, r) != null)) === "string");
+  const isText = (c) => {
+    if (c.text != null) return c.text;
+    const r = data.find((r) => val(c, r) != null);
+    return r === undefined ? !!c.rowHeader : typeof val(c, r) === "string";
+  };
   const val = (c, r) => (r == null ? null : c.value ? c.value(r) : r[c.key]);
   const plain = (h) => String(h ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   const sorter = state && sortHeaders(el, {
@@ -608,10 +697,15 @@ export function table(el, opts = {}) {
       const cls = [text[i] ? "bb-txt" : "bb-num", c.className].filter(Boolean).join(" ");
       return sorter && c.sort !== false ? sorter.th(c.key, c.label ?? esc(c.key), cls) : `<th scope="col" class="${cls}">${c.label ?? esc(c.key)}</th>`;
     }).join("");
+    // The widest number in a bar column, in ch, so the bars start at the same place.
+    const room = cols.map((c) => (c.bar ? Math.max(0, ...shownRows.map((r) => {
+      const v = val(c, r), t = v == null ? "" : plain(c.cell ? c.cell(r, v) : c.format ? c.format(v, r) : v);
+      return [...t].reduce((n, ch) => n + (/[.,'’:| ]/.test(ch) ? 0.45 : 1), 0);
+    })) : 0));
     const cell = (c, i, r, pin) => {
       const v = val(c, r);
       let html = c.cell ? c.cell(r, v) : v == null ? o.nullText : c.format ? c.format(v, r) : esc(v);
-      if (c.bar && v != null) html = `<span class="bb-cellbar" style="--v:${Math.max(0, +v || 0) / max[i]}">${html}</span>`;
+      if (c.bar && v != null) html = `<span class="bb-cellbar" style="--v:${Math.max(0, +v || 0) / max[i]}; --bb-cellbar-value:${room[i].toFixed(1)}ch">${html}</span>`;
       let shade = "", inv = false;
       if (heat[i] && !pin && isNum(v)) {
         const [lo, hi] = heat[i], f = hi > lo ? Math.max(0, Math.min(1, (v - lo) / (hi - lo))) : 0;
@@ -967,6 +1061,70 @@ export function tabs(root, { value, onChange } = {}) {
 }
 
 /**
+ * On this page: fills a .bb-toc with a link to each section heading (unless it already has links) and marks the
+ * section being read with aria-current as the page scrolls. The marked link stays in view in a list that scrolls, and
+ * a link hides while its section does.
+ *   toc(document.querySelector(".bb-toc"), { headings: "main h2[id]", offset: 56 });
+ */
+export function toc(el, { headings = "main h2[id]", root = document, offset = 0, scroller } = {}) {
+  let list = el.querySelector("ul, ol");
+  if (!list) list = el.appendChild(document.createElement("ul"));
+  if (!list.querySelector("a[href]")) {
+    list.innerHTML = [...root.querySelectorAll(headings)].map((h) =>
+      `<li><a href="#${esc(h.id)}">${esc(h.dataset.toc || h.textContent.trim())}</a></li>`).join("");
+  }
+  const here = (url) => url.split("#")[0];
+  const links = [...list.querySelectorAll('a[href*="#"]')].filter((a) => a.hash && here(a.href) === here(location.href));
+  const target = (a) => document.getElementById(decodeURIComponent(a.hash.slice(1)));
+  const page = document.documentElement;
+  let current = null, picked = null, frame = 0;
+  links.forEach((a) => a.removeAttribute("aria-current"));
+  const mark = () => {
+    frame = 0;
+    const height = scroller ? scroller.clientHeight : innerHeight, top = scroller ? scroller.getBoundingClientRect().top : 0;
+    // A section counts as reached once its top passes the reading line, or gets to where a jump to it stops.
+    const line = Math.max(offset + Math.min(160, height * 0.25), (parseFloat(getComputedStyle(scroller ?? page).scrollPaddingTop) || 0) + 2);
+    const shown = [];
+    for (const a of links) {
+      const t = target(a), drawn = !!t?.getClientRects().length && t.checkVisibility?.() !== false, fold = t?.closest("details:not([open])");
+      const li = a.closest("li") ?? a, hide = !drawn && !fold?.getClientRects().length; // a jump opens a closed <details>
+      if (li.hidden !== hide) li.hidden = hide;
+      if (drawn) shown.push({ a, y: t.getBoundingClientRect().top - top });
+    }
+    // The lowest of the sections reached, wherever its link is in the list. Sections side by side share a top: the one
+    // the reader jumped to, or the first. At the very end, sections too short to reach the line count too.
+    const lowest = (set) => { const y = Math.max(...set.map((s) => s.y)); return set.filter((s) => s.y > y - 4); };
+    let on = lowest(shown.filter((s) => s.y <= line));
+    const y = scroller ? scroller.scrollTop : scrollY, below = shown.filter((s) => s.y > line);
+    if (below.length && y > 0 && y + height >= (scroller ?? page).scrollHeight - 2) on = below.some((s) => s.a === picked) ? below : lowest(below);
+    on = (on.find((s) => s.a === picked) ?? on[0])?.a ?? null;
+    if (on === current) return;
+    current?.removeAttribute("aria-current");
+    on?.setAttribute("aria-current", "true");
+    current = on;
+    if (on) for (const box of [list, el]) {
+      const a = on.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (box.scrollWidth > box.clientWidth && (a.left < b.left + 32 || a.right > b.right - 32)) box.scrollLeft += a.left - b.left - 40;
+      if (box.scrollHeight > box.clientHeight && (a.top < b.top || a.bottom > b.bottom)) box.scrollTop += a.top - b.top - box.clientHeight / 3;
+    }
+    else for (const box of [list, el]) box.scrollLeft = box.scrollTop = 0; // above the first section: back to the first links
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(mark); };
+  const jump = () => { picked = links.find((a) => a.hash === location.hash) ?? null; queue(); };
+  const from = scroller ?? window, grown = new ResizeObserver(queue); // sections shown, hidden or drawn later
+  from.addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  addEventListener("hashchange", jump);
+  grown.observe(document.body);
+  picked = links.find((a) => a.hash === location.hash) ?? null;
+  mark();
+  return {
+    update: mark, get current() { return current?.hash.slice(1) ?? null; },
+    destroy() { from.removeEventListener("scroll", queue); removeEventListener("resize", queue); removeEventListener("hashchange", jump); grown.disconnect(); },
+  };
+}
+
+/**
  * A remembered page preference as a .bb-seg: renders the options into el, sets attr on <html> (removed for the
  * first option, the default look), keeps the choice in localStorage under key and calls onChange(value) after a pick.
  *   prefToggle(el, { key: "bluebonnet-density", attr: "data-density", label: "Density",
@@ -995,6 +1153,7 @@ export function prefToggle(el, { key, attr, options, label, fallback = options[0
  *   themeToggle(document.getElementById("theme"), { key: "tx-isd-theme", onChange: renderAll });
  */
 export function themeToggle(el, { key = "bb-theme", onChange, fallback = el.dataset.bbThemeDefault || "auto" } = {}) {
+  el.setAttribute("data-bb-theme-wired", ""); // bluebonnet-theme.js stops handling the buttons itself
   const seg = prefToggle(el, { key, attr: "data-theme", label: "Color theme", fallback, onChange,
     options: [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (seg.value === "auto") onChange?.("auto"); });
@@ -1254,8 +1413,7 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
   el.className = "bb-tip"; el.hidden = true; el.setAttribute("role", "status");
   document.body.append(el);
   // yAbove: where to flip to when there's no room below (showFor passes the element's top, so the tip doesn't cover it)
-  const show = (html, x, y, yAbove = y) => {
-    el.innerHTML = html; el.hidden = false;
+  const place = (x, y, yAbove = y) => {
     el.style.left = el.style.top = "0px"; // measure at full width, not squeezed against the edge where it last was
     const r = el.getBoundingClientRect();
     let left = x + offset, top = y + offset;
@@ -1263,11 +1421,18 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
     if (top + r.height > innerHeight - margin) top = yAbove - r.height - offset;
     el.style.left = `${Math.max(margin, left)}px`; el.style.top = `${Math.max(margin, top)}px`;
   };
-  const showFor = (target, html) => { const b = target.getBoundingClientRect(); show(html, b.left + b.width / 2, b.bottom, b.top); };
+  let target = null; // the element showFor() was given, while its tip is up
+  const show = (html, x, y, yAbove = y) => { target = null; el.innerHTML = html; el.hidden = false; place(x, y, yAbove); };
+  const placeFor = (b) => place(b.left + b.width / 2, b.bottom, b.top);
+  const showFor = (node, html) => { target = node; el.innerHTML = html; el.hidden = false; placeFor(node.getBoundingClientRect()); };
   // follow the pointer without re-rendering what's in the tip
-  const move = (x, y, yAbove = y) => { if (!el.hidden) show(el.innerHTML, x, y, yAbove); };
-  const hide = () => { el.hidden = true; };
-  addEventListener("scroll", hide, { passive: true });
+  const move = (x, y, yAbove = y) => { if (!el.hidden) place(x, y, yAbove); };
+  const hide = () => { target = null; el.hidden = true; };
+  // Tabbing to a mark can scroll the page, so a tip on the focused mark moves with it. Any other tip goes away.
+  addEventListener("scroll", () => {
+    const b = target && target === document.activeElement ? target.getBoundingClientRect() : null;
+    if (b && b.bottom > 0 && b.top < innerHeight) placeFor(b); else hide();
+  }, { passive: true });
   return { el, show, showFor, move, hide };
 }
 

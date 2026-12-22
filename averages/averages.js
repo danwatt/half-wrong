@@ -35,7 +35,7 @@ function drawFourYears(box) {
     { name: "Bigger swings", returns: [0.5, -0.4, 0.6, -0.22] },
     { name: "Steady 12%", returns: [0.12, 0.12, 0.12, 0.12] },
   ];
-  const colors = { domain: examples.map((e) => e.name), range: [SLOTS[3], SLOTS[4], SLOTS[1]] };
+  const colors = { domain: examples.map((e) => e.name), range: [SLOTS[3], SLOTS[2], SLOTS[1]] };
   const title = "$10,000 over four years: ordinary ups and downs, bigger swings, and a steady 12%";
   const yearName = (year) => (year ? `Year ${year}` : "Start");
 
@@ -107,7 +107,7 @@ const compoundedText = fmt.pct(COMPOUNDED_RATE, { digits: 1 });
 const ACTUAL = "S&P 500";
 const AVERAGE = `Steady ${averageText} (the average)`;
 const COMPOUNDED = `Steady ${compoundedText} (compounded)`;
-const LONG_COLORS = { domain: [ACTUAL, AVERAGE, COMPOUNDED], range: SLOTS.slice(0, 3) };
+const LONG_COLORS = { domain: [ACTUAL, AVERAGE, COMPOUNDED], range: [SLOTS[0], SLOTS[1], SLOTS[4]] };
 
 /** Three rows a year, one for each line. year is the one just finished: FROM - 1 stands for the start, January 1926. */
 function longRows() {

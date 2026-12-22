@@ -70,7 +70,7 @@ const PLANS = [
   },
   {
     key: "end",
-    color: "var(--chart-3)",
+    color: "var(--chart-5)",
     dash: "",
     name: "All on December 31, 8%",
     first: 0.08 * START,

@@ -29,15 +29,15 @@ const FIRST_BOOK = 1992;
 const LENGTHS = [5, 10, 30, 40]; // the stretches drawn, in years
 const NARROW = 640;
 
-// colors: a year above the book’s 4% in teal (the 30-year line’s --chart-3; red would read as a loss), at or below
+// colors: a year above the book’s 4% in teal (the 30-year line’s --chart-5; red would read as a loss), at or below
 // in azure (style.css --infl-low); the stretches: 5 years red, 10 azure, 30 teal, 40 indigo
 const HIGH = "Above Ramsey’s 4%";
 const LOW = "At or below Ramsey’s 4%";
-const YEAR_COLORS = { [HIGH]: "var(--chart-3)", [LOW]: "var(--infl-low)" };
+const YEAR_COLORS = { [HIGH]: "var(--chart-5)", [LOW]: "var(--infl-low)" };
 const STRETCH_COLORS = {
-  5: "var(--chart-5)",
+  5: "var(--chart-3)",
   10: "var(--chart-1)",
-  30: "var(--chart-3)",
+  30: "var(--chart-5)",
   40: "var(--chart-4)",
 };
 

@@ -26,8 +26,8 @@ import { segmented, stats, table } from "../vendor/bluebonnet-1.2/bluebonnet-rep
 import { BOOK, FIRST_BOOK, LAST, LENGTHS, OUTCOME, retire, SERIES } from "./retirement.js";
 
 const TARGET = 0.08;
-// the site’s colors for these three: the four funds azure, the S&P 500 index deep gold, VFINX teal
-const COLOR = { four: "var(--chart-1)", sp: "var(--chart-2)", vf: "var(--chart-3)" };
+// the site’s colors for these three: the four funds azure, the S&P 500 index yellow, VFINX teal
+const COLOR = { four: "var(--chart-1)", sp: "var(--chart-2)", vf: "var(--chart-5)" };
 
 const state = { measure: "avg", length: 30 };
 

@@ -86,7 +86,7 @@ const monthName = (month) => new Date(2000, month).toLocaleString("en-US", { mon
 // ---------- chart: four funds minus VFINX, a bar per year, on a linear year axis (each year from y − 0.5 to y + 0.5)
 const COLORS = {
   domain: ["Four funds did better", "VFINX did better"],
-  range: ["var(--chart-1)", "var(--chart-3)"],
+  range: ["var(--chart-1)", "var(--chart-5)"],
 };
 const LOW = -0.15;
 const HIGH = 0.2;

@@ -16,7 +16,7 @@
   --ok-wash: color-mix(in srgb, var(--bluebonnet) 14%, transparent);
   --fail: var(--danger);
   --running: color-mix(in srgb, var(--ink-muted) 55%, var(--surface));
-  /* the reversed-order line is the palette's second series color (Big Sky: deep gold) */
+  /* the reversed-order line is the palette's second series color (Big Sky: yellow) */
   --reverse: var(--chart-2);
   --neutral-mid: var(--surface-sunken);
   --accent-bg: var(--bluebonnet-soft);
@@ -294,10 +294,10 @@ a.term:hover { color: var(--bluebonnet); text-decoration-style: solid; }
 /* ---------- shared by the article pages (half-wrong, inflation, sequence, averages, twelve, year-one, share, social) ---------- */
 
 /* chart series come from the palette's chart tokens, which are checked for contrast and colorblind neighbors in both
-   themes. In Big Sky: chart-1 azure, chart-2 deep gold, chart-3 teal, chart-5 red. The older names map onto them:
-   series-1 blue, series-2 red, series-3 teal, series-gold gold. Inflation bars: above the 4% claim in gold, at or
+   themes. In Big Sky: chart-1 azure, chart-2 yellow, chart-3 red, chart-5 teal. The older names map onto them:
+   series-1 blue, series-2 red, series-3 teal, series-gold yellow. Inflation bars: above the 4% claim in yellow, at or
    below in blue. */
-:root { --series-1: var(--chart-1); --series-2: var(--chart-5); --series-3: var(--chart-3); --series-gold: var(--chart-2);
+:root { --series-1: var(--chart-1); --series-2: var(--chart-3); --series-3: var(--chart-5); --series-gold: var(--chart-2);
   --infl-low: var(--series-1); --infl-high: var(--series-gold); }
 
 .back { font-size: 13px; }

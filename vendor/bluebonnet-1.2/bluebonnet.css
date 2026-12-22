@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap");
 
-/* Bluebonnet tokens — generated from tokens.json by build.py. Do not edit by hand. */
+/* Bluebonnet 1.2.40 tokens — generated from tokens.json by build.py. Do not edit by hand. */
 
 :root, [data-theme="light"] {
   --surface: #f4f5f7;
@@ -17,6 +17,8 @@
   --accent: #bb3a20;
   --accent-soft: #fbe6df;
   --on-accent: #ffffff;
+  --accent-fill: var(--accent);
+  --on-accent-fill: var(--on-accent);
   --highlight: #f2b230;
   --on-highlight: #1b2140;
   --accent-2: #8e2a6b;
@@ -38,6 +40,11 @@
   --danger: #b3261e;
   --danger-soft: #fbe4e0;
   --on-danger: #ffffff;
+  --party-dem: #3149a3;
+  --party-rep: #bb3a20;
+  --party-dem-text: #3149a3;
+  --party-rep-text: #b43319;
+  --on-party: #ffffff;
   --chart-1: #3149a3;
   --chart-2: #bb3a20;
   --chart-3: #0a938e;
@@ -106,6 +113,8 @@
     --accent: #ff8a6b;
     --accent-soft: #3a1f17;
     --on-accent: #14171f;
+    --accent-fill: var(--accent);
+    --on-accent-fill: var(--on-accent);
     --highlight: #f6c453;
     --on-highlight: #14171f;
     --accent-2: #e58ac4;
@@ -127,6 +136,11 @@
     --danger: #ff94a8;
     --danger-soft: #3a1814;
     --on-danger: #14171f;
+    --party-dem: #5f80e0;
+    --party-rep: #e36045;
+    --party-dem-text: #83a4fd;
+    --party-rep-text: #ff866c;
+    --on-party: #14171f;
     --chart-1: #5f80e0;
     --chart-2: #e36045;
     --chart-3: #079a94;
@@ -194,6 +208,8 @@
   --accent: #ff8a6b;
   --accent-soft: #3a1f17;
   --on-accent: #14171f;
+  --accent-fill: var(--accent);
+  --on-accent-fill: var(--on-accent);
   --highlight: #f6c453;
   --on-highlight: #14171f;
   --accent-2: #e58ac4;
@@ -215,6 +231,11 @@
   --danger: #ff94a8;
   --danger-soft: #3a1814;
   --on-danger: #14171f;
+  --party-dem: #5f80e0;
+  --party-rep: #e36045;
+  --party-dem-text: #83a4fd;
+  --party-rep-text: #ff866c;
+  --on-party: #14171f;
   --chart-1: #5f80e0;
   --chart-2: #e36045;
   --chart-3: #079a94;
@@ -283,6 +304,8 @@
     --accent: #bb3a20;
     --accent-soft: #fbe6df;
     --on-accent: #ffffff;
+    --accent-fill: var(--accent);
+    --on-accent-fill: var(--on-accent);
     --highlight: #f2b230;
     --on-highlight: #1b2140;
     --accent-2: #8e2a6b;
@@ -304,6 +327,11 @@
     --danger: #b3261e;
     --danger-soft: #fbe4e0;
     --on-danger: #ffffff;
+    --party-dem: #3149a3;
+    --party-rep: #bb3a20;
+    --party-dem-text: #3149a3;
+    --party-rep-text: #b43319;
+    --on-party: #ffffff;
     --chart-1: #3149a3;
     --chart-2: #bb3a20;
     --chart-3: #0a938e;
@@ -512,7 +540,7 @@
 .bb-btn--icon > svg { width: 20px; height: 20px; flex: none; }
 .bb-btn--primary, .bb-btn--primary:visited { background: var(--brand); color: var(--on-brand); }
 .bb-btn--primary:is(:hover, .is-hover):not(:disabled) { background: var(--brand-deep); color: var(--on-brand); }
-.bb-btn--accent, .bb-btn--accent:visited { background: var(--accent); color: var(--on-accent); }
+.bb-btn--accent, .bb-btn--accent:visited { background: var(--accent-fill); color: var(--on-accent-fill); }
 .bb-btn--accent:is(:hover, .is-hover):not(:disabled) { filter: brightness(.92); }
 .bb-btn--secondary, .bb-btn--secondary:visited { background: var(--surface-raised); color: var(--ink); border-color: var(--line-strong); }
 .bb-btn--secondary:is(:hover, .is-hover):not(:disabled) { border-color: var(--brand); color: var(--brand); }
@@ -533,9 +561,6 @@
   font: var(--text-input);
 }
 textarea.bb-field__control { min-height: 96px; resize: vertical; }
-/* A field that sits in a row beside other things (a table filter next to its count): --bb-field-w wide
-   (17rem by default), full width on phones. <input class="bb-field__control bb-search bb-field__control--inline">
-   On a combobox, put it on the input; the .bb-combobox around it fits. */
 .bb-field__control--inline { width: var(--bb-field-w, 17rem); max-width: 100%; }
 @media (max-width: 600px) { .bb-field__control--inline { width: 100%; } }
 .bb-field__control:disabled { opacity: .5; cursor: not-allowed; background: var(--surface-sunken); }
@@ -580,11 +605,14 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-badge--success { background: var(--success-soft); color: var(--success); }
 .bb-badge--warning { background: var(--warning-soft); color: var(--warning); }
 .bb-badge--danger { background: var(--danger-soft); color: var(--danger); }
-/* Preliminary, estimated or projected: a dashed edge, the same mark charts use for uncertain values. */
 .bb-badge--prelim { background: transparent; color: var(--ink-muted); outline: 1px dashed var(--line-strong); outline-offset: -1px; }
-/* A small tag inside a table cell or bar label ("CEP", "est."): <span class="bb-badge bb-badge--sm bb-badge--neutral">CEP</span> */
 .bb-badge--sm { padding: 2px var(--space-1); font-size: 10.5px; line-height: 1; font-weight: 400; letter-spacing: .02em; vertical-align: 1px; }
 :is(td, th, .bb-bars__label) > .bb-badge--sm { margin-left: var(--space-1); }
+/* Party: the color never follows the palette, and the letter or word is always there. */
+.bb-badge.bb-badge--dem { --bb-party: var(--party-dem); color: var(--party-dem-text); }
+.bb-badge.bb-badge--rep { --bb-party: var(--party-rep); color: var(--party-rep-text); }
+.bb-badge:is(.bb-badge--dem, .bb-badge--rep) { margin-left: 0; font-weight: 600; background: color-mix(in oklab, var(--bb-party) 13%, var(--surface-raised)); }
+.bb-badge--solid:is(.bb-badge--dem, .bb-badge--rep) { background: var(--bb-party); color: var(--on-party); font-weight: 700; }
 .bb-badge__dot { width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; }
 
 /* ---------- Alert ---------- */
@@ -596,8 +624,6 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-alert--success { background: var(--success-soft); color: var(--success); }
 .bb-alert--warning { background: var(--warning-soft); color: var(--warning); }
 .bb-alert--danger { background: var(--danger-soft); color: var(--danger); }
-/* Plain: a tinted note with no icon, for a sentence or two the reader should not miss beside a chart
-   ("Fort Worth ISD: federal money was 9% of revenue in FY2019…"). Text stays ink in the page's text face. */
 .bb-alert--plain { display: block; padding: var(--space-3) var(--space-4); margin: var(--space-4) 0 var(--space-1); color: var(--ink); font: inherit; }
 :where(.bb-alert--plain) { background: var(--brand-soft); } /* any color variant wins */
 .bb-alert--plain > :last-child { margin-bottom: 0; }
@@ -638,42 +664,28 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-table tbody tr:last-child :is(td, th) { border-bottom: 0; }
 .bb-table :is(th, td):first-child { padding-left: 0; }
 .bb-table :is(th, td):last-child { padding-right: 0; }
-.bb-table tbody tr:is(:hover, .is-hover) td { background: var(--brand-soft); }
-.bb-table tbody tr.is-highlight td { background: var(--brand-soft); font-weight: 600; }
-/* Rows you can click, to open a detail or fly a map there: <table class="bb-table bb-table--rows">. Give rows
-   tabindex="0" and an Enter handler for keyboards; mark the row shown elsewhere with .is-highlight. */
+/* Tables whose rows are tinted (a picked row, clickable rows) keep the text off the edge of the tint, in every row so columns stay in line. */
+.bb-table:is(.bb-table--rows, :has(> tbody > tr.is-highlight)):not(.bb-table--cards) > * > tr > :first-child { padding-left: var(--space-2); }
+.bb-table:is(.bb-table--rows, :has(> tbody > tr.is-highlight)):not(.bb-table--cards) > * > tr > :last-child { padding-right: var(--space-2); }
+/* The same for a last column of shaded cells. */
+.bb-table:has(> tbody > tr > [data-heat]:last-child):not(.bb-table--cards) > * > tr > :last-child { padding-right: var(--space-2); }
+.bb-table tbody tr:is(:hover, .is-hover) :is(td, th) { background: var(--brand-soft); }
+.bb-table tbody tr.is-highlight :is(td, th) { background: var(--brand-soft); font-weight: 600; }
 .bb-table--rows tbody tr { cursor: pointer; }
 .bb-table--rows tbody tr:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
-/* A row that stands for rows left out of a ranking window: <tr class="is-gap"><td colspan="5">⋯ 40 more</td></tr> */
 .bb-table tbody tr.is-gap td { font: var(--text-caption); font-style: italic; color: var(--ink-muted); background: none; }
 .bb-table--rows tbody tr.is-gap { cursor: default; }
-/* A total row inside tbody ("All 180 schools", "Texas"), kept at the top of a sorted table. Not a pick:
-   clickableRows() gives it no tab stop. */
 .bb-table tbody tr.is-total :is(td, th) { font-weight: 600; background: none; }
 .bb-table--rows tbody tr.is-total { cursor: default; }
-/* Cells that should not wrap (dates, money, short codes): <table class="bb-table bb-table--nowrap">.
-   Column heads still wrap, so a long label doesn't widen its column. */
 .bb-table--nowrap :is(td, tbody th) { white-space: nowrap; }
-/* A table of figures: every column after the first is a number (right-aligned, tabular figures), heads sit at the
-   bottom of the head row. Mark a text column's cells and head .bb-txt to keep it left-aligned. */
 .bb-table--nums :is(th, td):not(:first-child, .bb-txt) { text-align: right; font-variant-numeric: tabular-nums; }
 .bb-table--nums th { vertical-align: bottom; }
-/* Column heads that wrap onto two or three lines instead of widening their column (many figure columns,
-   long labels). --bb-th-min keeps a head from getting too narrow (0 by default: as narrow as its longest word). */
 .bb-table.bb-table--wraphead thead th { white-space: normal; vertical-align: bottom; }
 .bb-table--wraphead thead th:not(:first-child) { min-width: var(--bb-th-min, 0); }
-/* The line above or below a table: a count or note on the left, its buttons (download, copy link) on the right.
-   <div class="bb-tablebar"><p>Showing 40 of 1,019</p><button class="bb-btn bb-btn--sm">Download CSV</button></div> */
 .bb-tablebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0; font: var(--text-caption); color: var(--ink-muted); }
 .bb-tablebar > p { margin: 0; flex: 1 1 auto; } /* the note takes the room, so the buttons sit right; a bar of only buttons keeps them together */
-/* Heat table: each cell shaded by its value. Set --bb-heat (0 to 1, where the cell sits between the column's
-   low and high) on the td, and .is-inv on the darker cells (--bb-heat above about .6) for light text.
-   --bb-heat-color picks the hue (bluebonnet by default). Leave a cell (or a total row) unshaded by leaving --bb-heat off.
-   <table class="bb-table bb-table--heat"><tr><td>Llano</td><td style="--bb-heat:.82" class="is-inv">$9,410</td>… */
-/* Statement rows from tableHTML(): .bb-table__sub indents a line under the one above; .is-muted grays a row given for comparison. */
-.bb-table tr.bb-table__sub > :first-child { padding-left: var(--space-6); font-weight: 400; color: var(--ink-muted); }
+.bb-table tbody tr.bb-table__sub > :first-child { padding-left: var(--space-6); font-weight: 400; color: var(--ink-muted); }
 .bb-table tr.is-muted > *, .bb-table tbody tr.is-muted > th[scope="row"] { color: var(--ink-muted); }
-/* A header row over the column heads: <tr class="bb-table__groups"><th colspan="3">2024-25</th>…, from table({ groups }). */
 .bb-table thead .bb-table__groups th { text-align: center; border-bottom: var(--rule-hair); padding-bottom: var(--space-1); }
 .bb-table thead .bb-table__groups th:empty { border-bottom: 0; }
 .bb-table--heat { font-size: 13px; }
@@ -685,31 +697,24 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-table.bb-table--heat tbody td[style*="--bb-heat"].is-inv { color: var(--on-brand); }
 /* Shaded cells keep their shade on a hovered or highlighted row; a ring marks the row instead. */
 .bb-table.bb-table--heat tbody tr:is(:hover, .is-hover, .is-highlight) td[style*="--bb-heat"] { box-shadow: inset 0 0 0 2px var(--brand-soft); }
-.bb-table tbody th[scope="row"] { font: var(--text-data); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); border-bottom: var(--rule-hair); }
-.bb-table tfoot td, .bb-table tfoot th { border-top: var(--rule-thin); border-bottom: 0; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: inherit; }
+.bb-table tbody th[scope="row"] { font: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); border-bottom: var(--rule-hair); }
+.bb-table tfoot td, .bb-table tfoot th { border-top: var(--rule-thin); border-bottom: 0; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: inherit; line-height: inherit; }
 .bb-table .bb-num { text-align: right; }
 .bb-table th.bb-num { text-align: right; }
-/* A merged header row over a section of rows: <tr class="bb-group"><th scope="rowgroup" colspan="5">Region</th></tr>,
-   from table({ sections }) or by hand. A <span class="bb-group__note"> after the label is a lighter note in sentence case. */
+.bb-table .bb-num.bb-txt { text-align: left; }
 .bb-table .bb-group th { padding-top: var(--space-4); border-bottom: var(--rule-hair); color: var(--ink); text-align: left; }
 .bb-table .bb-group th[colspan] { position: static; }
 .bb-table .bb-group .bb-group__note { margin-left: var(--space-2); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
 .bb-table tbody tr.bb-group:hover :is(td, th), .bb-table--rows tbody tr.bb-group { background: none; cursor: default; }
-/* Preliminary row: every value in it is estimated or provisional. Same hatch as the legend's --hatch swatch;
-   pair it with .bb-badge--prelim in the row so the status is also in words. */
 .bb-table tbody tr.is-prelim :is(td, th) { background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--line-strong) 14%, transparent) 6px 12px); }
-/* Units in a header: "Revenue <span class="bb-unit">$ millions</span>" */
 .bb-unit { display: block; font: var(--text-label); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
-/* Compact: denser rows for tables people scan or compare. Also applies under [data-density="compact"]. */
 :is(.bb-table--compact, [data-density="compact"] .bb-table) { font: var(--text-caption); }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) th { padding: var(--space-1) var(--space-2); }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) td { padding: var(--space-1) var(--space-2); }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) :is(th, td):first-child { padding-left: 0; }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) :is(th, td):last-child { padding-right: 0; }
-/* Sticky header and first column: put the table in .bb-table-wrap--scroll so it scrolls inside a fixed height. */
-/* Set --bb-table-max-h on the wrap for a shorter or taller box. */
 /* The box shows that it scrolls, without a scroll bar: while rows are hidden below, the last visible rows fade out over
-   a rule with a "scroll for more" line (set --bb-scroll-label to reword it); once rows have gone under the sticky head,
+   a rule with a "scroll for more" line; once rows have gone under the sticky head,
    the head casts a shadow; columns hidden to the side shade that edge. All of it shows only when the box really scrolls
    (a scroll-driven animation; older browsers get no cues). Scrolling past either end carries on to the page. */
 .bb-table-wrap--scroll { max-height: var(--bb-table-max-h, min(70vh, 36rem)); overflow: auto; }
@@ -748,7 +753,7 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
    leaving a sliver above the header where rows show through and dropping the rule under it. */
 .bb-table--sticky { border-collapse: separate; border-spacing: 0; }
 /* The whole head sticks, so a .bb-table__groups row and the column heads under it stay stacked. */
-.bb-table--sticky thead { position: sticky; top: 0; z-index: 2; }
+.bb-table--sticky thead { position: sticky; top: 0; z-index: 2; background: var(--bb-table-bg, var(--surface)); }
 .bb-table--sticky thead th { background: var(--bb-table-bg, var(--surface)); }
 .bb-table--sticky :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--bb-table-bg, var(--surface)); padding-right: var(--space-4); }
 .bb-table--sticky thead th:first-child { z-index: 3; }
@@ -757,7 +762,6 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-table--sticky tbody tr:is(:hover, .is-hover, .is-highlight) :is(td, th):first-child { background: var(--brand-soft); }
 /* The sticky first cell paints over the row's focus outline: draw that cell's part of the ring on it. */
 .bb-table--rows.bb-table--sticky tbody tr:focus-visible > :first-child { box-shadow: inset 2px 2px 0 var(--brand), inset 0 -2px 0 var(--brand); }
-/* Rows become cards on phones. Give every td a data-label. */
 @media (max-width: 600px) {
   .bb-table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .bb-table--cards, .bb-table--cards tbody, .bb-table--cards tr, .bb-table--cards td, .bb-table--cards tbody th { display: block; }
@@ -772,7 +776,7 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
   .bb-table--cards tfoot :is(td, th) { padding: 2px 0; }
   .bb-table--cards tfoot td:empty { display: none; }
   .bb-table--cards :is(td, th)[data-heat] { background: transparent !important; color: var(--ink) !important; box-shadow: none !important; }
-  .bb-table--cards tr.is-highlight { background: var(--brand-soft); }
+  .bb-table--cards tr.is-highlight { padding-inline: var(--space-2); background: var(--brand-soft); }
   .bb-table--cards td[data-heat] { justify-content: flex-end; }
   .bb-table--cards td[data-heat]::before { margin-right: auto; }
   .bb-table--cards td[data-heat]::after { content: ""; order: 2; width: 12px; height: 12px; margin-left: var(--space-2); align-self: center; background: var(--bb-heat); border: var(--rule-hair); }
@@ -780,11 +784,9 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
   .bb-table-wrap--scroll:has(> .bb-table--cards) { max-height: none; overflow: visible; }
   .bb-table--cards .bb-cellbar { width: auto; grid-template-columns: 4rem auto; }
 }
-/* Bar inside a cell: <td class="bb-num"><span class="bb-cellbar" style="--v:.42">42%</span></td>, --v from 0 to 1. */
-.bb-cellbar { display: inline-grid; grid-template-columns: var(--bb-cellbar-width, 5rem) auto; align-items: center; gap: var(--space-2); width: 100%; justify-content: end; }
+.bb-cellbar { display: inline-grid; grid-template-columns: var(--bb-cellbar-width, 5rem) minmax(var(--bb-cellbar-value, auto), auto); align-items: center; gap: var(--space-2); width: 100%; justify-content: end; }
 .bb-cellbar::before { content: ""; justify-self: start; height: 10px; width: calc(clamp(0, var(--v, 0), 1) * 100%); min-width: 1px; background: var(--bb-cellbar-color, var(--chart-1)); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .is-highlight .bb-cellbar, .bb-cellbar.is-focus { --bb-cellbar-color: var(--chart-focus); }
-/* Heat cell: <td data-heat="1"…"7">, the sequential ramp with readable text on every step. */
 :is(td, th, span)[data-heat] { background: var(--bb-heat); color: var(--ink); }
 [data-heat="1"] { --bb-heat: var(--chart-seq-1); } [data-heat="2"] { --bb-heat: var(--chart-seq-2); } [data-heat="3"] { --bb-heat: var(--chart-seq-3); }
 [data-heat="4"] { --bb-heat: var(--chart-seq-4); } [data-heat="5"] { --bb-heat: var(--chart-seq-5); } [data-heat="6"] { --bb-heat: var(--chart-seq-6); } [data-heat="7"] { --bb-heat: var(--chart-seq-7); }
@@ -829,7 +831,6 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
   --ts-chart-crosshair-marker-fill: var(--surface-raised);
   --ts-chart-crosshair-label-halo: var(--surface);
 }
-/* Numbered notes under a chart, keyed to badges on it: <ol class="bb-chartnotes"> filled by chartNotes(). */
 .bb-chartnotes { list-style: none; margin: var(--space-4) 0 0; padding: 0; max-width: none; display: grid; gap: var(--space-2) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); font: var(--text-small); color: var(--ink-muted); }
 .bb-chartnotes li { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-2); align-items: start; margin: 0; }
 .bb-chartnotes strong { color: var(--ink); font-weight: 600; }
@@ -843,14 +844,9 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-chart__title { margin: 0; font: var(--text-h3); color: var(--ink); text-wrap: balance; }
 .bb-chart__note { margin: var(--space-1) 0 0; font: var(--text-data); color: var(--ink-muted); max-width: var(--measure-text); }
 .bb-chart__plot { margin-top: var(--space-4); min-height: 120px; }
-/* A plot of fixed height, for charts that size themselves to their box (mountChart reads the box's height):
-   --bb-plot-h, and --bb-plot-h-sm under 600px. Left unset, the plot is as tall as what's drawn in it. */
 .bb-chart__plot { height: var(--bb-plot-h); }
 @media (max-width: 600px) { .bb-chart__plot { height: var(--bb-plot-h-sm, var(--bb-plot-h)); } }
 .bb-chart__plot svg { display: block; overflow: visible; }
-/* A hand-drawn SVG chart (d3 or plain SVG with a viewBox) that scales with its box: <svg class="bb-chart__svg" viewBox="…">.
-   Inside it, .bb-axis (a group, or a line or text) draws axis lines and labels and .bb-grid the gridlines, in the
-   chart tokens. Charts drawn with bluebonnet-charts.js get these already. */
 .bb-chart__svg { display: block; width: 100%; height: auto; overflow: visible; }
 :is(.bb-axis text, text.bb-axis) { font: 400 11px/1 var(--font-ui); font-variant-numeric: tabular-nums; fill: var(--ink-muted); }
 :is(.bb-axis :is(line, path), :is(line, path).bb-axis) { stroke: var(--line-strong); stroke-width: 1; fill: none; shape-rendering: crispEdges; }
@@ -863,7 +859,6 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-chart__table summary { color: var(--brand); font-weight: 600; width: max-content; }
 .bb-chart__table .bb-table-wrap { margin-top: var(--space-2); max-height: 280px; overflow: auto; }
 .bb-chart__table :is(td, th):first-child { white-space: nowrap; }
-/* Small multiples: one chart per entity, same scales. */
 .bb-multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bb-multiple-min, 14rem)), 1fr)); gap: var(--space-6) var(--space-6); margin-top: var(--space-4); }
 .bb-multiples__item { min-width: 0; border-top: var(--rule-thin); padding-top: var(--space-2); }
 .bb-multiples__title { margin: 0; font: var(--text-ui); font-weight: 600; color: var(--ink); }
@@ -871,39 +866,28 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-multiples__item .bb-chart__plot { margin-top: var(--space-2); min-height: 80px; }
 .bb-multiples__item.is-focus { border-top: 2px solid var(--chart-focus); }
 
-/* Labeled horizontal bars in plain HTML: no chart library, readable on a phone.
-   <ol class="bb-bars"><li style="--v:.8"><span class="bb-bars__label">…</span><span class="bb-bars__bar"></span><span class="bb-bars__value">…</span></li></ol> */
 .bb-bars { list-style: none; margin: var(--space-4) 0 0; padding: 0; max-width: none; display: grid; gap: var(--space-1); font: var(--text-control); font-weight: 400; font-variant-numeric: tabular-nums; }
 .bb-bars li { display: grid; grid-template-columns: minmax(6rem, var(--bb-bars-label, 11rem)) minmax(0, 1fr) minmax(3.5rem, var(--bb-bars-value, auto)); align-items: center; gap: var(--space-3); margin: 0; }
+/* The rows share the list's columns, so the widest value sets the column for all of them and equal values draw equal bars. */
+.bb-bars:not(.bb-bars--stacked) { grid-template-columns: minmax(6rem, var(--bb-bars-label, 11rem)) minmax(0, 1fr) minmax(3.5rem, var(--bb-bars-value, auto)); column-gap: var(--space-3); }
+.bb-bars:not(.bb-bars--stacked) > li { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .bb-bars__label { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-bars__label > .bb-subline { overflow: hidden; text-overflow: ellipsis; }
 .bb-bars__bar { height: 14px; width: calc(clamp(0, var(--v, 0), 1) * 100%); min-width: 1px; background: var(--chart-1); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .bb-bars__value { text-align: right; color: var(--ink); }
 .bb-bars--focus .bb-bars__bar { background: var(--chart-context); }
 .bb-bars li.is-focus .bb-bars__bar { background: var(--chart-focus); }
 .bb-bars li.is-focus :is(.bb-bars__label, .bb-bars__value) { font-weight: 600; }
 .bb-bars li.is-est .bb-bars__bar { background: repeating-linear-gradient(135deg, var(--bb-bar-color, var(--chart-1)) 0 3px, transparent 3px 6px); outline: 1px solid var(--bb-bar-color, var(--chart-1)); outline-offset: -1px; }
-/* .bb-bars__ref on a bar makes it the box for a mark along it: a .bb-dot (or .bb-bars__mark) at --at, a share of the bar.
-   <span class="bb-bars__bar bb-bars__ref"><i class="bb-dot bb-dot--diamond" style="--at:.8; --bb-swatch:var(--ink)"></i></span> */
 .bb-bars__ref { position: relative; }
 .bb-bars__ref > :is(.bb-dot, .bb-bars__mark) { position: absolute; top: 50%; left: calc(var(--at, 0) * 100%); margin: 0; translate: -50% -50%; box-shadow: 0 0 0 1.5px var(--bb-halo, var(--surface)); }
 .bb-bars__mark { display: block; width: 2px; height: 20px; background: var(--ink); }
 @media (max-width: 520px) {
-  .bb-bars:not(.bb-bars--stacked) li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .bb-bars:not(.bb-bars--stacked) { grid-template-columns: minmax(0, 1fr) auto; }
+  .bb-bars:not(.bb-bars--stacked) li { row-gap: 2px; }
   .bb-bars:not(.bb-bars--stacked) .bb-bars__label { grid-column: 1 / -1; }
 }
 
-/* Stacked bars for a ranking: a bar per row split into parts, on a shared axis with gridlines.
-   <ol class="bb-bars bb-bars--stacked" style="--bb-bars-label: 12rem; --bb-bars-value: 5rem">
-     <li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks"><span style="--at:0">$0</span><span style="--at:.5">$10K</span><span style="--at:1">$20K</span></span><span></span></li>
-     <li class="is-total" style="--v:.7"><span class="bb-bars__label">Texas</span>
-       <span class="bb-bars__track"><i class="bb-bars__grid" style="--at:.5"></i><span class="bb-bars__bar"><i style="--v:.6; --bb-swatch:var(--chart-1)"></i><i style="--v:.4; --bb-swatch:var(--chart-2)"></i></span></span>
-       <span class="bb-bars__value">$14,020</span></li>
-     <li class="is-gap"><span class="bb-bars__label">⋯ 40 more</span></li>
-   </ol>
-   A bar's --v is its length on the axis; each part's --v is its share of the bar. .is-total rows (Texas, the peer group)
-   are italic and ruled off, .is-focus outlines the followed row, .is-over fades a bar that runs past the axis, .is-gap
-   marks rows left out. The label can be a <button class="bb-bars__label">; .bb-bars__rank holds a rank number.
-   On a raised surface (a card), set --bb-bars-surface: var(--surface-raised) so the gaps between parts match it. */
 .bb-bars--stacked { gap: 0; }
 .bb-bars--stacked li { --bb-bars-bg: var(--bb-bars-surface, var(--surface)); gap: var(--space-3); padding: 2px var(--space-1); border-radius: var(--radius-sm); }
 .bb-bars--stacked li:not(.bb-bars__axis, .is-gap):hover { --bb-bars-bg: var(--brand-soft); background: var(--brand-soft); }
@@ -928,19 +912,11 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-bars li.is-gap { padding-block: 0; font: var(--text-caption); font-style: italic; color: var(--ink-muted); }
 .bb-bars li.is-gap .bb-bars__label { font: inherit; }
 .bb-bars__axis { font: var(--text-label); font-weight: 400; color: var(--ink-muted); }
-/* A long bar list that scrolls in its own box under a sticky axis: wrap it, so the box (and where it is
-   scrolled to) stays when the page redraws the list inside.
-   <div class="bb-bars-scroll"><ol class="bb-bars bb-bars--stacked"><li class="bb-bars__axis">…</li>…</ol></div>
-   --bb-bars-max-h sets the box's height. */
 .bb-bars-scroll { max-height: var(--bb-bars-max-h, 40rem); overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-1); margin-top: var(--space-4); }
 .bb-bars-scroll > .bb-bars { margin-top: 0; }
 .bb-bars-scroll > .bb-bars > .bb-bars__axis { position: sticky; top: 0; z-index: 1; background: var(--bb-bars-surface, var(--surface)); }
 @media print { .bb-bars-scroll { max-height: none; overflow: visible; } }
 
-/* Share bar: one bar split into its parts (votes for each candidate, no vote), with labels under it.
-   <div class="bb-sharebar"><span style="--v:.52; --bb-swatch: var(--chart-1)"></span><span style="--v:.46; --bb-swatch: var(--chart-2)"></span></div>
-   <div class="bb-sharebar__labels"><span>Hinojosa <b>52.8%</b></span><span>Abbott <b>45.6%</b></span></div>
-   --v is each part's share of the whole; whatever is left shows as the sunken track. .bb-sharebar--thin for a second, smaller bar. */
 .bb-sharebar { display: flex; width: 100%; height: 22px; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-sunken); }
 .bb-sharebar--thin { height: 10px; margin-top: var(--space-1); }
 .bb-sharebar > span { display: block; flex: none; height: 100%; min-width: 0; width: calc(var(--v, 0) * 100%); background: var(--bb-swatch, var(--chart-1)); }
@@ -950,10 +926,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-bars__ticks > span { position: absolute; left: calc(var(--at, 0) * 100%); transform: translateX(-50%); white-space: nowrap; }
 .bb-bars__ticks > span:first-child { transform: none; }
 .bb-bars__ticks > span:last-child { transform: translateX(-100%); }
-/* Dumbbell: two values per row, a start and an end joined by a line, inside a .bb-bars__track. Positions run 0 to 1:
-   <span class="bb-bars__track" style="--from:.32; --to:.41"><i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span>
-   The start is an open ring (--bb-bars-from, ink-muted; legend: .bb-legend__swatch--ring), the end a dot in --bb-swatch.
-   A row with no values: <span class="bb-bars__track"><span class="bb-bars__na">not reported</span></span>. */
+/* Dumbbell: two values per row, a start and an end joined by a line, inside a .bb-bars__track. */
 .bb-bars__link { --a: clamp(0, var(--from, 0), 1); --b: clamp(0, var(--to, 0), 1); position: absolute; top: 8px; height: 2px;
   left: calc(min(var(--a), var(--b)) * 100%); width: calc((max(var(--a), var(--b)) - min(var(--a), var(--b))) * 100%); background: var(--bb-bars-from, var(--ink-muted)); }
 .bb-bars__from, .bb-bars__to { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: var(--radius-pill); box-sizing: border-box; }
@@ -967,10 +940,130 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
   .bb-bars__ticks > span:is(:nth-child(even), :nth-last-child(2):nth-child(odd)):not(:first-child, :last-child) { display: none; }
 }
 
-/* Chips: separate toggle buttons, for a long run of choices (years, chapters, filters) where a joined
-   .bb-seg would be too wide. --scroll keeps them on one line that scrolls sideways; --pill rounds them.
-   <div class="bb-chips bb-chips--scroll" role="group" aria-label="Year"><button class="bb-chip" aria-pressed="true">FY2025</button>…</div>
-   A colored dot: <button class="bb-chip"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-2)"></i>Opus</button> */
+/* Diverging bars: the .bb-bars list with each bar running left or right from a center line, as the sign of its --v says. */
+.bb-bars--diverging > li { --bb-bars-lo: var(--bb-bars-neg, var(--chart-div-1)); --bb-bars-hi: var(--bb-bars-pos, var(--chart-div-7)); }
+.bb-bars--diverging.bb-bars--focus > li { --bb-bars-lo: var(--chart-context); --bb-bars-hi: var(--chart-context); }
+.bb-bars--diverging > li.is-focus { --bb-bars-lo: var(--bb-bars-neg, var(--chart-focus)); --bb-bars-hi: var(--bb-bars-pos, var(--chart-focus)); }
+/* The bar element is the whole track with the center line on it; ::before is the left half's bar and ::after the right half's.
+   A width below zero is zero, so only one shows, at least 2px wide unless the value is 0. (:is() outranks .bb-bars' own row states.) */
+.bb-bars.bb-bars--diverging li:is(*, .is-focus) .bb-bars__bar {
+  --n: clamp(-1, var(--v, 0), 1); position: relative; align-self: stretch; width: 100%; height: auto; min-height: 18px; margin-block: -2px; outline: 0; border-radius: 0;
+  background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat;
+}
+.bb-bars--diverging .bb-bars__bar::before, .bb-bars--diverging .bb-bars__bar::after { content: ""; position: absolute; top: 50%; height: 14px; translate: 0 -50%; }
+.bb-bars--diverging .bb-bars__bar::before { right: 50%; width: max(var(--n) * -50%, min(2px, var(--n) * -1000000px)); border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--bb-bars-lo); }
+.bb-bars--diverging .bb-bars__bar::after { left: 50%; width: max(var(--n) * 50%, min(2px, var(--n) * 1000000px)); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--bb-bars-hi); }
+.bb-bars--diverging li.is-est .bb-bars__bar::before { background: repeating-linear-gradient(135deg, var(--bb-bars-lo) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--bb-bars-lo); }
+.bb-bars--diverging li.is-est .bb-bars__bar::after { background: repeating-linear-gradient(135deg, var(--bb-bars-hi) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--bb-bars-hi); }
+.bb-bars--diverging li.is-over .bb-bars__bar { -webkit-mask: linear-gradient(90deg, transparent, #000 18px calc(100% - 18px), transparent); mask: linear-gradient(90deg, transparent, #000 18px calc(100% - 18px), transparent); }
+.bb-bars--diverging .bb-bars__ref > :is(.bb-dot, .bb-bars__mark) { left: calc((1 + var(--at, 0)) * 50%); z-index: 1; }
+.bb-bars--diverging .bb-bars__na { text-align: center; }
+/* Dots: ::before is the stem, ::after the dot. Both take their color from one three-part gradient (below zero, zero, above),
+   five times as wide as they are, moved by the sign so only one part shows. */
+.bb-bars--dots .bb-bars__bar { --bb-bars-tone: linear-gradient(90deg, var(--bb-bars-lo) 30%, var(--ink-muted) 30% 70%, var(--bb-bars-hi) 70%) calc(clamp(0, var(--n) * 1000000 + .5, 1) * 100%) 0 / 500% 100%; }
+.bb-bars.bb-bars--diverging.bb-bars--dots li:is(*, .is-focus) .bb-bars__bar { background: linear-gradient(var(--line-strong), var(--line-strong)) center / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.bb-bars--dots li:is(*, .is-est) .bb-bars__bar::before { right: auto; left: calc((1 + min(var(--n), 0)) * 50%); width: calc(max(var(--n), var(--n) * -1) * 50%); height: 2px; border-radius: 0; box-shadow: none; background: var(--bb-bars-tone); }
+.bb-bars--dots li:is(*, .is-est) .bb-bars__bar::after { left: calc((1 + var(--n)) * 50%); width: 12px; height: 12px; translate: -50% -50%; border-radius: var(--radius-pill); box-shadow: none; background: var(--bb-bars-tone); }
+.bb-bars--dots li.is-est .bb-bars__bar::after { background: radial-gradient(circle, var(--bb-halo, var(--surface)) 3.5px, transparent 4px), var(--bb-bars-tone); }
+.bb-bars.bb-bars--diverging > .bb-bars__ends { grid-column: 2; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--space-2); align-items: end; font: var(--text-caption); color: var(--ink-muted); }
+.bb-bars__ends > :last-child { grid-column: 3; text-align: right; }
+.bb-bars__ends > :first-child::before { content: "← "; content: "← " / "left, "; }
+.bb-bars__ends > :last-child::after { content: " →"; content: " →" / ", right"; }
+.bb-bars-scroll > .bb-bars > .bb-bars__ends { position: sticky; top: 0; z-index: 2; background: var(--bb-bars-surface, var(--surface)); }
+/* A row whose label is a button: the button covers the row. */
+.bb-bars:not(.bb-bars--stacked) > li:has(> button.bb-bars__label) { position: relative; border-radius: var(--radius-sm); }
+.bb-bars:not(.bb-bars--stacked) > li:has(> button.bb-bars__label):hover { background: var(--brand-soft); box-shadow: 0 0 0 2px var(--brand-soft); --bb-halo: var(--brand-soft); }
+.bb-bars:not(.bb-bars--stacked) > li > button.bb-bars__label { text-align: left; }
+.bb-bars:not(.bb-bars--stacked) > li > button.bb-bars__label::after { content: ""; position: absolute; z-index: 1; inset: -2px; border-radius: var(--radius-sm); }
+.bb-bars:not(.bb-bars--stacked) > li > button.bb-bars__label:focus-visible { outline: 0; }
+.bb-bars:not(.bb-bars--stacked) > li > button.bb-bars__label:focus-visible::after { outline: var(--focus-ring); }
+@media (max-width: 520px) {
+  .bb-bars.bb-bars--diverging > .bb-bars__ends { grid-column: 1; }
+  .bb-bars__ends > :nth-child(2):not(:last-child) { display: none; }
+}
+
+/* Timeline of dated events: a mark per event on a line, joined in the order they are written. */
+.bb-timeline { list-style: none; margin: var(--space-4) 0; padding: 0; max-width: none; font: var(--text-control); font-weight: 400; line-height: 20px; }
+.bb-timeline > li { --bb-mark: 12px; position: relative; display: grid; grid-template-columns: var(--bb-timeline-date, 7rem) 14px minmax(0, 1fr); column-gap: var(--space-3); margin: 0; padding-bottom: var(--space-4); }
+.bb-timeline > li:last-child { padding-bottom: 0; }
+.bb-timeline > li::before { content: ""; grid-area: 1 / 2; place-self: start center; box-sizing: border-box; width: var(--bb-mark); height: var(--bb-mark); margin-top: calc((20px - var(--bb-mark)) / 2); border-radius: var(--radius-pill); background: var(--bb-swatch, var(--brand)); }
+.bb-timeline > li:not(:last-child)::after { content: ""; position: absolute; grid-column: 2 / 3; top: 20px; bottom: 0; left: calc(50% - 1px); border-left: 2px solid var(--line-strong); }
+.bb-timeline > :is(.is-pending, :has(+ .is-pending)):not(:last-child)::after { border-left-style: dotted; }
+.bb-timeline__date { grid-area: 1 / 1; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.bb-timeline__body { grid-area: 1 / 3; min-width: 0; }
+.bb-timeline__body > * { margin: 0; max-width: var(--measure-text); }
+.bb-timeline__title { font-weight: 500; color: var(--ink); }
+.bb-timeline__meta { font: var(--text-caption); color: var(--ink-muted); }
+.bb-timeline > [aria-current]::before { box-shadow: 0 0 0 2px var(--bb-halo, var(--surface)), 0 0 0 4px var(--bb-swatch, var(--brand)); }
+.bb-timeline > [aria-current] > .bb-timeline__date { color: var(--ink); font-weight: 600; }
+.bb-timeline > [aria-current] .bb-timeline__title { font-weight: 700; }
+.bb-timeline > .is-pending::before { background: none; border: 2px solid var(--bb-swatch, var(--line-strong)); }
+.bb-timeline > .is-minor { --bb-mark: 8px; padding-bottom: var(--space-2); }
+.bb-timeline > .is-minor::before { background: var(--line-strong); }
+.bb-timeline > .is-minor .bb-timeline__title { font: var(--text-caption); line-height: 20px; color: var(--ink-muted); }
+.bb-timeline > .is-same-day > .bb-timeline__date { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) {
+  .bb-timeline > li { grid-template-columns: 14px minmax(0, 1fr); }
+  .bb-timeline > li::before { grid-area: 1 / 1; }
+  .bb-timeline > li:not(:last-child)::after { grid-column: 1 / 2; }
+  .bb-timeline__date { grid-area: 1 / 2; }
+  .bb-timeline__body { grid-area: 2 / 2; }
+  .bb-timeline > .is-same-day > .bb-timeline__date { position: absolute; }
+  .bb-timeline > .is-same-day > .bb-timeline__body { grid-row: 1; }
+}
+
+/* Time rows: a name and one or more bars per row, all placed on one time axis. Positions are plain numbers (years, months, days)
+   between --bb-start and --bb-end, so a page can write them by hand; timeAxis() in bluebonnet-report.js turns dates into them. */
+.bb-timerows { position: relative; display: grid; grid-template-columns: minmax(0, var(--bb-timerows-label, 11rem)) minmax(0, 1fr); column-gap: var(--space-3); list-style: none; margin: var(--space-4) 0; padding: 20px 0 0; max-width: none; font: var(--text-control); font-weight: 400; }
+.bb-timerows:has(> .bb-timerows__line) { padding-top: 40px; }
+.bb-timerows > li { margin: 0; }
+/* The axis and the lines lie over the track column from the top of the list to the bottom. A label shifts by --s of its own width,
+   so it is centered on its tick but stays inside at the ends, and the line in its ::before stays put. */
+.bb-timerows > :is(.bb-timerows__axis, .bb-timerows__line) { position: absolute; grid-column: 2; top: 0; bottom: 0; pointer-events: none; }
+.bb-timerows__axis { left: 0; right: 0; font: var(--text-label); font-weight: 400; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.bb-timerows__axis > span, .bb-timerows > .bb-timerows__line { --f: calc((var(--bb-at) - var(--bb-start, 0)) / (var(--bb-end, 1) - var(--bb-start, 0))); left: calc(var(--f) * 100%); translate: calc(var(--s) * -100%); white-space: nowrap; }
+.bb-timerows__axis > span { --s: max(min(var(--f) * 10, .5), 1 - (1 - var(--f)) * 10); position: absolute; top: 0; bottom: 0; }
+.bb-timerows__axis > span::before { content: ""; position: absolute; left: calc(var(--s) * 100%); top: 18px; bottom: 0; border-left: 1px solid var(--line); }
+.bb-timerows__axis--periods > span { --s: 0; padding-left: var(--space-1); }
+.bb-timerows__axis--periods > span::before { top: 0; }
+.bb-timerows > .bb-timerows__line { --s: var(--f); top: 20px; z-index: 2; padding-inline: var(--space-1); font: var(--text-caption); line-height: 18px; color: var(--ink); background: linear-gradient(var(--bb-halo, var(--surface)) 0 0) 0 0 / 100% 18px no-repeat; }
+.bb-timerows__line::before { content: ""; position: absolute; left: calc(var(--s) * 100% - .75px); top: 18px; bottom: 0; border-left: 1.5px solid var(--bb-swatch, var(--chart-focus)); }
+.bb-timerows__line.is-est::before { border-left-style: dashed; }
+.bb-timerows__group { grid-column: 1 / -1; position: relative; z-index: 1; padding: var(--space-3) 0 var(--space-1); border-bottom: var(--rule-hair); background: var(--bb-halo, var(--surface)); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+.bb-timerows__row { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: subgrid; align-items: center; border-bottom: var(--rule-hair); }
+.bb-timerows__label { min-width: 0; padding: var(--space-1) 0; color: var(--ink); line-height: 18px; overflow-wrap: anywhere; }
+.bb-timerows__track { --h: var(--bb-timerows-h, 14px); grid-column: -2 / -1; position: relative; display: block; min-width: 0; height: calc(var(--bb-lanes, 1) * (var(--h) + 3px) + 9px); }
+.bb-timerows__bar { --a: clamp(0, (var(--bb-from, 0) - var(--bb-start, 0)) / (var(--bb-end, 1) - var(--bb-start, 0)), 1); --b: clamp(0, (var(--bb-to, 0) - var(--bb-start, 0)) / (var(--bb-end, 1) - var(--bb-start, 0)), 1);
+  position: absolute; box-sizing: border-box; top: calc(6px + var(--bb-lane, 0) * (var(--h) + 3px)); height: var(--h); left: calc(var(--a) * 100%); width: max((var(--b) - var(--a)) * 100%, min(2px, (var(--b) - var(--a)) * 1000000px));
+  border-radius: var(--radius-sm); background: var(--bb-swatch, var(--chart-1)); overflow: hidden; white-space: nowrap; text-indent: 100%; }
+.bb-timerows__track:has(> .bb-timerows__bar--text) { --h: 18px; }
+.bb-timerows__bar--text { padding-inline: var(--space-1); text-indent: 0; text-overflow: ellipsis; font: var(--text-caption); line-height: var(--h); }
+.bb-timerows__bar.is-est { background: repeating-linear-gradient(135deg, var(--bb-swatch, var(--chart-1)) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--bb-swatch, var(--chart-1)); }
+.bb-timerows__bar.is-faded { opacity: .4; }
+.bb-timerows__mark { --f: calc((var(--bb-at) - var(--bb-start, 0)) / (var(--bb-end, 1) - var(--bb-start, 0))); position: absolute; z-index: 1; display: grid; place-items: center; left: calc(var(--f) * 100%); top: calc(6px + var(--bb-lane, 0) * (var(--h) + 3px) + var(--h) / 2); translate: -50% -50%; }
+.bb-timerows__mark > .bb-dot { margin: 0; box-shadow: 0 0 0 1.5px var(--bb-halo, var(--surface)); }
+.bb-timerows__mark > .bb-icon { width: 14px; height: 14px; }
+.bb-timerows__track--mini { width: var(--bb-timerows-w, 7.5rem); max-width: 100%; --h: var(--bb-timerows-h, 8px); height: var(--h); background: var(--surface-sunken); border-radius: var(--radius-sm); }
+.bb-timerows__track--mini > .bb-timerows__bar { top: 0; border-radius: 1px; }
+.bb-timerows__track--mini > .bb-timerows__mark { top: 50%; }
+.bb-timerows__row:has(> button.bb-timerows__label):hover { background: var(--brand-soft); box-shadow: -4px 0 0 var(--brand-soft), 4px 0 0 var(--brand-soft); }
+button.bb-timerows__label { appearance: none; border: 0; margin: 0; background: none; font: inherit; line-height: 18px; text-align: left; cursor: pointer; }
+button.bb-timerows__label::after { content: ""; position: absolute; z-index: 2; inset: 0 -4px; border-radius: var(--radius-sm); }
+.bb-timerows__label:is(button) + .bb-timerows__track > [title] { z-index: 3; cursor: pointer; } /* over the row's target, so the title shows */
+button.bb-timerows__label:focus-visible { outline: 0; }
+button.bb-timerows__label:focus-visible::after { outline: var(--focus-ring); }
+.bb-timerows:not(:has(.bb-timerows__label)) { grid-template-columns: minmax(0, 1fr); }
+.bb-timerows:not(:has(.bb-timerows__label)) > :is(.bb-timerows__axis, .bb-timerows__line) { grid-column: 1; }
+.bb-timerows:not(:has(.bb-timerows__label)) > .bb-timerows__row { border-bottom: 0; }
+@media (max-width: 600px) {
+  .bb-timerows { grid-template-columns: minmax(0, 1fr); }
+  .bb-timerows > :is(.bb-timerows__axis, .bb-timerows__line) { grid-column: 1; }
+  .bb-timerows__group { z-index: 3; }
+  .bb-timerows__label:is(*, button) { justify-self: start; z-index: 3; padding: var(--space-1) var(--space-2) 0 0; background: var(--bb-halo, var(--surface)); }
+  .bb-timerows__row:hover > button.bb-timerows__label { background: inherit; }
+}
+
+/* Chips: separate toggle buttons, for a long run of choices where a joined .bb-seg would be too wide. */
 .bb-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); max-width: 100%; font-family: var(--font-ui); }
 .bb-chips--scroll { flex-wrap: nowrap; overflow-x: auto; padding: var(--space-1); margin: calc(-1 * var(--space-1)); scrollbar-width: thin; }
 .bb-chip {
@@ -983,22 +1076,24 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-chip[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .bb-chip:is(:focus-visible, .is-focus) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .bb-chip:disabled { opacity: .5; cursor: not-allowed; }
-/* A colored dot before a label (a district, a series, a station): <i class="bb-dot" style="--bb-swatch:var(--chart-2)"></i>.
-   .bb-dot--square for areas and bars, .bb-dot--sm (8px) inside dense lists; --bb-dot-size for any other size. */
 .bb-dot { display: inline-block; flex: none; width: var(--bb-dot-size, 10px); height: var(--bb-dot-size, 10px); margin-right: 6px; border-radius: var(--radius-pill); background: var(--bb-swatch, var(--chart-1)); vertical-align: 0; }
 .bb-dot--square { border-radius: 2px; }
 .bb-dot--diamond { --bb-dot-size: 9px; margin-left: 1px; border-radius: 1px; transform: rotate(45deg); }
 .bb-dot--sm { --bb-dot-size: 8px; margin-right: 5px; }
-/* In a row that already has a gap, and in a group of dots read as one key (<span class="bb-dots">), no margin. */
+.bb-dot--ring { border: 2px solid var(--bb-swatch, var(--chart-1)); background: none; }
+/* No margin in a row that already has a gap. */
 :is(.bb-legend__item, .bb-chip, .bb-dots) > .bb-dot { margin-right: 0; }
 .bb-dots { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+/* .179 is the luminance where black and white tie. */
+.bb-on-swatch { color: #fff; }
+@supports (color: color(from red xyz-d65 x y z)) {
+  .bb-on-swatch {
+    --bb-on-swatch-w: clamp(0, (.179 - y) * 100000, 1);
+    color: color(from var(--bb-swatch, var(--chart-1)) xyz-d65 calc(.9505 * var(--bb-on-swatch-w)) var(--bb-on-swatch-w) calc(1.089 * var(--bb-on-swatch-w)) / 1);
+  }
+}
 .bb-chip__dot { width: 8px; height: 8px; flex: none; border-radius: var(--radius-pill); background: var(--bb-swatch, currentColor); }
 
-/* Key/value list: a label and its number per row, value right-aligned in tabular figures. For the detail beside
-   a map or chart (a district's numbers, a ranking). --ruled adds hairlines and ink labels; --interactive marks
-   rows you can click (give them tabindex="0" and a keydown handler). Not .bb-facts, which is a grid of figures.
-   <dl class="bb-kv"><div><dt>Students</dt><dd>70,184</dd></div>…</dl>
-   A heading inside: <p class="bb-kv__title">Highest</p> before the rows it heads (in a div, not the dl). */
 .bb-kv { display: grid; gap: 2px; max-width: none; margin: var(--space-2) 0 var(--space-3); font: var(--text-control); font-weight: 400; font-family: var(--font-ui); }
 .bb-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; margin: 0; }
 .bb-kv dt { min-width: 0; color: var(--ink-muted); }
@@ -1012,15 +1107,72 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-kv__title { margin: var(--space-3) 0 var(--space-1); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 .bb-kv__title + .bb-kv { margin-top: 0; }
 
-/* Page container for an explorer that is not a .bb-report: centred, with the page gutter. --bb-container sets the width. */
+/* Row list: things to open or pick, where the whole row is the button or link. The rows share the list's columns, so values
+   line up however long the names are; --bb-list-cols has one width per cell, in order. Rows sit in <li>s or straight in a <div>.
+   <ul class="bb-list"><li><a class="bb-list__row" href="…"><span class="bb-list__name">Llano<span class="bb-subline">Llano County</span></span><span class="bb-list__value">164</span></a></li>…</ul> */
+.bb-list {
+  display: grid; grid-template-columns: var(--bb-list-cols, minmax(0, 1fr) auto); column-gap: var(--space-3); align-content: start;
+  list-style: none; max-width: none; margin: var(--space-3) 0; padding: 0; border-top: var(--rule-hair);
+  font: var(--text-control); font-variant-numeric: tabular-nums lining-nums; color: var(--ink);
+}
+:where(.bb-list:has(.bb-list__lead)) { --bb-list-cols: auto minmax(0, 1fr) auto; }
+@media (max-width: 600px) { .bb-list { grid-template-columns: var(--bb-list-cols-sm, var(--bb-list-cols, minmax(0, 1fr) auto)); } }
+.bb-list > :is(li, details), .bb-list > li > details, .bb-list__row, .bb-list__head { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; min-width: 0; }
+.bb-list__row {
+  appearance: none; align-items: center; row-gap: 2px; min-height: var(--control-h); margin: 0; padding: var(--space-2);
+  border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; list-style: none;
+}
+.bb-list__row::-webkit-details-marker { display: none; }
+@media (pointer: coarse) { .bb-list :is(a, button, summary).bb-list__row { min-height: 44px; } }
+.bb-list > * { grid-column: 1 / -1; margin: 0; border-bottom: var(--rule-hair); }
+.bb-list > .bb-list__head { align-items: end; padding: 0 var(--space-2) var(--space-2); border-bottom: var(--rule-thin); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+.bb-list:has(> .bb-list__head) { border-top: 0; }
+.bb-list__lead { justify-self: end; font-weight: 400; color: var(--ink-muted); }
+.bb-list__lead.bb-dot, .bb-list__lead > .bb-dot { margin: 0; }
+.bb-list__name { min-width: 0; overflow-wrap: break-word; }
+.bb-list__name:has(> .bb-subline) { font-weight: 600; }
+.bb-list__value { text-align: right; font-weight: 600; white-space: nowrap; }
+.bb-list .bb-num { text-align: right; }
+.bb-list__row > .bb-num { font-weight: 400; white-space: nowrap; }
+.bb-list__row > .bb-sharebar { margin: 0; }
+.bb-list__detail { grid-column: 1 / -1; min-width: 0; padding: var(--space-1) var(--space-2) var(--space-4); font-weight: 400; }
+.bb-list__detail > :first-child { margin-top: 0; }
+.bb-list__detail > :last-child { margin-bottom: 0; }
+/* The arrow, or + and −, sits in extra room at the right that every row and the head leave, so the columns still line up. */
+.bb-list:is(.bb-list--arrows, :has(summary.bb-list__row, .bb-list__row[aria-expanded])) :is(.bb-list__row, .bb-list__head) { position: relative; padding-right: var(--space-8); }
+.bb-list--arrows .bb-list__row::after, summary.bb-list__row::after, .bb-list__row[aria-expanded]::after {
+  content: "›"; content: "›" / ""; position: absolute; inset: 0 var(--space-2) 0 auto; width: var(--space-3); display: grid; place-items: center; font: 400 20px/1 var(--font-ui); color: var(--ink-muted);
+}
+summary.bb-list__row::after, .bb-list__row[aria-expanded]::after { content: "+"; content: "+" / ""; }
+details[open] > summary.bb-list__row::after, .bb-list__row[aria-expanded="true"]::after { content: "−"; content: "−" / ""; }
+:is(a, button, summary).bb-list__row { cursor: pointer; }
+:is(a, button, summary).bb-list__row:is(:hover, .is-hover):not(:disabled) { background: var(--brand-soft); }
+.bb-list__row:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])) { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); }
+.bb-list__row:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])) .bb-list__name { font-weight: 600; }
+.bb-list__row:is(:focus-visible, .is-focus) { outline: var(--focus-ring); outline-offset: -2px; }
+.bb-list__row:disabled { opacity: .5; cursor: not-allowed; }
+.bb-list--scroll { max-height: var(--bb-list-max-h, 20rem); overflow-y: auto; overscroll-behavior: contain; }
+.bb-list--scroll > .bb-list__head { position: sticky; top: 0; z-index: 1; background: var(--bb-list-bg, var(--surface)); }
+.bb-list > details::details-content, .bb-list > li > details::details-content { grid-column: 1 / -1; min-width: 0; }
+/* A browser that can't lay out what's inside a <details> gives each of those rows its own columns: they line up when the widths are set. */
+@supports not selector(::details-content) {
+  .bb-list > details, .bb-list > li:has(> details), .bb-list > li > details { display: block; }
+  .bb-list summary.bb-list__row { grid-template-columns: var(--bb-list-cols, minmax(0, 1fr) auto); column-gap: var(--space-3); }
+}
+@media (max-width: 600px) {
+  .bb-list:has(> .bb-list__head.bb-hide-sm) { border-top: var(--rule-hair); }
+  .bb-list__below { grid-area: 2 / 1; text-align: left; }
+  .bb-list__row:has(> .bb-list__below) > .bb-list__lead { grid-row: span 2; }
+  .bb-list__lead ~ .bb-list__below { grid-column: 2; }
+}
+/* Forced colors drop the tint and the bar, so a picked row gets an outline. */
+@media (forced-colors: active) { .bb-list__row:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])):not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; } }
+
 .bb-container { max-width: var(--bb-container, 1180px); margin-inline: auto; padding: 0 var(--space-4) var(--space-12); }
 @media (min-width: 768px) { .bb-container { padding-inline: var(--space-6); } }
 
-/* Two (or more) panels side by side that stack when narrow: --bb-split-min is the narrowest a panel gets. */
 .bb-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bb-split-min, 24rem)), 1fr)); gap: var(--space-6); }
 .bb-split > * { min-width: 0; }
-/* --main: a wide main column beside a narrower one (3:2, --bb-split-main / --bb-split-side), one column under 56rem.
-   .bb-stack stacks panels in a column with the same gap. */
 .bb-split--main { grid-template-columns: minmax(0, var(--bb-split-main, 3fr)) minmax(0, var(--bb-split-side, 2fr)); }
 @media (max-width: 56rem) { .bb-split--main { grid-template-columns: minmax(0, 1fr); } }
 .bb-stack { display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
@@ -1033,12 +1185,11 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 
 /* Panel: a boxed section for an explorer, where a chart, its controls and its notes work as one tool and
    the page is a dashboard rather than an article. Reports keep figures on the page (.bb-chart, no box).
-   Tables and stacked bars inside take the raised surface for their sticky cells and part gaps.
-   <section class="bb-panel"><h2>Revenue over time</h2><p class="bb-panel__dek">All funds, per student.</p>…</section>
-   --compact for a side panel (less padding), --scroll to cap its height (--bb-panel-max) and scroll inside. */
+   Tables, lists and stacked bars inside take the raised surface for their sticky parts and gaps.
+   <section class="bb-panel"><div class="bb-panel__head"><div><h2>Revenue over time</h2><p class="bb-panel__dek">All funds, per student.</p></div><p class="bb-panel__tools">12 years</p></div>…</section> */
 .bb-panel {
   --bb-bars-surface: var(--surface-raised); --bb-table-bg: var(--surface-raised); --bb-sankey-bg: var(--surface-raised); --bb-halo: var(--surface-raised);
-  --bb-controls-bg: var(--surface-raised);
+  --bb-controls-bg: var(--surface-raised); --bb-list-bg: var(--surface-raised);
   margin: var(--space-4) 0; padding: var(--space-6); min-width: 0;
   background: var(--surface-raised); border: var(--rule-hair); border-radius: var(--radius-md);
 }
@@ -1047,25 +1198,71 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-panel > :last-child { margin-bottom: 0; }
 .bb-panel > :is(h2, h3) { margin-bottom: var(--space-1); }
 .bb-panel__dek { max-width: 75ch; margin: 0 0 var(--space-3); font: var(--text-small); color: var(--ink-muted); }
+/* The title keeps at least 60% of the row (up to 20rem), so a count stays beside it on a phone and a wide control goes under it. */
+.bb-panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-3) var(--space-4); margin: 0 0 var(--space-4); }
+.bb-panel__head > :first-child { flex: 1 1 min(20rem, 60%); min-width: 0; }
+.bb-panel__head > :first-child, .bb-panel__head > :first-child > :first-child { margin-top: 0; }
+.bb-panel__head :is(h2, h3, h4) { margin: 0; }
+.bb-panel__head .bb-panel__dek { margin: var(--space-1) 0 0; }
+.bb-panel__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: 100%; margin: 0; font: var(--text-control); font-weight: 400; color: var(--ink-muted); }
+.bb-panel__tools:has(> .bb-control) { align-items: flex-end; }
 .bb-panel--compact { padding: var(--space-4); }
+.bb-panel--compact > .bb-panel__head { margin-bottom: var(--space-3); }
 .bb-panel--scroll { max-height: var(--bb-panel-max, 620px); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 640px) { .bb-panel:not(.bb-panel--compact) { padding: var(--space-4); } }
 
-/* A second, muted line under a name in a table cell or list row: <td><b>Parkland</b><span class="bb-subline">Dallas County</span></td>. */
-.bb-subline { display: block; font: var(--text-caption); font-weight: 400; color: var(--ink-muted); }
-/* A negative amount in a table, key/value list or stat: <span class="bb-neg">−$783M</span>. Keep the minus sign; color is a second cue. */
-.bb-neg, .bb-kv .bb-neg, .bb-table .bb-neg { color: var(--danger); }
-/* Its pair, for a rise where a fall is .bb-neg (▲ / ▼, change columns). */
-.bb-pos, .bb-kv .bb-pos, .bb-table .bb-pos { color: var(--brand); }
+/* Card: one of several separate things to open or act on, in a .bb-cards grid. Not a box for a section (.bb-panel) or a lone
+   figure (.bb-stat). Either the card is itself the <a> or <button>, with only text inside, or it holds one .bb-card__link,
+   which stretches over the whole card; any other link or button in the card stays above it.
+   <ul class="bb-cards"><li class="bb-card"><img class="bb-card__media" src="…" alt=""><h3 class="bb-card__title"><a class="bb-card__link" href="…">Garden map</a></h3><p class="bb-card__meta">Opus 5.5</p></li>…</ul> */
+.bb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bb-card-min, 15rem)), 1fr)); gap: var(--space-4); list-style: none; max-width: none; margin: var(--space-4) 0; padding: 0; }
+.bb-cards > * { min-width: 0; margin: 0; }
+.bb-cards > li:not(.bb-card) { display: grid; }
+@media (max-width: 600px) { .bb-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bb-card-min-sm, var(--bb-card-min, 15rem))), 1fr)); gap: var(--space-3); } }
+.bb-card {
+  --card-x: var(--space-4); --card-y: var(--space-3);
+  appearance: none; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); min-width: 0; padding: var(--card-y) var(--card-x);
+  background: var(--surface-raised); color: var(--ink); border: var(--rule-hair); border-radius: var(--radius-md);
+  font: var(--text-control); font-weight: 400; text-align: left; text-decoration: none;
+}
+.bb-card:has(> .bb-card__media) { --card-x: var(--space-3); }
+.bb-card > [class] { max-width: 100%; margin: 0; }
+.bb-card > .bb-card__media {
+  flex: none; display: block; width: calc(100% + 2 * var(--card-x)); max-width: none; height: auto; aspect-ratio: var(--bb-card-ratio, 8 / 5); object-fit: cover;
+  margin: calc(-1 * var(--card-y)) calc(-1 * var(--card-x)) var(--space-1); background: var(--surface-sunken); border-bottom: var(--rule-hair); border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.bb-card > .bb-card__media:not(img, picture, svg, video) { display: grid; place-items: center; padding: 0 var(--space-3); text-align: center; font: var(--text-h3); color: var(--ink-muted); }
+.bb-card__label { font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+.bb-card__value { font: 600 26px/32px var(--font-ui); letter-spacing: var(--text-figure-tracking); font-variant-numeric: tabular-nums lining-nums; }
+.bb-card__title { font: 600 17px/22px var(--font-display); }
+.bb-card__link { appearance: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.bb-card:not(:has(> .bb-card__media)) .bb-card__link { color: var(--brand); } /* no picture: the link color says it opens */
+.bb-card__text { flex: 1 0 auto; color: var(--ink-muted); }
+.bb-card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); font: var(--text-caption); color: var(--ink-muted); }
+.bb-card__meta > .bb-dot { margin: 0; }
+.bb-card__action { font-weight: 600; color: var(--brand); }
+.bb-card > :is(.bb-card__meta, .bb-card__action) { margin-top: auto; }
+.bb-card > .bb-card__meta + .bb-card__action { margin-top: 0; }
+.bb-card__link::after { content: ""; position: absolute; inset: -1px; border-radius: var(--radius-md); }
+.bb-card :is(a, button, summary, input, select):not(.bb-card__link) { position: relative; z-index: 1; }
+:is(a, button).bb-card { cursor: pointer; }
+.bb-card:is(a, button, :has(.bb-card__link)):is(:hover, .is-hover):not(:disabled) { border-color: var(--brand); }
+.bb-card:is(:hover, .is-hover) .bb-card__link { text-decoration: underline; }
+.bb-card:is([aria-pressed="true"], [aria-current]:not([aria-current="false"]), :has(.bb-card__link:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])))) { background: var(--brand-soft); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.bb-card:is(:focus-visible, .is-focus), .bb-card__link:focus-visible::after { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.bb-card__link:focus-visible { outline: none; }
+.bb-card:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 600px) { .bb-card__value { font-size: 22px; line-height: 28px; } }
+/* Forced colors drop the tint, and the border alone looks like any card's: a picked card gets an outline. */
+@media (forced-colors: active) { .bb-card:is([aria-pressed="true"], [aria-current]:not([aria-current="false"]), :has(.bb-card__link:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])))):not(:focus-visible) { outline: 3px solid Highlight; outline-offset: -3px; } }
 
-/* Sankey: a scrolling box around the SVG the page draws. Bands are filled paths (.bb-sankey__flow) or stroked
-   links (.bb-sankey__link); .is-dim fades anything not in focus. Labels get a halo in the surface color (--bb-sankey-bg).
-   <div class="bb-sankey" style="--bb-sankey-min:680px"><svg>…<path class="bb-sankey__flow">…<text class="bb-sankey__label">Patient revenue<tspan class="bb-sankey__value">$856M</tspan></text></svg></div> */
+.bb-subline { display: block; font: var(--text-caption); font-weight: 400; color: var(--ink-muted); }
+.bb-neg, .bb-kv .bb-neg, .bb-table .bb-neg, .bb-stat .bb-neg { color: var(--danger); }
+.bb-pos, .bb-kv .bb-pos, .bb-table .bb-pos, .bb-stat .bb-pos { color: var(--brand); }
+
 .bb-sankey { overflow-x: auto; margin-top: var(--space-4); font-family: var(--font-ui); }
 .bb-sankey > svg { display: block; width: 100%; min-width: var(--bb-sankey-min, 680px); height: auto; overflow: visible; }
 .bb-sankey__label { fill: var(--ink); font: 600 13px var(--font-ui); paint-order: stroke; stroke: var(--bb-sankey-bg, var(--surface)); stroke-width: 3px; stroke-linejoin: round; }
-/* A halo around SVG text drawn over lines or marks (an end label on a line chart): class="bb-halo".
-   On a raised surface set --bb-halo: var(--surface-raised) (a .bb-panel does). */
 .bb-halo { paint-order: stroke; stroke: var(--bb-halo, var(--surface)); stroke-width: 3px; stroke-linejoin: round; }
 .bb-sankey__value { fill: var(--ink-muted); font: 400 12px var(--font-ui); }
 .bb-sankey__total { fill: var(--ink); font: 600 15px var(--font-ui); }
@@ -1078,10 +1275,8 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-sankey .is-dim:is(rect, text) { opacity: .4; }
 @media (prefers-reduced-motion: reduce) { .bb-sankey__flow, .bb-sankey__link { transition: none; } }
 
-/* Empty state inside a chart or map box: "No data for this year." */
 .bb-empty { margin: 0; padding: var(--space-10) var(--space-4); text-align: center; font: var(--text-data); color: var(--ink-muted); }
 
-/* Sparkline: inline SVG from sparkline() in bluebonnet-report.js. Sits on the text baseline. */
 .bb-spark { display: inline-block; vertical-align: -0.15em; width: var(--bb-spark-w, 4.5em); height: 1.1em; overflow: visible; color: var(--chart-1); }
 .bb-spark path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .bb-spark circle { fill: currentColor; }
@@ -1097,46 +1292,32 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-select:disabled { cursor: not-allowed; }
 
 /* ---------- Controls for exploring data ---------- */
-/* A row of labeled controls above a chart or table. */
 .bb-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-6); padding: var(--space-3) 0; border-top: var(--rule-hair); border-bottom: var(--rule-hair); margin: var(--space-4) 0; font-family: var(--font-ui); }
 .bb-control { display: grid; gap: var(--space-1); min-width: 0; }
 .bb-control__label { font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 .bb-control .bb-field__control { min-height: var(--control-h-md); padding-block: var(--space-1); }
-/* Several fields in one control, side by side, joined by muted words: from [2010] to [2025], [Year|Season] [Spring].
-   <div class="bb-control"><label class="bb-control__label" for="from">Years</label>
-     <div class="bb-control__group"><select class="bb-field__control bb-select" id="from">…</select><span>to</span><select …></div></div>
-   --fill makes the fields share the control's width (in a .bb-controls--grid cell). */
 .bb-control__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font: var(--text-control); color: var(--ink-muted); }
 .bb-control__group > .bb-field__control { width: auto; min-width: 0; color: var(--ink); }
 .bb-control__group > .bb-seg { flex: none; }
 .bb-control__group--fill { flex-wrap: nowrap; }
 .bb-control__group--fill > .bb-field__control { flex: 1 1 0; }
-/* A control that takes the room left in the row (a search, a long select), up to 26rem; its own row on phones.
-   Its field fills it already (.bb-field__control is width: 100%). */
 .bb-control--grow { flex: 1 1 17.5rem; max-width: 26rem; }
 @media (max-width: 600px) { .bb-control--grow { flex-basis: 100%; max-width: none; } }
 .bb-control--grow > .bb-combobox, .bb-control--grow :is(.bb-field__control, .bb-combobox > .bb-field__control) { width: 100%; }
 .bb-controls__end { margin-left: auto; display: flex; gap: var(--space-2); align-items: center; }
-/* Sticky: the controls stay at the top while the charts they drive scroll under them. Static on phones,
-   where a toolbar this tall would cover the chart. */
 .bb-controls--sticky { position: sticky; top: 0; z-index: 30; margin-top: 0; background: color-mix(in srgb, var(--bb-controls-bg, var(--surface)) 92%, transparent); backdrop-filter: blur(6px); }
 @media (max-width: 640px) { .bb-controls--sticky { position: static; } }
-/* Grid of controls for dense filter panels: equal columns that wrap. Selects and inputs fill their cell. */
 .bb-controls--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bb-control-min, 13rem)), 1fr)); align-items: end; gap: var(--space-3) var(--space-6); }
 .bb-controls--grid > .bb-control > .bb-field__control { width: 100%; }
-/* A full-width line inside the controls: checkboxes, toggles. */
 .bb-controls__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); flex-basis: 100%; grid-column: 1 / -1; }
 .bb-controls__row .bb-choice { max-width: none; align-items: center; }
-/* A labelled field with a button beside it: line the button up with the field, not its label. */
 .bb-controls__row--end { align-items: end; }
-/* Settings most readers can skip, behind a disclosure. */
 .bb-controls__more { flex-basis: 100%; grid-column: 1 / -1; font: var(--text-data); color: var(--ink-muted); }
 .bb-controls__more > summary { cursor: pointer; width: max-content; font: var(--text-control); font-weight: 600; color: var(--ink); }
 .bb-controls__more > summary:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
 .bb-controls__more[open] > summary { margin-bottom: var(--space-3); }
 .bb-controls__more > :not(summary) { margin: 0 0 var(--space-2); max-width: var(--measure-text); }
 .bb-control:has(> .bb-field__control:disabled) > .bb-control__label { opacity: .6; }
-/* Segmented control: buttons with aria-pressed, or radio inputs with a span after each. */
 /* Wraps onto more rows when the row is too narrow (phones). Separators are 1px shadows on each item's
    left and top; the ones on the outer edge are clipped, so a wrapped row keeps a full grid of hairlines. */
 .bb-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: var(--border-control); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
@@ -1155,7 +1336,6 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-seg > button:focus-visible, .bb-seg > label > input:focus-visible + span { outline: var(--focus-ring); outline-offset: -4px; }
 [data-density="compact"] .bb-seg > :is(button, label > span) { padding: 0 var(--space-2); font: var(--text-caption); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .bb-seg > button, .bb-seg > label > span { transition: none; } }
-/* Slider: a native range input. */
 .bb-slider { appearance: none; width: 100%; min-width: 8rem; height: 24px; margin: 0; background: transparent; cursor: pointer; }
 .bb-slider::-webkit-slider-runnable-track { height: 2px; background: var(--line-strong); }
 .bb-slider::-moz-range-track { height: 2px; background: var(--line-strong); }
@@ -1165,25 +1345,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-slider:focus-visible::-webkit-slider-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .bb-slider:focus-visible::-moz-range-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
-/* Player: a narrated, animated explainer drawn on a canvas or an SVG, with its play bar, caption and chapter list.
-   <div class="bb-player">
-     <div class="bb-player__stage"><canvas></canvas>
-       <button class="bb-player__start" type="button"><span class="bb-player__disc"><svg>▶</svg></span>
-         <span class="bb-player__label">Play explainer</span><span class="bb-player__hint">Sound on · 3:36</span></button></div>
-     <div class="bb-player__controls">
-       <button class="bb-btn bb-btn--secondary bb-btn--icon" aria-label="Play">…</button>
-       <span class="bb-player__time">0:00 / 3:36</span>
-       <div class="bb-player__scrub"><div class="bb-player__ticks"><i style="left: 24%"></i></div><input class="bb-slider" type="range" aria-label="Seek"></div>
-       <button class="bb-btn bb-btn--quiet bb-btn--icon" aria-pressed="true" aria-label="Captions">…</button></div>
-     <div class="bb-player__caption" aria-live="polite"><p class="bb-player__kicker">Chapter 1</p><p class="bb-player__line">…</p></div>
-   </div>
-   <ol class="bb-player__chapters"><li><button type="button" aria-current="true"><span class="bb-player__n">0:00</span>Title</button></li></ol>
-   The stage is 16:9 (--bb-player-ratio), at least --bb-player-min-h tall (so a wide chart stays readable on a phone), on
-   --bb-player-stage-bg (surface-sunken; set it to var(--surface) when the drawing has sunken fills of its own). A caption can
-   start with a <h2 class="bb-player__title">. player() in bluebonnet-report.js runs the playback: mark buttons
-   data-bb-player="play | prev | next | mute | captions | rate" and their icons data-bb-icon="play | pause | replay |
-   sound | muted" (swapped with the hidden attribute); it hides the start button once playing and adds .is-off to the
-   caption when captions are off, so the bar keeps its height. */
+/* Player: a narrated, animated explainer drawn on a canvas or an SVG. player() in bluebonnet-report.js runs it. */
 .bb-player { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; }
 .bb-player__stage { --bb-halo: var(--bb-player-stage-bg, var(--surface-sunken)); position: relative; width: 100%; aspect-ratio: var(--bb-player-ratio, 16 / 9); min-height: var(--bb-player-min-h, 0); background: var(--bb-player-stage-bg, var(--surface-sunken)); }
 .bb-player__stage > :is(canvas, svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
@@ -1224,7 +1386,6 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
   .bb-player__time { margin-right: auto; }
   .bb-player__line { font-size: 16px; line-height: 24px; }
 }
-/* Year range: two sliders on one track, wired by yearRange() in bluebonnet-report.js. */
 .bb-range { display: grid; gap: 2px; min-width: 12rem; font-family: var(--font-ui); }
 .bb-range__track { position: relative; height: 24px; }
 .bb-range__track::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: var(--line); }
@@ -1235,7 +1396,6 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-range__track .bb-slider::-webkit-slider-thumb { pointer-events: auto; }
 .bb-range__track .bb-slider::-moz-range-thumb { pointer-events: auto; }
 .bb-range__out { font: var(--text-control); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
-/* yearRange({ play: true }): a square play/pause button left of the track. */
 .bb-range--play { min-width: 15rem; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
 .bb-range--play .bb-range__out, .bb-range--play .bb-range__track { grid-column: 2; }
 .bb-range__play { grid-column: 1; grid-row: 1 / span 2; align-self: end; width: var(--control-h-sm); padding: 0; border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
@@ -1244,12 +1404,11 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-range__icon-pause, .bb-range.is-playing .bb-range__icon-play { display: none; }
 .bb-range.is-playing .bb-range__icon-pause { display: inline; }
 .bb-range.is-playing .bb-range__play { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-/* Search field: a magnifier inside the field. Use it with .bb-combobox for suggestions (or a datalist). */
 .bb-search { padding-left: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2377798c' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 11px 50%; }
 .bb-search::-webkit-calendar-picker-indicator { opacity: .6; }
-/* Combobox: a search field with its own suggestion list, for when a datalist won't do (many browsers show
-   none, and it can't show a second column or order matches). combobox() in bluebonnet-report.js wires it. */
 .bb-combobox { position: relative; }
+.bb-combobox:has(> .bb-field__control--inline) { width: fit-content; max-width: 100%; }
+@media (max-width: 600px) { .bb-combobox:has(> .bb-field__control--inline) { width: auto; } }
 .bb-combobox > input { padding-right: 34px; }
 .bb-combobox__clear {
   position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; padding: 0;
@@ -1261,7 +1420,6 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
   position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: var(--space-1) 0; list-style: none;
   max-height: 18rem; overflow-y: auto; background: var(--surface-raised); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-2);
 }
-/* Suggestions that carry extra text at the right (a county, years): the list runs wider than its field. */
 .bb-combobox--wide .bb-combobox__list { right: auto; min-width: 100%; width: max-content; max-width: min(26rem, calc(100vw - 2rem)); }
 .bb-combobox__list li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin: 0; padding: 6px 12px; cursor: pointer; font: var(--text-input); color: var(--ink); }
 .bb-combobox__list li:is([aria-selected="true"], :hover, .is-hover):not([aria-disabled="true"]) { background: var(--surface-sunken); }
@@ -1321,8 +1479,6 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-tooltip:is(:hover, :focus-within, .is-hover) .bb-tooltip__tip { opacity: 1; visibility: visible; }
 .bb-tooltip[data-dismissed] .bb-tooltip__tip { opacity: 0; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .bb-tooltip__tip, .bb-chip { transition: none; } }
-/* Floating chart tip: for hand-drawn SVG charts, styled like the TanStack Charts tooltip.
-   floatingTip() in bluebonnet-report.js positions it next to the pointer. */
 .bb-tip {
   position: fixed; z-index: 40; pointer-events: none; max-width: 18rem; padding: var(--space-2) var(--space-3);
   background: var(--surface-raised); color: var(--ink); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-1);
@@ -1333,8 +1489,6 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-tip__value { font: var(--text-ui); font-weight: 600; }
 .bb-tip__row { color: var(--ink-muted); }
 .bb-tip__note { margin-top: var(--space-1); color: var(--ink-muted); font-style: italic; }
-/* Label and value rows: <p class="bb-tip__kv"><span><i class="bb-tip__swatch" style="--bb-swatch:…"></i>Federal</span><b>$1,204</b></p>.
-   --total rules off a sum below the rows. */
 .bb-tip__kv { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); color: var(--ink-muted); }
 .bb-tip__kv > :last-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
 .bb-tip .bb-tip__kv--total { margin-top: var(--space-1); padding-top: var(--space-1); border-top: var(--rule-hair); }
@@ -1391,6 +1545,71 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-sidenav__link { justify-content: space-between; padding: var(--space-2) var(--space-3); border-left: 3px solid transparent; border-radius: 0; font-weight: 500; }
 .bb-sidenav__link[aria-current="page"] { border-left-color: var(--brand); font-weight: 600; box-shadow: none; background: var(--brand-soft); }
 
+/* On this page: links to a page's sections, with the one being read marked. toc() in bluebonnet-report.js fills it from
+   the headings and moves the mark; written by hand it works with no script, only without the mark. */
+.bb-toc { min-width: 0; font: var(--text-control); font-weight: 400; }
+.bb-toc__title { margin: 0 0 var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+.bb-toc > :is(ul, ol) { list-style: none; margin: 0; padding: 0; max-width: none; box-shadow: inset 1px 0 0 var(--line); }
+.bb-toc li { margin: 0; }
+.bb-toc a, .bb-toc a:visited { display: block; padding: var(--space-1) var(--space-3); border-left: 3px solid transparent; color: var(--ink-muted); text-decoration: none; overflow-wrap: break-word; }
+.bb-toc a:is(:hover, .is-hover) { color: var(--brand); }
+.bb-toc a:is(:focus-visible, .is-focus) { outline: var(--focus-ring); outline-offset: -2px; }
+/* Marked by color and a bar, not weight: bolder text could wrap onto another line and move the list as the page scrolls. */
+.bb-toc a[aria-current] { border-left-color: var(--brand); color: var(--ink); font-weight: 500; }
+.bb-toc--sticky { position: sticky; top: var(--bb-toc-top, 0px); align-self: start; max-height: calc(100vh - var(--bb-toc-top, 0px)); overflow-y: auto; }
+/* The hairline is on the nav, so it runs under a title too; the marked link's bar covers its part of it. */
+.bb-toc--row { display: flex; align-items: center; box-shadow: inset 0 -1px 0 var(--line); }
+.bb-toc--row > .bb-toc__title { flex: none; max-width: 45%; margin: 0 var(--space-2) 0 0; padding-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--text-control); font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--ink); }
+.bb-toc--row > :is(ul, ol) { flex: 1; min-width: 0; display: flex; gap: var(--space-1); overflow: auto hidden; overscroll-behavior-x: contain; scroll-padding-inline: 2.5rem; scrollbar-width: none; box-shadow: none; }
+.bb-toc--row > :is(ul, ol)::-webkit-scrollbar { display: none; }
+.bb-toc--row li { flex: none; max-width: min(20rem, 75vw); }
+.bb-toc--row a, .bb-toc--row a:visited { overflow: hidden; text-overflow: ellipsis; padding: 0 var(--space-3); line-height: calc(var(--control-h) - 3px); border-left: 0; border-bottom: 3px solid transparent; font-weight: 500; white-space: nowrap; }
+.bb-toc--row a[aria-current] { border-bottom-color: var(--brand); }
+/* An edge fades while more links are past it (no fade in browsers without scroll-driven animations). */
+@supports (animation-timeline: scroll()) {
+  .bb-toc--row > :is(ul, ol) {
+    animation: bb-more-x linear both; animation-timeline: scroll(self inline);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 calc(var(--bb-more-left) * 2rem), #000 calc(100% - var(--bb-more-right) * 2rem), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 calc(var(--bb-more-left) * 2rem), #000 calc(100% - var(--bb-more-right) * 2rem), transparent);
+  }
+}
+.bb-toc--row.bb-toc--sticky { z-index: 20; overflow: visible; background: var(--bb-toc-bg, var(--surface)); }
+:where(html:has(.bb-toc--row.bb-toc--sticky)) { scroll-padding-top: calc(var(--bb-toc-top, 0px) + var(--control-h) + var(--space-4)); }
+
+/* Section links: a small icon after a heading, figure title or table caption that copies a link to it. anchors() in
+   bluebonnet-report.js adds them. They take no room in the line, so no title wraps differently. */
+.bb-anchor, .bb-anchor:visited { position: relative; display: inline-block; width: 1.25rem; height: 1rem; margin: 0 -1.5rem 0 0.25rem; vertical-align: -0.1em; color: var(--ink-muted); text-decoration: none; opacity: 0; }
+.bb-anchor::before { content: ""; position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: var(--bb-anchor-icon) center / contain no-repeat; mask: var(--bb-anchor-icon) center / contain no-repeat; --bb-anchor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); }
+/* A bigger target than the icon. */
+.bb-anchor::after { content: ""; position: absolute; inset: -0.25rem -0.125rem; }
+:is(h2, h3, h4, caption, figcaption, th, .bb-chart__head, .bb-chart__note):hover > .bb-anchor, .bb-chart__head:hover .bb-anchor, table:hover > :is(caption, thead) .bb-anchor { opacity: 0.6; }
+.bb-anchor:is(:hover, .is-hover) { color: var(--brand); }
+.bb-anchor.bb-anchor:is(:hover, :focus-visible, .is-hover, .is-focus, [data-done]) { opacity: 1; }
+.bb-anchor:is(:focus-visible, .is-focus) { outline: var(--focus-ring); outline-offset: 1px; border-radius: var(--radius-sm); }
+.bb-anchor[data-done] { z-index: 3; }
+.bb-anchor[data-done]::after { content: attr(data-done); inset: 50% auto auto 0; translate: 0 -50%; padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--ink); color: var(--surface); font: var(--text-caption); letter-spacing: normal; text-transform: none; white-space: nowrap; }
+/* On a phone the icon has only the page's margin to sit in. */
+@media (max-width: 640px) {
+  .bb-anchor, .bb-anchor:visited { width: 0.875rem; margin: 0 -1rem 0 0.125rem; }
+  .bb-anchor::before { width: 0.875rem; }
+  .bb-anchor::after { inset: -0.25rem 0 -0.25rem -0.375rem; }
+  .bb-anchor[data-done]::after { inset: 50% 0 auto auto; }
+}
+@media (hover: none) { .bb-anchor { opacity: 0.45; } }
+@media print { .bb-anchor { display: none; } }
+:where(.bb-anchored) { scroll-margin-top: var(--bb-anchor-top, var(--space-4)); }
+
+/* Page footer: closes a page with a thin rule. An article's numbered sources stay in .bb-sources above it.
+   <footer class="bb-foot"><p>Data: <a href="…">ERCOT</a>, updated Dec 1, 2026.</p><ul class="bb-foot__links"><li><a href="…">Code</a></li></ul></footer> */
+.bb-foot { margin-top: var(--space-12); padding-top: var(--space-4); border-top: var(--rule-thin); font: var(--text-small); color: var(--ink-muted); }
+.bb-foot > :is(p, ul, ol) { max-width: 90ch; margin: 0 0 var(--space-2); }
+.bb-foot > :is(ul, ol):not(.bb-foot__links) { padding-left: var(--space-5); }
+.bb-foot > :is(h2, h3, h4) { margin: 0 0 var(--space-1); font: var(--text-small); font-weight: 600; color: var(--ink); }
+.bb-foot > * + :is(h2, h3, h4) { margin-top: var(--space-4); }
+.bb-foot > :last-child { margin-bottom: 0; }
+.bb-foot__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; padding: 0; }
+.bb-foot__links li { margin: 0; }
+
 /* ---------- Toast ---------- */
 @keyframes bb-toast-in { from { opacity: 0; transform: translateY(12px); } }
 .bb-toaster { position: fixed; z-index: 60; inset: auto var(--space-4) var(--space-4) var(--space-4); display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); pointer-events: none; }
@@ -1416,9 +1635,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-toast__close:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
 @media (prefers-reduced-motion: reduce) { .bb-toast { animation: none; } }
 
-/* ---------- Stat and stat strip ----------
-   A figure with its context, not a tile. Alone, a stat opens with a heavy rule. In .bb-stats,
-   stats sit in a ruled ledger strip with hairlines between columns. */
+/* ---------- Stat and stat strip ---------- */
 .bb-stat { display: grid; gap: 2px; align-content: start; min-width: 0; padding: var(--space-3) 0 0; border-top: var(--rule-heavy); font-family: var(--font-ui); }
 .bb-stat__label { margin: 0; font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 .bb-stat__value { margin: 0; font: var(--text-figure); letter-spacing: var(--text-figure-tracking); color: var(--ink); font-variant-numeric: tabular-nums lining-nums; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-2); }
@@ -1430,25 +1647,23 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-stat__compare b { color: var(--ink); font-weight: 600; }
 .bb-stat__spark { color: var(--chart-1); --bb-spark-w: 100%; }
 .bb-stat__spark .bb-spark { height: 28px; margin-top: var(--space-1); }
-/* Meter: the value against a reference, <span class="bb-stat__meter" style="--v:.62; --ref:.48" aria-hidden="true"></span> */
 .bb-stat__meter { position: relative; display: block; height: 8px; margin: var(--space-2) 0 var(--space-1); background: var(--surface-sunken); }
 .bb-stat__meter::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(clamp(0, var(--v, 0), 1) * 100%); background: var(--chart-1); }
 .bb-stat__meter::after { content: ""; position: absolute; top: -3px; bottom: -3px; width: 2px; left: calc(clamp(0, var(--ref, 0), 1) * 100% - 1px); background: var(--ink); }
 .bb-stat.is-focus .bb-stat__meter::before { background: var(--chart-focus); }
-.bb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bb-stat-min, 11rem)), 1fr)); overflow: hidden; border-top: var(--rule-heavy); border-bottom: var(--rule-hair); margin: var(--space-6) 0; }
-.bb-stats > .bb-stat { border-top: 0; border-left: var(--rule-hair); margin-left: -1px; padding: var(--space-3) var(--space-4) var(--space-4); }
+.bb-stats { list-style: none; max-width: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bb-stat-min, 11rem)), 1fr)); overflow: hidden; border-top: var(--rule-heavy); border-bottom: var(--rule-hair); margin: var(--space-6) 0; }
+.bb-stats > .bb-stat { border-top: 0; border-left: var(--rule-hair); margin: 0 0 0 -1px; padding: var(--space-3) var(--space-4) var(--space-4); }
 @media (max-width: 480px) { .bb-stats > .bb-stat { border-left: 0; border-top: var(--rule-hair); margin: -1px 0 0; padding-inline: 0; } }
 
 /* ---------- Legend ---------- */
 .bb-legend { display: grid; gap: var(--space-2); max-width: 22rem; font: var(--text-caption); color: var(--ink); }
 .bb-legend--inline { max-width: none; }
+:where(.bb-chart__note, .bb-chart__head) + :where(.bb-legend, .bb-seg) { margin-top: var(--space-2); }
 .bb-legend__title { margin: 0; font-weight: 600; }
 .bb-legend__items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; max-width: none; }
 .bb-legend__item { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
-/* A series switched off, or drawn faint in the chart: fade its swatch to match. */
 .bb-legend__swatch.is-faded { opacity: .35; }
 .bb-legend__swatch { width: 14px; height: 14px; flex: none; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); box-sizing: border-box; background: var(--bb-swatch, transparent); }
-/* Swatch shapes that match the mark: a line, a dashed (projected) line, a dotted (second reference) line, a dot, a shaded span, a hatched (estimated) bar. */
 .bb-legend__swatch--line { width: 18px; height: 0; border: 0; border-top: 2px solid var(--bb-swatch, currentColor); border-radius: 0; background: none !important; }
 .bb-legend__swatch--dash { width: 18px; height: 0; border: 0; border-top: 2px dashed var(--bb-swatch, currentColor); border-radius: 0; background: none !important; }
 .bb-legend__swatch--dot { width: 10px; height: 10px; border-radius: var(--radius-pill); }
@@ -1456,18 +1671,14 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-legend__swatch--hatch { background: repeating-linear-gradient(135deg, var(--bb-swatch, var(--chart-1)) 0 2px, transparent 2px 4px) !important; border-color: var(--bb-swatch, var(--chart-1)); }
 .bb-legend__swatch--dots { width: 18px; height: 0; border: 0; border-top: 2px dotted var(--bb-swatch, currentColor); border-radius: 0; background: none !important; }
 .bb-legend__swatch--ref { width: 18px; height: 0; border: 0; border-top: 1px dashed var(--line-strong); border-radius: 0; background: none !important; }
-/* Marker shapes, for charts that tell categories apart by shape rather than color. Add --hollow for estimates. */
 .bb-legend__swatch--dot, .bb-legend__swatch--square, .bb-legend__swatch--diamond { width: 10px; height: 10px; border: 0; background: var(--bb-swatch, var(--chart-1)); }
 .bb-legend__swatch--square { border-radius: 1px; }
 .bb-legend__swatch--diamond { width: 9px; height: 9px; margin: 0 1px; border-radius: 1px; transform: rotate(45deg); }
 .bb-legend__swatch--hollow { background: var(--surface-raised) !important; border: 1.5px dashed var(--bb-swatch, var(--chart-1)); }
-/* --ring: an open circle, the start of a dumbbell (.bb-bars__from) */
 .bb-legend__swatch--ring { width: 10px; height: 10px; border-radius: var(--radius-pill); border: 2px solid var(--bb-swatch, var(--ink-muted)); background: var(--surface-raised) !important; }
 .bb-legend__ramp { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; height: 12px; }
 .bb-legend__ramp i { border-radius: 1px; }
 .bb-legend__ends { display: flex; justify-content: space-between; font: var(--text-label); font-weight: 400; color: var(--ink-muted); }
-/* Ramp legend for a choropleth: rampLegend() in bluebonnet-map.js. Steps (or a gradient) with labels at
-   the breaks between them, and a no-data swatch. Ticks sit at --at, a percentage along the bar. */
 .bb-ramp { min-width: 12rem; }
 .bb-ramp__bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; height: 12px; }
 .bb-ramp__bar i { border-radius: 1px; }
@@ -1479,8 +1690,6 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-ramp__ticks span.is-end { transform: translateX(-100%); }
 .bb-ramp__ticks span:is(.is-start, .is-end)::before { display: none; }
 .bb-ramp__nodata { margin: 0; color: var(--ink-muted); }
-/* markerLegend(): point markers drawn as the map draws them. Color items stack in a column (side panels);
-   .bb-markerlegend--row lays them out in a row. Sizes are nested circles with leaders to their values. */
 .bb-markerlegend__items { display: grid; gap: var(--space-1); }
 .bb-markerlegend--row .bb-markerlegend__items { display: flex; }
 .bb-markerlegend__dot { flex: none; display: block; overflow: visible; }
@@ -1493,19 +1702,13 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-markerlegend__leader { fill: none; stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 2 2; }
 .bb-markerlegend__value { font: var(--text-label); font-weight: 400; fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .bb-ramp__nodata-swatch { background: var(--bb-ramp-nodata, var(--map-land)); border-color: var(--map-boundary); }
-/* Map legend row under a map: a ramp (.bb-maplegend__ramp, for rampLegend()), a marker key (.bb-maplegend__key, for
-   markerLegend()) and a list of keys on a line of its own (.bb-maplegend__list). It wraps on a phone.
-   --points: the map draws places as dots, so the no-data key is a dot too, colored by --bb-ramp-nodata. */
 .bb-maplegend { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-8); margin-top: var(--space-3); font: var(--text-caption); }
 .bb-maplegend__ramp { flex: 1 1 14rem; min-width: 14rem; max-width: 18rem; }
 .bb-maplegend__list { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); color: var(--ink-muted); }
 .bb-maplegend--points .bb-ramp__nodata-swatch { width: 10px; height: 10px; border: 0; border-radius: var(--radius-pill); }
 
 /* ---------- Heat strip ----------
-   heatStrip() in bluebonnet-report.js: rows of cells, one per period, on a shared time axis. Cells are
-   SVG rects stretched to the row (crisp edges), so a century fits a phone. Labels pick a row. */
-/* --bb-heatstrip-label (6rem) and --bb-heatstrip-label-sm (4.25rem, phones) set the label column; set them on the strip or a
-   parent, so a .bb-heatstrip__foot under the strip (its legend) lines up with the cells. */
+   Cells are SVG rects stretched to the row (crisp edges), so a century fits a phone. */
 .bb-heatstrip { margin: var(--space-3) 0 var(--space-4); font-family: var(--font-ui); }
 .bb-heatstrip__rows { display: grid; gap: 3px; }
 .bb-heatstrip__row { display: grid; grid-template-columns: var(--bb-heatstrip-label, 6rem) minmax(0, 1fr); align-items: center; }
@@ -1530,17 +1733,7 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 }
 
 /* ---------- Stage ----------
-   A full-width box for a 3D view or a tile map, ruled above and below, with overlays: loading text, a hint
-   in the bottom-left corner, tool buttons in the top-right, and HTML labels placed by script.
-   <div class="bb-stage bb-wide bb-stage--grab">
-     <canvas></canvas>                                  (or <div class="bb-stage__fill" id="map"></div>)
-     <p class="bb-stage__loading">Loading…</p>
-     <div class="bb-stage__tools"><button class="bb-btn bb-btn--secondary bb-btn--sm">Tilted</button></div>
-     <div class="bb-stage__tools bb-stage__tools--start"><div class="bb-seg">…Turn / Move…</div></div>
-     <p class="bb-stage__hint">Drag to turn · scroll to zoom</p>
-     <span class="bb-stage__label" style="transform: translate(412px, 230px) translate(-50%, -100%)">Dallas</span>
-   </div>
-   --bb-stage-h and --bb-stage-h-sm (under 600px) set the height. */
+   A full-width box for a 3D view or a tile map, with its tools, hint and labels laid over it. */
 .bb-stage { position: relative; height: var(--bb-stage-h, min(72vh, 760px)); min-height: 420px; border-block: var(--rule-hair); overflow: hidden; }
 .bb-stage > canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .bb-stage--grab > canvas { cursor: grab; }
@@ -1550,7 +1743,7 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-stage__hint { position: absolute; left: var(--space-3); bottom: var(--space-2); margin: 0; max-width: none; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
 .bb-stage__tools { position: absolute; z-index: 2; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-1); }
 .bb-stage__tools .bb-btn { background: var(--surface-raised); }
-/* A second set of tools in the top-left corner (a Turn / Move .bb-seg, a layer switch). */
+.bb-stage__tools .bb-btn[aria-pressed="true"] { background: var(--brand-soft); }
 .bb-stage__tools--start { right: auto; left: var(--space-3); }
 .bb-stage__label {
   position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
@@ -1564,9 +1757,8 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 }
 
 /* ---------- Maps ----------
-   basemap() in bluebonnet-map.js draws areas, outline, roads, marks and city labels into .bb-map.
-   Lines don't scale (non-scaling-stroke). Marks and labels sit in .bb-map__mark, which basemap()
-   scales by --bb-map-k (map units per screen pixel), so they keep their size on a phone. */
+   Lines don't scale (non-scaling-stroke). Marks and labels sit in .bb-map__mark, scaled by --bb-map-k,
+   so they keep their size on a phone and when the reader zooms in. */
 .bb-map { position: relative; min-width: 0; }
 .bb-map__svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
 .bb-map__svg :is(path, circle, rect, line) { vector-effect: non-scaling-stroke; }
@@ -1575,11 +1767,17 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-map__gulf, .bb-map__lakes { fill: var(--map-water); fill-rule: evenodd; stroke: none; pointer-events: none; }
 .bb-map__rivers { fill: none; stroke: var(--map-water); stroke-width: 1px; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
 .bb-map__outline { fill: none; stroke: var(--ink-muted); stroke-width: 1.2px; pointer-events: none; }
-.bb-map__roads path { fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; }
+.bb-map__roads path { fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .bb-map__casing { stroke: var(--map-boundary); stroke-width: 2.2px; stroke-opacity: .55; }
 .bb-map__casing--i { stroke-width: 3px; }
 .bb-map__road { stroke: var(--map-road); stroke-width: .9px; stroke-opacity: .9; }
 .bb-map__road--i { stroke-width: 1.5px; }
+/* Dark roads for light or mid-tone fills, where the quiet ones get lost among pale area lines:
+   basemap(…, { roads: "strong" }), or the class on a .bb-map__roads group in your own SVG. */
+.bb-map__roads--strong .bb-map__casing { stroke: var(--surface); stroke-width: 2.6px; stroke-opacity: .7; }
+.bb-map__roads--strong .bb-map__casing--i { stroke-width: 4.2px; }
+.bb-map__roads--strong .bb-map__road { stroke: var(--map-label); stroke-width: 1px; }
+.bb-map__roads--strong .bb-map__road--i { stroke-width: 2.2px; }
 .bb-map__hover { fill: none; stroke: var(--ink); stroke-width: 1.2px; pointer-events: none; }
 .bb-map__selected { fill: none; stroke: var(--bb-map-selected, var(--ink)); stroke-width: 2.5px; pointer-events: none; }
 .bb-map__mark { transform: scale(var(--bb-map-k, 1)); }
@@ -1595,12 +1793,29 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-map__city text { fill: var(--ink); }
 /* Narrow maps (under 480px drawn) keep only the tier-1 city labels and the tier-2 dots. */
 .bb-map[data-size="sm"] .bb-map__city--t2 text, .bb-map[data-size="sm"] .bb-map__city--t3 { display: none; }
+.bb-map:not([data-size="xl"]) .bb-map__more { display: none; }
 @media (prefers-reduced-motion: no-preference) { .bb-map__areas path { transition: fill 120ms; } }
 
-/* Map with a side panel: legend, filters and the selected area's figures beside the map, below it
-   on narrow screens. mapPanel() lifts .bb-mapgrid__detail into a bottom sheet there when something
-   is selected.
-   <div class="bb-mapgrid"><div class="bb-map" id="map"></div><div class="bb-mapgrid__side">…legend…<div id="detail"></div></div></div> */
+/* Zoom and pan: basemap(…, { zoom: true }), or mapZoom() on your own SVG. The map clips to its box only once
+   zoomed in, so at the start labels may still reach past the edge. */
+.bb-mapzoom { position: relative; }
+.bb-mapzoom__map { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; }
+.bb-mapzoom__map :where(path, circle, ellipse, rect, line, polyline, polygon) { vector-effect: non-scaling-stroke; }
+.bb-mapzoom.is-zoomed .bb-mapzoom__map { overflow: hidden; cursor: grab; }
+.bb-map.is-zoomed .bb-mapzoom__map { outline: 1px solid var(--line); outline-offset: -1px; } /* where the map ends, over blank ground */
+.bb-mapzoom.is-dragging .bb-mapzoom__map, .bb-mapzoom.is-dragging .bb-mapzoom__map * { cursor: grabbing; }
+.bb-mapzoom__buttons { position: absolute; z-index: 2; top: var(--space-2); right: var(--space-2); display: grid; gap: var(--space-1); }
+.bb-mapzoom__buttons .bb-btn:disabled { opacity: 1; color: color-mix(in srgb, var(--ink-muted) 45%, var(--surface-raised)); border-color: var(--line); }
+@media (max-width: 600px) { .bb-mapzoom__buttons { display: flex; } }
+@media (pointer: coarse) { .bb-mapzoom__buttons .bb-btn { width: var(--control-h); min-height: var(--control-h); } }
+.bb-mapzoom__hint {
+  position: absolute; z-index: 2; left: 50%; bottom: var(--space-4); translate: -50% 0; margin: 0; padding: var(--space-1) var(--space-3);
+  background: var(--ink); color: var(--surface); border-radius: var(--radius-pill); font: var(--text-control); font-weight: 600; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.bb-mapzoom__hint.is-on { opacity: 1; }
+@media print { .bb-mapzoom__buttons { display: none; } }
+
 .bb-mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) var(--bb-mapgrid-side, 17rem); gap: var(--space-6); align-items: start; margin-top: var(--space-4); }
 .bb-mapgrid__side { display: grid; gap: var(--space-5); min-width: 0; align-content: start; }
 .bb-mapgrid__title { margin: 0 0 var(--space-2); font: var(--text-h3); color: var(--ink); }
@@ -1634,30 +1849,26 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
   .bb-mapgrid__detail.bb-panel--scroll:not(.is-sheet) { max-height: none; }
 }
 
-/* ---------- Tile maps ----------
-   MapLibre and Leaflet maps for streets and neighborhoods. Put .bb-tilemap on the map's container;
-   bluebonnet-tiles.js colors the base layer (maplibreStyle, leafletTiles). These rules give the
-   controls, popups, tooltips and attribution the same surfaces, type and corners as the rest. */
+/* ---------- Tile maps ---------- */
 .bb-tilemap { position: relative; min-height: 18rem; background: var(--map-land); border-radius: var(--radius-sm); font: var(--text-caption); font-family: var(--font-ui); color: var(--ink); }
-/* Height: --bb-tilemap-h, with --bb-tilemap-h-md under 900px and --bb-tilemap-h-sm under 600px. Left unset, the map
-   fills what it sits in (a .bb-stage, a panel). */
 .bb-tilemap { height: var(--bb-tilemap-h); }
+/* The doubled class and the :is() below win over the library's own stylesheet even when the page loads it after this one. */
+.bb-tilemap:is(.leaflet-container, .maplibregl-map) { background: var(--map-land); font: var(--text-caption); font-family: var(--font-ui); color: var(--ink); }
 @media (max-width: 900px) { .bb-tilemap { height: var(--bb-tilemap-h-md, var(--bb-tilemap-h)); } }
 @media (max-width: 600px) { .bb-tilemap { height: var(--bb-tilemap-h-sm, var(--bb-tilemap-h-md, var(--bb-tilemap-h))); } }
-/* A map standing on its own in the page: a hairline frame, and Leaflet's panes kept under sticky bars and sheets. */
 .bb-tilemap--framed { border: 1px solid var(--line); border-radius: var(--radius-md); isolation: isolate; }
-.bb-tilemap :is(.maplibregl-ctrl-group, .leaflet-bar) {
+.bb-tilemap.bb-tilemap :is(.maplibregl-ctrl-group, .leaflet-bar) {
   background: var(--surface-raised); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); overflow: hidden;
 }
 .bb-tilemap .leaflet-bar a, .bb-tilemap .maplibregl-ctrl-group button { background: transparent; color: var(--ink); border-color: var(--line); }
 .bb-tilemap .leaflet-bar a:hover, .bb-tilemap .maplibregl-ctrl-group button:not(:disabled):hover { background: var(--brand-soft); color: var(--ink); }
 .bb-tilemap :is(.leaflet-bar a, .maplibregl-ctrl-group button):focus-visible { outline: var(--focus-ring); outline-offset: calc(-1 * var(--focus-offset)); }
 .bb-tilemap .maplibregl-ctrl-group button + button { border-top: 1px solid var(--line); }
-.bb-tilemap :is(.leaflet-control-attribution, .maplibregl-ctrl-attrib) {
+.bb-tilemap.bb-tilemap :is(.leaflet-control-attribution, .maplibregl-ctrl-attrib) {
   background: color-mix(in srgb, var(--surface-raised) 85%, transparent); color: var(--ink-muted); font: var(--text-caption); font-family: var(--font-ui); font-size: 11px;
 }
 .bb-tilemap :is(.leaflet-control-attribution, .maplibregl-ctrl-attrib) a { color: var(--ink-muted); }
-.bb-tilemap .maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface-raised); }
+.bb-tilemap.bb-tilemap .maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface-raised); color: var(--ink-muted); }
 .bb-tilemap :is(.leaflet-control-scale-line, .maplibregl-ctrl-scale) {
   background: color-mix(in srgb, var(--surface-raised) 85%, transparent); color: var(--ink-muted); border-color: var(--ink-muted); font-family: var(--font-ui); font-size: 11px;
 }
@@ -1682,48 +1893,15 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-tilemap .bb-tip__title { margin: 0 0 2px; font-weight: 600; }
 .bb-tilemap p { margin: 0; }
 /* MapLibre draws its control icons as dark SVGs; lighten them on the dark theme. */
-[data-theme="dark"] .bb-tilemap .maplibregl-ctrl-icon { filter: invert(1) hue-rotate(180deg); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bb-tilemap .maplibregl-ctrl-icon { filter: invert(1) hue-rotate(180deg); } }
+[data-theme="dark"] .bb-tilemap :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bb-tilemap :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) { filter: invert(1) hue-rotate(180deg); } }
 @media print { .bb-tilemap :is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left, .leaflet-control-zoom) { display: none; } }
-
-/* Section links: a small icon after a heading, figure title or table caption that copies a link to it. anchors() in
-   bluebonnet-report.js adds them. They take no room in the line, so no title wraps differently. */
-/* @doc bb-anchor
-   .bb-anchor               The link. It shows when its heading, figure or table is pointed at or it has keyboard focus, and stays faintly visible on touch screens.
-   .bb-anchored             On what a link points to. `anchors()` adds it, so a jump stops a little above.
-   data-done                On the link just after a click: the words shown beside it.
-   data-no-anchor           On an element: `anchors()` leaves it and everything in it alone.
-   --bb-anchor-top          Room left above a heading, figure or table that a link jumps to. Make it taller than anything pinned at the top. Default `var(--space-4)`.
-*/
-.bb-anchor, .bb-anchor:visited { position: relative; display: inline-block; width: 1.25rem; height: 1rem; margin: 0 -1.5rem 0 0.25rem; vertical-align: -0.1em; color: var(--ink-muted); text-decoration: none; opacity: 0; }
-.bb-anchor::before { content: ""; position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: var(--bb-anchor-icon) center / contain no-repeat; mask: var(--bb-anchor-icon) center / contain no-repeat; --bb-anchor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); }
-/* A bigger target than the icon. */
-.bb-anchor::after { content: ""; position: absolute; inset: -0.25rem -0.125rem; }
-:is(h2, h3, h4, caption, figcaption, th, .bb-chart__head, .bb-chart__note):hover > .bb-anchor, .bb-chart__head:hover .bb-anchor, table:hover > :is(caption, thead) .bb-anchor { opacity: 0.6; }
-.bb-anchor:is(:hover, .is-hover) { color: var(--brand); }
-.bb-anchor.bb-anchor:is(:hover, :focus-visible, .is-hover, .is-focus, [data-done]) { opacity: 1; }
-.bb-anchor:is(:focus-visible, .is-focus) { outline: var(--focus-ring); outline-offset: 1px; border-radius: var(--radius-sm); }
-.bb-anchor[data-done] { z-index: 3; }
-.bb-anchor[data-done]::after { content: attr(data-done); inset: 50% auto auto 0; translate: 0 -50%; padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--ink); color: var(--surface); font: var(--text-caption); letter-spacing: normal; text-transform: none; white-space: nowrap; }
-/* On a phone the icon has only the page's margin to sit in. */
-@media (max-width: 640px) {
-  .bb-anchor, .bb-anchor:visited { width: 0.875rem; margin: 0 -1rem 0 0.125rem; }
-  .bb-anchor::before { width: 0.875rem; }
-  .bb-anchor::after { inset: -0.25rem 0 -0.25rem -0.375rem; }
-  .bb-anchor[data-done]::after { inset: 50% 0 auto auto; }
-}
-@media (hover: none) { .bb-anchor { opacity: 0.45; } }
-@media print { .bb-anchor { display: none; } }
-:where(.bb-anchored) { scroll-margin-top: var(--bb-anchor-top, var(--space-4)); }
 
 /* ======================================================================
    Report: layout, headline, commentary, sources
    ====================================================================== */
 
-/* ---------- Report layout ----------
-   A grid with three widths: the text column (default for every child), .bb-wide for figures and
-   tables that break out, .bb-full for edge-to-edge. Margin notes float into the space between
-   text and wide on screens that have it. Charts and tables are numbered Fig. 1, Table 1 in order. */
+/* ---------- Report layout ---------- */
 .bb-report {
   --bb-gutter: max(var(--gutter), env(safe-area-inset-left, 0px));
   --bb-margin: calc((var(--measure-wide) - var(--measure-text)) / 2);
@@ -1754,13 +1932,10 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-report .bb-table:not(.bb-table--unnumbered) > caption::before { content: "Table " counter(bb-tab); }
 .bb-report .bb-chart__table .bb-table { counter-increment: none; }
 .bb-report .bb-chart__table .bb-table > caption::before { content: none; }
-/* Numbered sections, almanac style: <article class="bb-report bb-report--numbered">. */
 .bb-report--numbered > h2 { counter-increment: bb-sec; }
 .bb-report--numbered > h2::before { content: counter(bb-sec); display: inline-block; min-width: 1.6em; margin-right: var(--space-2); font: 600 0.8em/1 var(--font-ui); color: var(--accent); vertical-align: 0.08em; }
 @media (min-width: 72rem) { .bb-report--numbered > h2::before { min-width: 0; margin-left: -2.2em; width: 1.6em; margin-right: 0.6em; text-align: right; } }
 
-/* Margin notes: <span class="bb-margin">…</span> at the end of a paragraph. Beside its top in the margin on wide screens,
-   an indented aside under the paragraph on narrow ones. */
 .bb-margin { display: block; margin: var(--space-2) 0 var(--space-3); padding-left: var(--space-3); border-left: 2px solid var(--line); font: var(--text-small); color: var(--ink-muted); }
 .bb-margin b, .bb-margin strong { color: var(--ink); }
 @media (min-width: 72rem) {
@@ -1775,100 +1950,79 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
   .bb-report .bb-margin::before { content: ""; display: block; width: var(--space-6); border-top: var(--border-control); margin-bottom: var(--space-1); }
 }
 
-/* ---------- Report header ----------
-   Kicker (topic · place) over a headline that states the finding, a dek, a byline and the dates.
-   Closes with a double rule, the way a printed report closes its masthead. */
+/* ---------- Report header ---------- */
 .bb-head { padding: var(--space-8) 0 var(--space-4); border-bottom: var(--rule-double); margin-bottom: var(--space-8); }
 .bb-head__kicker { margin: 0 0 var(--space-3); font: var(--text-kicker); letter-spacing: var(--text-kicker-tracking); font-variant-caps: all-small-caps; color: var(--ink-muted); }
-.bb-head__kicker::before { content: ""; display: block; width: 2.5rem; height: 3px; margin-bottom: var(--space-3); background: var(--accent); }
+.bb-head__kicker::before { content: ""; display: block; width: 2.5rem; height: 3px; margin-bottom: var(--space-3); background: var(--accent-fill); }
 .bb-head__kicker a { color: inherit; text-decoration: none; }
 .bb-head__kicker a:hover { text-decoration: underline; }
 .bb-head__title { margin: 0; font: 700 clamp(32px, 5vw, 48px)/1.08 var(--font-display); letter-spacing: -.02em; text-wrap: balance; max-width: 22ch; }
 .bb-head__dek { margin: var(--space-4) 0 0; font: var(--text-dek); color: var(--ink-muted); max-width: var(--measure-text); text-wrap: pretty; }
 .bb-head .bb-byline { margin-top: var(--space-6); }
-/* Tools at the top right of a page head, first in it: the theme switch, a share button. Works in a plain <header> too. */
 .bb-head__tools { float: right; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-2) var(--space-4); }
 .bb-head__tools.bb-seg { display: inline-flex; gap: 0; }
 .bb-head__tools.bb-seg > button, .bb-head__tools .bb-seg > button { min-height: var(--control-h-sm); }
 @media (max-width: 600px) { .bb-head__dek { font-size: 19px; line-height: 28px; } }
-/* Compact head: for tools, maps and explorers where the main chart or interaction should be on screen first,
-   and for long titles that the 48px / 22ch display title would break over four lines. */
 .bb-head--compact { padding-top: var(--space-6); margin-bottom: var(--space-4); }
 .bb-head--compact .bb-head__title { font-size: clamp(24px, 1.1rem + 1.6vw, 36px); max-width: 48ch; }
 .bb-head--compact .bb-head__dek { margin-top: var(--space-3); font: var(--text-body); }
-/* Byline and dates: <p class="bb-byline"><span>By …</span><span>Published <time>…</time></span>…</p> */
 .bb-byline { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; font: var(--text-control); font-weight: 400; color: var(--ink-muted); max-width: none; }
 .bb-byline > * + *::before { content: "·"; margin: 0 var(--space-2); color: var(--line-strong); }
 .bb-byline b, .bb-byline strong { color: var(--ink); font-weight: 600; }
-/* Data as of / refresh stamp. Put it under a chart, a table or the byline. */
 .bb-stamp { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--text-caption); color: var(--ink-muted); }
 .bb-stamp::before { content: ""; width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--success); flex: none; }
 .bb-stamp--stale::before { background: var(--warning); }
 
 /* ---------- Commentary ---------- */
-/* The short version: the findings in three or four lines, up top. */
 .bb-takeaway { margin: var(--space-6) 0; padding: var(--space-3) 0 var(--space-4); border-top: var(--rule-heavy); border-bottom: var(--rule-hair); }
 .bb-takeaway__label { margin: 0 0 var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 .bb-takeaway ul, .bb-takeaway ol { margin: 0; padding: 0; list-style: none; }
 .bb-takeaway li { position: relative; padding-left: var(--space-6); margin: 0; }
 .bb-takeaway li + li { margin-top: var(--space-2); }
-.bb-takeaway li::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 3px; background: var(--accent); }
+.bb-takeaway li::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 3px; background: var(--accent-fill); }
 .bb-takeaway ol { counter-reset: bb-take; }
 .bb-takeaway ol li::before { counter-increment: bb-take; content: counter(bb-take); top: 0; width: auto; height: auto; background: none; font: var(--text-ui); font-weight: 600; line-height: inherit; color: var(--accent); }
-/* What this doesn't show: limits of the data, stated plainly. Dashed, like an estimate. */
 .bb-caveat { margin: var(--space-6) 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); font: var(--text-small); }
 .bb-caveat__label { margin: 0 0 var(--space-1); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 .bb-caveat > :last-child { margin-bottom: 0; }
-/* Dated update or correction at the top of a piece. */
 .bb-update { margin: 0 0 var(--space-6); padding: var(--space-2) var(--space-3); background: var(--surface-sunken); border-left: 3px solid var(--brand); font: var(--text-data); color: var(--ink); max-width: var(--measure-text); }
 .bb-update > b:first-child, .bb-update > strong:first-child { font-weight: 600; }
 .bb-update--correction { background: var(--warning-soft); border-left-color: var(--warning); }
 .bb-update--correction > :is(b, strong):first-child { color: var(--warning); }
-/* Notice: a one-line note about the current view ("2 preliminary counties hidden"). Lighter than .bb-alert,
-   so three can stack under a filter bar without shouting. */
 .bb-notice { margin: var(--space-2) 0 0; padding: 0 0 0 var(--space-3); border-left: 2px solid var(--line-strong); font: var(--text-data); color: var(--ink-muted); max-width: var(--measure-wide); }
 .bb-notice + .bb-notice { margin-top: var(--space-1); }
 .bb-notice b, .bb-notice strong { color: var(--ink); font-weight: 600; }
 .bb-notice--warning { border-left-color: var(--warning); color: var(--ink); }
 
-/* Facts: labeled values for one selected thing (a row, a year, a county). A <dl> of <div><dt><dd>. */
 .bb-facts { max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bb-facts-min, 13rem)), 1fr)); gap: var(--space-3) var(--space-6); margin: var(--space-3) 0 0; font-family: var(--font-ui); }
 .bb-facts > div { padding-top: var(--space-2); border-top: var(--rule-hair); min-width: 0; }
 .bb-facts dt { font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 .bb-facts dd { margin: var(--space-1) 0 0; font: var(--text-data); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
 .bb-facts .bb-facts__note { margin-top: 0; font: var(--text-caption); color: var(--ink-muted); }
-/* Pull quote: a line from the piece worth seeing twice, or a quote from a source with attribution. */
 .bb-pullquote { margin: var(--space-8) 0; padding: var(--space-4) 0; border: 0; border-top: var(--rule-thin); border-bottom: var(--rule-thin); font: var(--text-quote); color: var(--ink); text-wrap: balance; max-width: none; }
 .bb-pullquote p { margin: 0; max-width: none; }
 .bb-pullquote footer, .bb-pullquote cite { display: block; margin-top: var(--space-2); font: var(--text-control); font-weight: 400; font-style: normal; color: var(--ink-muted); }
-/* Estimates in text and tables: italic with a dotted underline; say "est." or give a title. */
 .bb-est { font-style: italic; text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
 td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 
 /* ---------- Sources and citations ---------- */
-/* Footnote marker: <sup class="bb-fn"><a href="#src-bls" id="ref-1">1</a></sup>. footnotes() numbers them. */
 .bb-fn { font: 600 0.65em/0 var(--font-ui); margin-left: 1px; }
 .bb-fn a { color: var(--brand); text-decoration: none; padding: 0 1px; }
 .bb-fn a:visited { color: var(--brand); }
 .bb-fn a:hover { text-decoration: underline; }
-/* A number that links to its source: <a class="bb-cite" href="…">$3.76B</a> */
 .bb-cite, .bb-cite:visited { color: inherit; text-decoration: underline dotted var(--brand); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .bb-cite:hover { color: var(--brand); text-decoration-style: solid; }
-/* A number whose source opens on click: sourceCells() in bluebonnet-report.js shows a preview on hover or
-   focus and a dialog with the links on click or Enter. <td class="bb-num bb-src" data-src="12">$3.76B</td> */
 .bb-src { cursor: pointer; }
 .bb-src:is(:hover, :focus-visible) { text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
 .bb-src:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
 .bb-src-dialog { max-width: min(34rem, calc(100vw - 2rem)); }
 .bb-src-dialog a { overflow-wrap: anywhere; }
-/* The list of sources at the end. */
 .bb-sources { margin: var(--space-4) 0 0; padding: var(--space-3) 0 0 var(--space-6); border-top: var(--rule-thin); font: var(--text-small); color: var(--ink); }
 .bb-sources li { padding-left: var(--space-1); margin: 0 0 var(--space-2); overflow-wrap: anywhere; }
 .bb-sources li::marker { font: 600 13px/1 var(--font-ui); color: var(--ink-muted); }
 .bb-sources li:target { background: var(--brand-soft); outline: 4px solid var(--brand-soft); }
 .bb-sources__back { margin-left: var(--space-1); font-family: var(--font-ui); text-decoration: none; }
 .bb-sources__meta { color: var(--ink-muted); }
-/* Methods and notes, folded: <details class="bb-methods"><summary>How we did this</summary>…</details> */
 .bb-methods { margin: var(--space-6) 0; border-top: var(--rule-hair); border-bottom: var(--rule-hair); }
 .bb-methods > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; font: var(--text-data); font-weight: 600; color: var(--ink); }
 .bb-methods > summary::-webkit-details-marker { display: none; }
@@ -1877,22 +2031,15 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 .bb-methods > summary:hover { color: var(--brand); }
 .bb-methods__body { padding: 0 0 var(--space-4); font: var(--text-small); }
 .bb-methods__body > :last-child { margin-bottom: 0; }
-/* Download link for the data behind a figure. */
 .bb-download, .bb-download:visited { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--text-control); font-weight: 600; color: var(--brand); text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; }
 .bb-download::before { content: ""; width: 12px; height: 12px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M5.25 0h1.5v6.4l2.2-2.2 1.06 1.06L6 9.27 1.99 5.26 3.05 4.2l2.2 2.2zM0 10.5h12V12H0z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M5.25 0h1.5v6.4l2.2-2.2 1.06 1.06L6 9.27 1.99 5.26 3.05 4.2l2.2 2.2zM0 10.5h12V12H0z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .bb-download:hover { text-decoration: underline; }
 
 /* ---------- Small utilities ---------- */
-/* Secondary text in the muted ink: a unit, a count, a rank number. */
 .bb-muted { color: var(--ink-muted); }
-/* A small uppercase label above what it names (a map's title, a group of figures), as control labels look. */
 .bb-label { margin: 0 0 var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
-/* An ID or code inside text (a queue number, a station ID): monospace, a little smaller. */
 .bb-id { font-family: var(--font-mono); font-size: .85em; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-/* A line icon (24-unit viewBox, strokes only) at text size: <svg class="bb-icon" viewBox="0 0 24 24">…</svg>.
-   In a .bb-btn the button's gap spaces it from the label. */
 .bb-icon { width: 20px; height: 20px; flex: none; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
-/* Leave something out on phones (under 600px): a tag, a long column, a "(est.)". */
 @media (max-width: 600px) { .bb-hide-sm { display: none !important; } }
 
 /* ---------- Rules ---------- */
@@ -1900,23 +2047,26 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 .bb-rule--double { border-top: var(--rule-double); }
 .bb-rule--heavy { border-top: var(--rule-heavy); }
 
-/* ---------- Social preview card (1200 × 630), see templates/og-card.html ---------- */
+/* ---------- Social preview card, see templates/og-card.html ---------- */
 .bb-og { box-sizing: border-box; width: 1200px; height: 630px; padding: 64px 72px; display: grid; grid-template-rows: auto 1fr auto; background: var(--surface); color: var(--ink); border-top: 12px solid var(--brand); overflow: hidden; }
 .bb-og__kicker { margin: 0; font: 600 28px/32px var(--font-display); font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--ink-muted); }
-.bb-og__kicker::before { content: ""; display: block; width: 72px; height: 6px; margin-bottom: 20px; background: var(--accent); }
+.bb-og__kicker::before { content: ""; display: block; width: 72px; height: 6px; margin-bottom: 20px; background: var(--accent-fill); }
 .bb-og__title { margin: 24px 0 0; font: 700 68px/1.04 var(--font-display); letter-spacing: -.02em; max-width: 18ch; text-wrap: balance; }
 .bb-og__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding-top: 20px; border-top: var(--rule-double); font: 500 24px/30px var(--font-ui); color: var(--ink-muted); }
 .bb-og__figure { font: 600 96px/1 var(--font-ui); color: var(--ink); letter-spacing: -.02em; }
 
 /* ---------- Density ----------
-   data-density="compact" on <html> (or any container) redefines --control-h*, --text-input and
-   --text-figure (see tokens.json "density"), which every control reads. Only padding is adjusted here. */
+   The compact control heights and type sizes come from tokens.json "density", which every control reads. Only padding is
+   adjusted here. */
 [data-density="compact"] .bb-btn { padding: 0 var(--space-3); font: var(--text-control); font-weight: 600; }
 [data-density="compact"] .bb-field__control { padding: var(--space-1) var(--space-2); }
 [data-density="compact"] .bb-select { padding-right: 36px; }
 [data-density="compact"] .bb-choice__text { line-height: 24px; }
 [data-density="compact"] .bb-tabs__tab { padding: var(--space-1) var(--space-3); }
 [data-density="compact"] .bb-alert { padding: var(--space-3); }
+[data-density="compact"] .bb-list__row { padding-block: var(--space-1); }
+[data-density="compact"] .bb-card { --card-x: var(--space-3); --card-y: var(--space-2); }
+[data-density="compact"] .bb-card__value { font-size: 22px; line-height: 28px; }
 [data-density="compact"] .bb-stats > .bb-stat { padding: var(--space-2) var(--space-3) var(--space-3); }
 
 /* ---------- Print ----------
@@ -1925,7 +2075,7 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 @page { margin: 16mm 14mm; }
 @media print {
   :where(body) { background: #fff; font-size: 11pt; line-height: 1.5; }
-  .bb-noprint, .bb-nav, .bb-controls, .bb-chart__tools, .bb-toaster, .bb-pagination, .bb-download, .bb-sources__back, .bb-seg, .bb-range { display: none !important; }
+  .bb-noprint, .bb-nav, .bb-toc, .bb-controls, .bb-chart__tools, .bb-toaster, .bb-pagination, .bb-download, .bb-sources__back, .bb-seg, .bb-range { display: none !important; }
   .bb-report { display: block; padding: 0; }
   .bb-report > * { max-width: none; }
   .bb-head { padding-top: 0; }
@@ -1934,6 +2084,8 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
   .bb-chart, figure, .bb-table-wrap, .bb-stats, .bb-takeaway, .bb-caveat { break-inside: avoid; }
   :where(h1, h2, h3) { break-after: avoid; }
   .bb-table-wrap--scroll { max-height: none; overflow: visible; }
+  .bb-list--scroll, .bb-panel--scroll { max-height: none; overflow: visible; }
+  .bb-list > *, .bb-card { break-inside: avoid; }
   .bb-table--sticky :is(thead th, td, th) { position: static; }
   .bb-sources a[href^="http"]::after { content: " " attr(href); font-family: var(--font-mono); font-size: 8pt; color: var(--ink-muted); word-break: break-all; }
   .bb-chart__table, .bb-methods { break-inside: auto; }

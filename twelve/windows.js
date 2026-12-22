@@ -141,7 +141,7 @@ export const palette = {};
 export function readPalette() {
   palette.surface = cssVar("surface-raised");
   palette.reached = cssVar("chart-1");
-  palette.short = cssVar("chart-5");
+  palette.short = cssVar("chart-3");
   palette.ink = cssVar("ink");
 }
 

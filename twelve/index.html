@@ -36,6 +36,8 @@
   .sticky-zone > h2 { margin-top: var(--space-12); }
   .sticky-zone > .bb-chart, .sticky-zone > .bb-table-wrap { margin-block: var(--space-6); }
   .sticky-zone [id^="h-"] { scroll-margin-top: 13rem; }
+  /* section links stop below the pinned settings */
+  @media (min-width: 641px) { .sticky-zone { --bb-anchor-top: 9rem; } }
   .tw-controls { row-gap: var(--space-2); }
   .tw-controls .bb-controls__row { flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
   .tw-controls .tw-hide { align-self: end; margin-bottom: var(--space-2); }
@@ -172,22 +174,22 @@
   <h2 id="h-analysis">What the real numbers say</h2>
   <p class="bb-muted">Everything in this section is at Ramsey’s 12%, wherever the slider above is set.</p>
 
-  <h3>Short stretches: often above 12%, but they can <em>lose</em> money</h3>
+  <h3 id="h-short">Short stretches: often above 12%, but they can <em>lose</em> money</h3>
   <p>Over a single year or five years, 12% is common. Since 1928, the S&amp;P 500 <em>grew</em> 12% or more in 54 of 98 single years, and 49 of 94 5-year stretches <em>grew</em> at 12% a year or better. Short stretches are also where people <em>lose</em> money, though. 26 of those 98 years were <em>losing</em> years, and 11 5-year stretches and 5 10-year stretches ended with less money than they started with. Nothing 20 years or longer <em>lost</em> money.</p>
 
-  <h3>Long stretches: the <em>average</em> holds up, the growth doesn’t</h3>
+  <h3 id="h-long">Long stretches: the <em>average</em> holds up, the growth doesn’t</h3>
   <p>Since 1928, 41 of 69 30-year stretches of the S&amp;P 500 <em>averaged</em> 12% or more, the way Ramsey counts it. Only 19 of them actually <em>grew</em> the money at 12% a year. For forty years, it’s 37 of 59 <em>averaging</em> 12%, but only 7 of 59 <em>growing</em> at 12%.</p>
 
-  <h3>Before and after the book</h3>
+  <h3 id="h-book">Before and after the book</h3>
   <p>The record in 2003 showed a great run. Every 20-year stretch from 1977 that ended by 2002 <em>grew</em> at 12% a year or more, for both the S&amp;P 500 and the four funds. After the book came out, that mostly stopped. Of the 23 20-year stretches ending from 2003 to 2025, the S&amp;P 500 <em>grew</em> at 12% in 2 and the four funds in 5. For 10-year stretches ending in those same years, the typical one for the S&amp;P 500 <em>grew</em> at 8.4%.</p>
 
-  <h3>Ramsey’s four funds grew faster than the index</h3>
+  <h3 id="h-four">Ramsey’s four funds grew faster than the index</h3>
   <p>Over the long run, the four funds <em>grew</em> faster than the S&amp;P 500 index fund. 7 of the 10 40-year stretches for the four funds, 25% each, <em>grew</em> at 12% a year or more, against 1 of 10 for VFINX. Growth Fund of America (AGTHX) did it in the most, 8 of 10.</p>
 
-  <h3>Lifetime returns</h3>
+  <h3 id="h-lifetime">Lifetime returns</h3>
   <p>The lifetime return in each fund’s prospectus is what a reader around 2003 would have seen. It’s what the money <em>grew</em> at since the fund started, not an <em>average</em>. From 1998 to 2002, 23 of the 25 lifetime figures for the five funds were 12% or more. Since then, Growth Fund of America’s lifetime figure has stayed above 12% at every year-end (its lowest was 13.0%). Investment Company of America (AIVSX) and New Perspective (ANWPX) have stayed close to 12%. Capital World Growth and Income (CWGIX) and the S&amp;P 500 index fund have slid well under it: CWGIX from 17.2% at the end of 1998 to 10.6% at the end of 2025, and VFINX from 15.6% to 11.6%.</p>
 
-  <h3>Where that leaves the 12%</h3>
+  <h3 id="h-12">Where that leaves the 12%</h3>
   <ul>
     <li>As a simple average over long stretches, 12% is about right. That’s how Ramsey states it, and both the S&amp;P 500 and his four funds have <em>averaged</em> it more often than not.</li>
     <li>As a <em>growth</em> rate, it’s optimistic for the index. The typical 30-year stretch of the S&amp;P 500 <em>averaged</em> 12.3% but <em>grew</em> at <span data-f="twelve.median30">10.8%</span> a year, and the typical 40-year one at <span data-f="twelve.median40">11.2%</span>. Ramsey’s four funds came closer: the typical 40-year stretch <em>grew</em> at <span data-f="twelve.fourMedian40">12.3%</span> a year, before sales charges, against 11.3% for VFINX. They have much less history to go on, though: only 10 40-year stretches, and every one of them includes the 1980s and 1990s.</li>
@@ -200,7 +202,7 @@
     <li>No 30 or 40-year stretch of any of these even <em>averaged</em> 18% a year, let alone <em>grew</em> that fast. The closest was Growth Fund of America from 1977 to 2006, which <em>averaged</em> 17.5% and <em>grew</em> at 16.3%.</li>
   </ul>
 
-  <h3>Where that leaves the 20–30% (<cite><abbr title="Financial Peace">FP</abbr></cite>, 1992, p. 127)</h3>
+  <h3 id="h-20-30">Where that leaves the 20–30% (<cite><abbr title="Financial Peace">FP</abbr></cite>, 1992, p. 127)</h3>
   <ul>
     <li>No stretch of the S&amp;P 500 or any of these funds <em>averaged</em> 30% a year, not even over five years. The closest was Growth Fund of America from 1995 to 1999, which <em>averaged</em> 29.8%.</li>
     <li>Over ten years, <em>averaging</em> 20% happened, but rarely. Growth Fund of America did it in five 10-year stretches, ending 1986, 1987, 1988, 1999 and 2000, and its best was 22.2% from 1977 to 1986. The S&amp;P 500 did it twice, from 1949 to 1958 and 1950 to 1959. None of the other funds, and not the four funds together, got there.</li>

@@ -1,7 +1,7 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, esc, sparkline, bars, stackedBars, windowRows, niceTicks, tableHTML, dataTable, table, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes,
+//            copyLink, anchors, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes,
 //            clickableRows, sourceCells, themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
@@ -720,7 +720,9 @@ export function urlState(defaults, { push = false, hash = false, path, names = {
       while (seg.length && seg[seg.length - 1] === "") seg.pop();
       url = location.pathname + location.search + (seg.length ? "#" + seg.join("/") : "");
     } else {
-      const q = new URLSearchParams(hash ? location.hash.slice(1) : location.search);
+      // A section in the address ("#results", or "at") isn't a setting: it goes when one changes.
+      const q = new URLSearchParams(!hash ? location.search : location.hash.includes("=") ? location.hash.slice(1) : "");
+      if (hash && !keys.some((k) => param(k) === "at")) q.delete("at");
       for (const k of keys) { if (isDefault(k)) q.delete(param(k)); else q.set(param(k), enc(state[k])); }
       const str = q.toString();
       url = hash ? location.pathname + location.search + (str ? "#" + str : "") : location.pathname + (str ? "?" + str : "") + location.hash;
@@ -744,15 +746,23 @@ export function urlState(defaults, { push = false, hash = false, path, names = {
   return api;
 }
 
+/** Put text on the clipboard, also where the clipboard API is blocked. True when it worked. */
+async function copyText(value) {
+  try { await navigator.clipboard.writeText(value); return true; } catch {}
+  const t = Object.assign(document.createElement("textarea"), { value }); t.style.cssText = "position:fixed;opacity:0";
+  const had = document.activeElement;
+  document.body.appendChild(t); t.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  t.remove(); had?.focus?.({ preventScroll: true });
+  return ok;
+}
+
 /** Wire a "Copy link" button: copies the current URL (with its view state) and confirms in the label. */
 export function copyLink(button, { url = () => location.href, done = "Link copied" } = {}) {
   const label = button.textContent;
   const live = document.createElement("span"); live.className = "bb-sr-only"; live.setAttribute("role", "status"); button.after(live);
   button.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(url()); } catch {
-      const t = Object.assign(document.createElement("textarea"), { value: url() }); t.style.cssText = "position:fixed;opacity:0";
-      document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove();
-    }
+    await copyText(url());
     button.textContent = done; live.textContent = done;
     setTimeout(() => { button.textContent = label; live.textContent = ""; }, 1500);
   });
@@ -1069,6 +1079,136 @@ export function yearRange(root, { min, max, from = min, to = max, step = 1, labe
   return {
     get: () => [+a.value, +b.value], set([x, y]) { a.value = x; b.value = y; sync(); },
     play: start, stop, get playing() { return !!timer; },
+  };
+}
+
+// The address as the page was opened. A page that keeps its view after the # may rewrite it before anchors() runs.
+const OPENED_AT = typeof location === "undefined" ? "" : location.hash;
+const decoded = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+/** The section named after the #: "#results", or the at in "#year=2024&at=results". */
+const sectionIn = (hash) => (hash.includes("=") ? new URLSearchParams(hash.slice(1)).get("at") : decoded(hash.slice(1))) || "";
+
+/**
+ * Give every heading, figure and table in a report a link to itself: a small icon after its title. A click puts the link
+ * in the address and copies it.
+ *   anchors();
+ * Each one's own id is used, or its .bb-table-wrap's; one with none gets an id made from its title, which changes when the
+ * title does, so write ids for links people will keep. Titles and tables a script redraws get their link back.
+ * When the settings of the page live after the # (urlState with hash: true), the link keeps them: #year=2024&at=results.
+ */
+export function anchors(root = document.querySelector(".bb-report") || document.body, {
+  select = "h2, h3, h4, figure, .bb-chart, table", skip = "dialog, [data-no-anchor]", label = "Copy link to", done = "Link copied",
+} = {}) {
+  const live = document.createElement("span"); live.className = "bb-sr-only"; live.setAttribute("role", "status"); document.body.append(live);
+  const FIGURE = "figure, .bb-chart";
+  const text = (el) => (el?.textContent || "").replace(/\s+/g, " ").trim();
+  const hrefOf = (id) => {
+    const at = encodeURIComponent(id);
+    if (!location.hash.includes("=")) return "#" + at;
+    const q = new URLSearchParams(location.hash.slice(1)); q.delete("at");
+    return `#${q}&at=${at}`;
+  };
+  // Where the icon goes: after the heading, the figure's title, the table's caption or its first column head.
+  const spot = (el) =>
+    el.matches("table") ? el.caption || el.tHead?.querySelector("tr:last-child > th")
+      : el.matches(FIGURE) ? el.querySelector(".bb-chart__title, figcaption, .bb-chart__note") : el;
+  const idOf = (el, title) => {
+    if (el.id) return el.id;
+    const box = el.parentElement;
+    if (box?.id && (el.matches("table") ? box.matches(".bb-table-wrap") || box.children.length === 1 : box.matches("section") && box.firstElementChild === el)) return box.id;
+    const base = title.toLowerCase().replace(/[’']/g, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 60);
+    if (!base) return "";
+    let id = base, n = 2;
+    while (document.getElementById(id)) id = `${base}-${n++}`;
+    return (el.id = id);
+  };
+  const add = () => {
+    for (const el of root.querySelectorAll(select)) {
+      if (el.closest(skip)) continue;
+      // A figure's title and data table belong to the figure's link.
+      const figure = el.parentElement?.closest(FIGURE);
+      if (figure && root.contains(figure) && figure.matches(select)) continue;
+      const at = spot(el);
+      if (!at || at.querySelector(".bb-anchor")) continue;
+      const title = text(at), bare = at.matches("th");
+      if (!title && !bare) continue;
+      const id = idOf(el, bare ? "" : title);
+      if (!id) continue;
+      const a = document.createElement("a");
+      a.className = "bb-anchor"; a.href = hrefOf(id); a.dataset.id = id;
+      a.setAttribute("aria-label", `${label} ${bare ? "this table" : `“${title}”`}`);
+      at.append(a);
+      document.getElementById(id)?.classList.add("bb-anchored");
+    }
+  };
+  add();
+  const watch = new MutationObserver(add);
+  watch.observe(root, { childList: true, subtree: true });
+
+  // Nothing moves for a reader who has already started scrolling.
+  let moved = false;
+  const stay = () => { moved = true; };
+  const go = (id) => {
+    const el = id && document.getElementById(id);
+    if (!el) return false;
+    for (let d = el.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
+    el.scrollIntoView({ block: "start", behavior: "instant" });
+    return true;
+  };
+  const stops = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const opened = sectionIn(OPENED_AT);
+  const arrive = () => {
+    if (moved || !go(opened)) return;
+    if (sectionIn(location.hash) !== opened) history.replaceState(history.state, "", hrefOf(opened));
+  };
+  if (opened) {
+    stops.forEach((s) => addEventListener(s, stay, { once: true, passive: true, capture: true }));
+    arrive();
+    // Again once late charts, tables and fonts have their height.
+    const settle = () => { arrive(); document.fonts?.ready.then(() => requestAnimationFrame(arrive)); };
+    if (document.readyState === "complete") settle(); else addEventListener("load", settle, { once: true });
+  }
+  const onHash = () => go(sectionIn(location.hash));
+
+  // The settings may have changed since the link was drawn: bring it up to date before it is opened, dragged or copied.
+  const freshen = (e) => { const a = e.target.closest?.(".bb-anchor"); if (a) a.href = hrefOf(a.dataset.id); };
+  let timer;
+  const onClick = async (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.("a[href^='#']");
+    if (!a) return;
+    if (!a.matches(".bb-anchor")) {
+      // The page's own jump links: a plain one would wipe the settings out of the address.
+      const id = sectionIn(a.getAttribute("href"));
+      if (!location.hash.includes("=") || a.getAttribute("href").includes("=") || !document.getElementById(id)) return;
+      e.preventDefault();
+      history.pushState(history.state, "", hrefOf(id));
+      go(id);
+      return;
+    }
+    if (!root.contains(a)) return;
+    e.preventDefault(); e.stopPropagation();
+    a.href = hrefOf(a.dataset.id);
+    history.replaceState(history.state, "", a.href);
+    const copied = await copyText(a.href);
+    root.querySelectorAll(".bb-anchor[data-done]").forEach((x) => x.removeAttribute("data-done"));
+    if (!copied) return;
+    a.dataset.done = done; live.textContent = done;
+    clearTimeout(timer);
+    timer = setTimeout(() => { a.removeAttribute("data-done"); live.textContent = ""; }, 1500);
+  };
+  root.addEventListener("pointerover", freshen);
+  root.addEventListener("focusin", freshen);
+  document.addEventListener("click", onClick, true);
+  addEventListener("hashchange", onHash);
+  return {
+    destroy() {
+      watch.disconnect(); live.remove(); clearTimeout(timer);
+      root.querySelectorAll(".bb-anchor").forEach((a) => a.remove());
+      root.removeEventListener("pointerover", freshen); root.removeEventListener("focusin", freshen);
+      document.removeEventListener("click", onClick, true); removeEventListener("hashchange", onHash);
+      stops.forEach((s) => removeEventListener(s, stay, { capture: true }));
+    },
   };
 }
 

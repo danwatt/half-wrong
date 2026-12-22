@@ -113,7 +113,7 @@
   <h2 id="h-how">How each is worked out</h2>
   <div class="defs bb-wide">
     <div class="def bb-panel bb-panel--compact">
-      <h3>Funds’ rate</h3>
+      <h3 id="h-funds-rate">Funds’ rate</h3>
       <p class="bb-panel__dek">Time-weighted rate of return (TWRR)</p>
       <p>Multiply the years’ growth together and take the root, where <math><msub><mi>r</mi><mi>i</mi></msub></math> is year <math><mi>i</mi></math>’s return. Deposits and withdrawals play no part, so everyone in the fund over those years gets the same answer.</p>
       <div class="eq"><math display="block" aria-label="TWRR equals the product of 1 plus r i over every year, to the power one over the number of years, minus 1">
@@ -127,7 +127,7 @@
       <div class="def-foot"><p>It answers "how did the funds do?" Fund reports, Morningstar’s returns and the book’s "12% a year" are all this kind of rate. It’s the <a href="../averages/">compounded rate</a>, not the simple average.</p></div>
     </div>
     <div class="def bb-panel bb-panel--compact">
-      <h3>Saver’s rate</h3>
+      <h3 id="h-saver-rate">Saver’s rate</h3>
       <p class="bb-panel__dek">Money-weighted rate of return (MWRR), or internal rate of return</p>
       <p>The one steady yearly rate that, applied to every $625 from the day it went in, ends at the same balance <math><mi>B</mi></math>: <b id="sr-balance"></b> here, from <span data-n="put">$300,000</span> put in. Deposit <math><mi>k</mi></math> goes in at the start of month <math><mi>k</mi></math> and grows for <math><mn data-n="months1">481</mn><mo>−</mo><mi>k</mi></math> months at the monthly rate <math><mi>m</mi></math>:</p>
       <div class="eq"><math display="block" aria-label="Sum over every monthly deposit k of 625 times 1 plus m to the power of the months it grew, equals B">
@@ -144,7 +144,7 @@
       <div class="def-foot"><p>There’s no formula that gives it directly, so I have the page try rates until both sides match. It answers "how did my money do?"</p></div>
     </div>
     <div class="def bb-panel bb-panel--compact">
-      <h3>Balance growth</h3>
+      <h3 id="h-balance">Balance growth</h3>
       <p class="bb-panel__dek">Compound annual growth rate (CAGR)</p>
       <p>How fast the balance grew from where it started to where it ended, with nothing else taken into account.</p>
       <div class="eq"><math display="block" aria-label="CAGR equals B end over B start, to the power one over the number of years, minus 1">
@@ -179,7 +179,7 @@
 </article>
 
 <script src="../explainer-4/funds.js?v=7"></script>
-<script type="module" src="saver-rate.js?v=4"></script>
+<script type="module" src="saver-rate.js?v=5"></script>
 <script type="module" src="../site.js"></script>
 </body>
 </html>

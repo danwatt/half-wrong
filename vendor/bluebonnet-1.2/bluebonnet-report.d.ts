@@ -321,6 +321,8 @@ export declare function urlState<S extends Record<string, number | boolean | str
 }): UrlState<S>;
 
 /** Wire a "Copy link" button. */
+/** A link after every heading, figure and table (.bb-anchor) that copies the address of that part of the page. */
+export declare function anchors(root?: Element, opts?: { select?: string; skip?: string; label?: string; done?: string }): { destroy(): void };
 export declare function copyLink(button: HTMLButtonElement, opts?: { url?: () => string; done?: string }): void;
 
 /** Wire a .bb-seg of buttons with data-value. */

@@ -335,7 +335,7 @@ function addRunBox(runs, years) {
   const byFunds = runs.filter((run) => reachedBook(run.fundsRate)).length;
   const bySaver = runs.filter((run) => reachedBook(run.saverRate)).length;
   const box = document.createElement("div");
-  box.innerHTML = `<h3>${years} years<small>${runs.length} runs</small></h3><p>Reached 12%: funds' rate in ${byFunds} of ${runs.length}, saver’s rate in ${bySaver}.</p><div class="bb-table-wrap"></div>`;
+  box.innerHTML = `<h3 id="runs-${years}">${years} years<small>${runs.length} runs</small></h3><p>Reached 12%: funds' rate in ${byFunds} of ${runs.length}, saver’s rate in ${bySaver}.</p><div class="bb-table-wrap" id="runs-${years}-table"></div>`;
   $("#sr-all").appendChild(box);
   return box;
 }

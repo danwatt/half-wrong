@@ -13,6 +13,8 @@
   /* On Bluebonnet 1.2: sticky .bb-controls with segmented() for the picture options, one .bb-panel per picture.
      The pictures themselves (cards.js) keep their own fonts and colors, since they are posted elsewhere. */
   .bb-controls--sticky { margin-top: var(--space-6); }
+  /* section links stop below the pinned options */
+  @media (min-width: 641px) { .bb-report { --bb-anchor-top: 6.5rem; } }
   .so-post > h2 { font: var(--text-h3); }
   .so-stage { margin: var(--space-3) 0; border: var(--rule-hair); border-radius: var(--radius-md); overflow: hidden; line-height: 0; }
   .so-stage svg { display: block; width: 100%; height: auto; }

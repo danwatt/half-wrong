@@ -56,12 +56,12 @@
   <h2 id="h-avg">Two ways to average a return</h2>
     <div class="defs bb-split bb-wide">
       <div>
-        <h3>Simple average</h3>
+        <h3 id="h-simple">Simple average</h3>
         <p>Ramsey’s 12% math: add up each year’s return and divide by the number of years.</p>
         <p class="formula"><math displaystyle="true" aria-label="r 1 plus r 2 plus and so on to r n, divided by n"><mfrac><mrow><msub><mi>r</mi><mn>1</mn></msub><mo>+</mo><msub><mi>r</mi><mn>2</mn></msub><mo>+</mo><mo>…</mo><mo>+</mo><msub><mi>r</mi><mi>n</mi></msub></mrow><mi>n</mi></mfrac></math></p>
       </div>
       <div>
-        <h3>Compounded</h3>
+        <h3 id="h-compounded">Compounded</h3>
         <p>The steady yearly rate your money actually grew at, from start to finish. You’ll also see it called CAGR (compound annual growth rate).</p>
         <p class="formula"><math displaystyle="true" aria-label="one plus r 1, times one plus r 2, and so on to one plus r n, all to the power of 1 over n, minus 1"><msup><mrow><mo>(</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mn>1</mn></msub><mo>)</mo></mrow><mo>×</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>×</mo><mo>…</mo><mo>×</mo><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>r</mi><mi>n</mi></msub><mo>)</mo></mrow><mo>)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn></math></p>
         <p class="formula-alt">which is the same as <math displaystyle="true" aria-label="ending balance over starting balance, to the power of 1 over n, minus 1"><msup><mrow><mo stretchy="true">(</mo><mfrac><mtext>ending balance</mtext><mtext>starting balance</mtext></mfrac><mo stretchy="true">)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></msup><mo>−</mo><mn>1</mn></math></p>
@@ -70,7 +70,7 @@
     <p>In both, r<sub>1</sub> to r<sub>n</sub> are each year’s returns (+30% is 0.30, −10% is −0.10) and n is the number of years.</p>
     <p>These two aren’t the same thing. Here is what a $10,000 investment’s growth looks like over two different sets of 4 years, with both having average annual returns of 12% but vastly different compound growths.</p>
     <div class="examples bb-split bb-wide">
-      <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact">
+      <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact" id="ordinary-table">
       <caption>Ordinary ups and downs</caption>
       <thead><tr><th scope="col">Year</th><th scope="col">Return</th><th scope="col">Your balance</th><th scope="col">At a steady 12%</th></tr></thead>
       <tbody>
@@ -85,7 +85,7 @@
         <tr><th scope="row">Compounded</th><td>10.8%</td><td colspan="2" class="work">($15,064 ÷ $10,000)<sup>1/4</sup> − 1</td></tr>
       </tfoot>
     </table></div>
-      <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact">
+      <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--compact" id="swings-table">
       <caption>Bigger swings</caption>
       <thead><tr><th scope="col">Year</th><th scope="col">Return</th><th scope="col">Your balance</th><th scope="col">At a steady 12%</th></tr></thead>
       <tbody>
@@ -103,7 +103,7 @@
     </div>
 
     <div class="avg-long bb-wide" id="avg-four">
-      <figure class="bb-chart">
+      <figure class="bb-chart" id="endings-fig">
         <div class="bb-chart__head">
           <div>
             <h3 class="bb-chart__title">Same 12% average, three different endings</h3>
@@ -126,7 +126,7 @@
           <button type="button" data-value="log">Log</button>
         </div>
       </div>
-      <figure class="bb-chart">
+      <figure class="bb-chart" id="rates-fig">
         <div class="bb-chart__head">
           <div>
             <h3 class="bb-chart__title">The compounded rate ends where the money ends. The average doesn’t.</h3>

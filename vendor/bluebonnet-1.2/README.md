@@ -1,7 +1,8 @@
 # Bluebonnet 1.2, vendored
 
 Copied from `ai-experiments/design/bluebonnet-design-system/dist/1.2/` at commit `e59ad71`, plus the
-"merged header rows" change (`table({ sections })`, column `className` and `attrs`; see that repo's CHANGELOG)
+"merged header rows" change (`table({ sections })`, column `className` and `attrs`) and the section links from
+1.2.39 (`anchors()`, `.bb-anchor`, and `urlState` dropping a section from the hash); see that repo's CHANGELOG
 (deployed at https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/). Don't edit these files here;
 copy them again from a newer build.
 

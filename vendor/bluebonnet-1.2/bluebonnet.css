@@ -1686,6 +1686,36 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bb-tilemap .maplibregl-ctrl-icon { filter: invert(1) hue-rotate(180deg); } }
 @media print { .bb-tilemap :is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left, .leaflet-control-zoom) { display: none; } }
 
+/* Section links: a small icon after a heading, figure title or table caption that copies a link to it. anchors() in
+   bluebonnet-report.js adds them. They take no room in the line, so no title wraps differently. */
+/* @doc bb-anchor
+   .bb-anchor               The link. It shows when its heading, figure or table is pointed at or it has keyboard focus, and stays faintly visible on touch screens.
+   .bb-anchored             On what a link points to. `anchors()` adds it, so a jump stops a little above.
+   data-done                On the link just after a click: the words shown beside it.
+   data-no-anchor           On an element: `anchors()` leaves it and everything in it alone.
+   --bb-anchor-top          Room left above a heading, figure or table that a link jumps to. Make it taller than anything pinned at the top. Default `var(--space-4)`.
+*/
+.bb-anchor, .bb-anchor:visited { position: relative; display: inline-block; width: 1.25rem; height: 1rem; margin: 0 -1.5rem 0 0.25rem; vertical-align: -0.1em; color: var(--ink-muted); text-decoration: none; opacity: 0; }
+.bb-anchor::before { content: ""; position: absolute; inset: 0; margin: auto; width: 1rem; height: 1rem; background: currentColor; -webkit-mask: var(--bb-anchor-icon) center / contain no-repeat; mask: var(--bb-anchor-icon) center / contain no-repeat; --bb-anchor-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7'/%3E%3C/svg%3E"); }
+/* A bigger target than the icon. */
+.bb-anchor::after { content: ""; position: absolute; inset: -0.25rem -0.125rem; }
+:is(h2, h3, h4, caption, figcaption, th, .bb-chart__head, .bb-chart__note):hover > .bb-anchor, .bb-chart__head:hover .bb-anchor, table:hover > :is(caption, thead) .bb-anchor { opacity: 0.6; }
+.bb-anchor:is(:hover, .is-hover) { color: var(--brand); }
+.bb-anchor.bb-anchor:is(:hover, :focus-visible, .is-hover, .is-focus, [data-done]) { opacity: 1; }
+.bb-anchor:is(:focus-visible, .is-focus) { outline: var(--focus-ring); outline-offset: 1px; border-radius: var(--radius-sm); }
+.bb-anchor[data-done] { z-index: 3; }
+.bb-anchor[data-done]::after { content: attr(data-done); inset: 50% auto auto 0; translate: 0 -50%; padding: 2px var(--space-2); border-radius: var(--radius-sm); background: var(--ink); color: var(--surface); font: var(--text-caption); letter-spacing: normal; text-transform: none; white-space: nowrap; }
+/* On a phone the icon has only the page's margin to sit in. */
+@media (max-width: 640px) {
+  .bb-anchor, .bb-anchor:visited { width: 0.875rem; margin: 0 -1rem 0 0.125rem; }
+  .bb-anchor::before { width: 0.875rem; }
+  .bb-anchor::after { inset: -0.25rem 0 -0.25rem -0.375rem; }
+  .bb-anchor[data-done]::after { inset: 50% 0 auto auto; }
+}
+@media (hover: none) { .bb-anchor { opacity: 0.45; } }
+@media print { .bb-anchor { display: none; } }
+:where(.bb-anchored) { scroll-margin-top: var(--bb-anchor-top, var(--space-4)); }
+
 /* ======================================================================
    Report: layout, headline, commentary, sources
    ====================================================================== */
